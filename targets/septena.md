@@ -123,6 +123,19 @@ tags. Allowed difference: the Rust core keeps its own line, tags
 `core-vX.Y.Z`. The release commit lands through a `wt/` PR (main refuses
 pushes).
 
+## Store
+
+Follows [../standards/store.md](../standards/store.md), with these
+differences:
+
+- Listing file: `septena/studio` `docs/APPSTORE-SEPTASK.md` and
+  `docs/PLAYSTORE.md` (two files, the path stays until the adoption issue
+  merges them). Panels: `septena/studio` `appstore/`.
+- Not yet migrated: fastlane `deliver` uploads the App Store listing; Play
+  has no upload tool; "What to Test" is a constant in
+  `scripts/testflight-distribute.mjs`; Play phone panels are 1080 x 2156; no
+  TestFlight age watch. See the adoption issue.
+
 ## Changelog
 
 `changelog/updates/` in `septena/septena`. The site renders it.

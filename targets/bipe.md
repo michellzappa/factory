@@ -129,6 +129,19 @@ build base that keeps the build number above the archived fork's builds. The
 cut records a build after it is public in the store. Not migrated yet: tag
 name, green check (the adoption issue on `bipe-chat/bipe`).
 
+## Store
+
+Follows [../standards/store.md](../standards/store.md), with these
+differences:
+
+- Listing file: `bipe-shared` `product/appstore.md` (the path stays).
+  Stores: iOS and Play. No iPad, no Mac.
+- Not yet migrated: `release_notes` in the listing file and `BETA_TEXT` in
+  `asc.mjs` hold notes; `asc.mjs` does not upload the App Store listing or
+  panels yet; the renderer `bipe-web` `scripts/store-images.mjs` uses satori
+  and resvg. See the adoption issue.
+- `store-release.yml` runs behind `BIPE_SWITCH_READY`, which mz sets.
+
 ## Changelog
 
 `changelog/updates/` in bipe-app. The other code repos have none yet (see

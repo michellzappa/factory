@@ -99,6 +99,17 @@ Follows [the versioning standard](../standards/versioning.md); it is the
 source. Differences: the release variable is `MEET_RELEASE=1`, and the land
 queue on mz's Mac runs the cut without asking (Deploy and release).
 
+## Store
+
+Follows [../standards/store.md](../standards/store.md), with these
+differences:
+
+- Stores: TestFlight Public group and the Mac and Android direct download on
+  starlingshq.com. No App Store or Play listing yet.
+- Notes and the age watch follow the standard already.
+- Not yet migrated: no listing file for the TestFlight beta description and
+  the download page text; no captures or renderer. See the adoption issue.
+
 ## Changelog
 
 `changelog/updates/`. Never edit `VERSION` or `CHANGELOG.md`.
