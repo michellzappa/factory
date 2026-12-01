@@ -1,0 +1,158 @@
+# Target: Septena
+
+Follow [../standards/factory.md](../standards/factory.md). This file holds
+only the slots and what is different for Septena.
+
+## Trigger words
+
+"septena" or "septask", or the working directory is `~/Dev/septena` or
+below it.
+
+## Repos
+
+| Repo | Role | Checkout | Public |
+| --- | --- | --- | --- |
+| `septena/septena` | Tracker and app: Apple apps, Android, web, Worker (`backend/`), Rust core (`core/`) | `~/Dev/septena/septena` | **Yes (MIT)** |
+| `septena/site` | septena.app. Its issues are a second tracker in the same queue. | `~/Dev/septena/site` (`SITE_DIR`) | No |
+
+Read before work: `CLAUDE.md`, `AGENTS.md`, `docs/README.md` (planning
+rules), `docs/ROADMAP.md`, the ADRs and spec each issue names, and
+`$SITE_DIR/AGENTS.md` for site work.
+
+## Platforms
+
+iPhone, iPad, Mac, watch, Android, web.
+
+## Labels
+
+| Role | Label here |
+| --- | --- |
+| `needs-decision` | `needs-mz` (until the rename in [the migration](../docs/migration-2026-12.md)) |
+| `ready-for-human` | `needs-mz`, with "(mz)" in the title (until the split in [the migration](../docs/migration-2026-12.md)) |
+
+- Each issue also has one `track:<name>` label (`docs/ROADMAP.md`). Triage
+  adds it.
+- `roadmap`: the issue shows on septena.app/roadmap. Adding it needs copy in
+  the site repo `content/roadmap.json`.
+- `spec`, `adr`: planning records (`docs/README.md`).
+- Security label: none yet (see [docs/migration-2026-12.md](../docs/migration-2026-12.md)).
+
+## Milestones
+
+- Document: `docs/ROADMAP.md` (tracks and milestones). It has no `Later`
+  milestone and no gates yet.
+- Extra review steps:
+  1. **Specs to tickets.** When a milestone's blockers close, read each of
+     its issues that is still in spec shape against the code that exists now.
+     Rewrite it as a build ticket (standard §3) and label it
+     `ready-for-agent`.
+  2. **Doc freshness.** A spec whose phases all closed: set its status to
+     `shipped — historical` and update `docs/README.md`. A doc that the code
+     contradicts: open an issue. Do not rewrite it silently.
+  3. **Expired open questions.** A `needs-mz` "Decide: open questions …"
+     issue with no comment from mz for 7 days: the defaults are final. Mark
+     the spec's open-questions table "Decided (default, <date>)", close the
+     issue with a comment, list it in the report.
+- A finished spec or ADR follows `docs/README.md`: status line, index row,
+  open-questions table with defaults, one issue per phase in the right
+  milestone with its track label.
+
+## Queue
+
+No queue script. Use the standard `gh issue list` for `septena/septena` and
+`septena/site`. Site issues join the queue after the app issues of the same
+milestone. A site issue that needs an app change waits until that change is
+on the app's `main`.
+
+## Worktrees
+
+- App: `~/Dev/septena/worktrees/septena-factory`, made once with
+  `scripts/wt-new`, then reused.
+- Site: `~/Dev/septena/worktrees/site-factory`. Make it with
+  `git -C "$SITE_DIR" worktree add --detach ../worktrees/site-factory origin/main`.
+  Clone the packages with `cp -cR "$SITE_DIR/node_modules" <worktree>/`
+  (APFS clone; a symlink breaks the Next build). Run `npm ci` only when
+  `package-lock.json` differs from the checkout's. The site uses **npm**, not
+  pnpm.
+- Backend: when `backend/node_modules` is missing, symlink the frozen
+  checkout's copy:
+  `ln -s /Users/mz/Dev/Septena/septena-mcp-gateway/node_modules backend/node_modules`.
+  Never `pnpm install` there without mz's yes.
+
+## Gate
+
+| Change | Local gate | CI |
+| --- | --- | --- |
+| Swift | `scripts/build.sh SeptaskMac 'platform=macOS'` through `remote-build`. Never the iOS schemes (watchOS runtime gap). | Yes |
+| `backend/` | `cd backend && ./node_modules/.bin/tsc --noEmit` | Yes, and deploys |
+| `core/` | None. No machine has Rust. Never install it. | `core.yml` is the gate |
+| Android, web | None | Yes |
+| Site | `npm run build` | `site.yml` |
+| Docs only | None | Yes |
+
+When the Mac build cannot find a file, run `xcodegen generate` and commit the
+project in its own commit. Report which builds ran.
+
+## Ship path
+
+PR, merged by the agent when green. `main` has a ruleset that refuses direct
+pushes (2026-11-27).
+
+- Branch: `wt/factory-<N>-<slug>`. The repo allows no other branch prefix.
+- **Never `gh pr merge --auto`** here: it merges at once.
+- Site: the same, with its own `Fixes septena/site#N`.
+
+## Deploy and release
+
+- A merge that changes `backend/` or `registry/` deploys the Worker from CI
+  (`backend.yml`). Check that the Deploy job passed. Do not wait for mz.
+- A merge to the site's `main` deploys the site (`site.yml`). If the deploy
+  job cannot run, deploy as the site's `AGENTS.md` says. Check the changed
+  page on https://septena.app.
+- A change that must not be live yet does not go on `main`.
+- Store releases, the Mac release and `ENTITLEMENT_ENFORCE` stay mz's. Never
+  switch mz's connector to the backend (M1.9).
+
+## Changelog
+
+`changelog/updates/` in `septena/septena`. The site renders it.
+
+## Questions
+
+Workspace: open question (standard §13, question 2). Until mz answers:
+Starlings HQ `ask_decision`.
+
+## Report
+
+Open question (standard §13, question 1). The HQ DM did not exist on
+2026-11-22. Until mz answers: the Starlings **Septena** workspace if it has a
+mz-only thread, else the fallback file.
+
+## Budget
+
+5 issues or 2 hours. One track.
+
+## Intake
+
+Septena tasks in area `septena`, through the `septena-tasks` MCP when it is
+connected. Up to 5 per run, besides the issues.
+
+- **Answered thread** with no linked issue: open the build ticket with mz's
+  choice, attach it (`tasks_set_artifact`, `kind: "github-issue"`), set
+  `endState = "decomposed"`, note `Tracked in <url>`.
+- **Untriaged task:** shipped already, set `needs_verify` with what to check;
+  tracked already, attach the issue; clear, open a ticket in the right
+  milestone and attach it; needs a product call, append one question turn
+  with 2 to 4 options.
+- **Linked issue closed** (`decomposed`): set `needs_verify` with how it
+  closed. Do not claim it. Not counted in the 5.
+- Never `tasks_complete`. mz closes tasks.
+
+## Never
+
+- Strategy, pricing or positioning in `septena/septena`. It is public.
+- "Septask" in user-facing text or new docs (ADR 0007). The task app is
+  **Septena**; the life OS is **Septena Life** (fixes only).
+- Commit, push or deploy from `~/Dev/Septena/septena-mcp-gateway` (frozen).
+- Commit `.dev.vars` or a secret value.
+- Do an "(mz)" issue. Prepare only what it asks for.
