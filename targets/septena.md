@@ -93,6 +93,8 @@ on the app's `main`.
 When the Mac build cannot find a file, run `xcodegen generate` and commit the
 project in its own commit. Report which builds ran.
 
+Gates standard ([gates](../standards/gates.md)): not yet migrated. Neither repo has `scripts/verify` or hooks. The checks live in separate workflows (`ci.yml`, `parity.yml`, `changelog.yml`) and in the site's `prebuild`. No gitleaks, no docs freshness. CI shape already follows §8 (`mz-mini`, `main` never cancelled).
+
 ## Ship path
 
 PR, merged by the agent when green. `main` has a ruleset that refuses direct

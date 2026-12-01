@@ -80,6 +80,8 @@ under `Shared/` is not in a stale project.
 - An iPhone or watch change ships with CI green and no build. Say so in the
   PR and in the report under "Test by hand".
 
+Gates standard ([gates](../standards/gates.md)): not yet migrated. No `scripts/verify`; the pre-push hook runs only the changelog gates. `ci.yml` cancels runs on `main` and runs the Mac job on hosted `macos-latest`. No gitleaks, no docs freshness.
+
 ## Ship path
 
 PR, merged by the agent when green.

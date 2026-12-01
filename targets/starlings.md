@@ -73,6 +73,8 @@ land queue runs it. Write all Swift issues first, so one `verify:changed`
 builds Xcode once. `git config build.remote true` sends `xcodebuild` to the
 mini.
 
+Gates standard ([gates](../standards/gates.md)): the model. `verify:fast` is an extra mode. Not yet migrated: gitleaks runs only in `publish-product`, not in the gate or the pre-commit hook. No Mac jobs in CI: the Apple part of `pnpm verify` runs on the mini through `remote-build`.
+
 ## Ship path
 
 **Land queue, not PRs.**
