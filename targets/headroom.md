@@ -109,6 +109,18 @@ the version file is `host/VERSION`, because the host reads it at run time.
 Not migrated yet: the bump takes a hand-typed version, the cut does not check
 green, and a push of `host/VERSION` to `main` releases (the adoption issue).
 
+## Store
+
+Follows [../standards/store.md](../standards/store.md), with these
+differences:
+
+- Stores: iOS App Store and TestFlight; the Mac app ships on the direct
+  download page (GitHub Releases, Sparkle). No Play.
+- Not yet migrated: `docs/appstore.md` is copy to paste, not a listing file
+  in the standard format; no upload tool, no check; panels come from
+  `scripts/frame_appstore_screenshots.py` at the old 1290 x 2796 size; no
+  TestFlight age watch. See the adoption issue.
+
 ## Changelog
 
 `changelog/updates/`, `version: stamped`. Never stamp: `scripts/bump-version.sh` does that, and the run never bumps.

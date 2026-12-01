@@ -25,6 +25,7 @@ which app does it best, and the order we turn them into standards.
 | [minis](standards/minis.md) | Interactive in-app mockups on the sites: data, script, checks, captures. |
 | [alerts](standards/alerts.md) | Which failures warn mz, how often, and what a warning says. |
 | [versioning](standards/versioning.md) | One version file, the build number, the release cut, tags. |
+| [store](standards/store.md) | Store listings as files, panels from captures, notes from the changelog, upload tools, who submits. |
 
 ## Targets
 

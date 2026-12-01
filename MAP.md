@@ -65,16 +65,16 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Versioning: one version file, build number from commit count | St (`VERSION`), Bi (`version.json`), He (`host/VERSION`), Se (`stamp-version.sh`) | St | **standard** ([versioning](standards/versioning.md)) |
 | Release cut: one script, rerunnable, refuses a red build | St (`cut-release.sh`, `check-release-green`), He | St | **standard** ([versioning](standards/versioning.md)) |
 | TestFlight, Play and Mac direct download (notarize, R2, Sparkle feed) | St, He, Se, Bi | St | candidate |
-| TestFlight build age watch | St (`testflight-age.yml`) | St | candidate |
+| TestFlight build age watch | St (`testflight-age.yml`) | St | **standard** ([store](standards/store.md) §9) |
 | In-app updater (Sparkle) for Mac apps outside the store | St, He | He | candidate |
 
 ## 6. Store presence
 
 | Practice | Seen in | Best today | Status |
 |---|---|---|---|
-| Store metadata as files, uploaded by a tool, never typed into forms | Se (studio `appstore/`, fastlane), Bi (`asc.mjs`, `play.mjs`, `bipe-shared` app store data) | Bi | candidate |
-| Store screenshots from UI tests, framed by a renderer | Se (`ScreenshotTests`, studio panels), Bi (`store-captures`), He (`frame_appstore_screenshots.py`) | Se | candidate |
-| Play Store graphics from the same panels | Se (`gen-playstore-assets.swift`), Bi | Se | candidate |
+| Store metadata as files, uploaded by a tool, never typed into forms | Se (studio `appstore/`, fastlane), Bi (`asc.mjs`, `play.mjs`, `bipe-shared` app store data) | Bi | **standard** ([store](standards/store.md)) |
+| Store screenshots from UI tests, framed by a renderer | Se (`ScreenshotTests`, studio panels), Bi (`store-captures`), He (`frame_appstore_screenshots.py`) | Se | **standard** ([store](standards/store.md)) |
+| Play Store graphics from the same panels | Se (`gen-playstore-assets.swift`), Bi | Se | **standard** ([store](standards/store.md)) |
 
 ## 7. Marketing and brand
 
@@ -110,6 +110,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 2. Factory run (done).
 3. Versioning and release cut (done).
 4. Minis (standard done; shared tools next, see docs/minis-tooling.md).
-5. Store presence and product shots: one studio shared by all apps.
+5. Store presence (standard done; a shared upload tool and renderer next).
+   Product shots: one studio shared by all apps.
 6. Marketing site checks and agent access.
 7. The rest, one standard at a time.
