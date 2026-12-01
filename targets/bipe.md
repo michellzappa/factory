@@ -120,6 +120,15 @@ PR per repo per issue, branch `factory/<N>-<slug>`.
 nodes, no kubectl, no `bump-build.mjs`, no TestFlight or Play upload. Those
 are mz's after the merge.
 
+## Versioning
+
+Allowed differences from [the versioning standard](../standards/versioning.md)
+(ADR 0227): bipe-app derives the version from release tags, and an untagged
+commit carries the next version. `version.json` holds the first version and a
+build base that keeps the build number above the archived fork's builds. The
+cut records a build after it is public in the store. Not migrated yet: tag
+name, green check (the adoption issue on `bipe-chat/bipe`).
+
 ## Changelog
 
 `changelog/updates/` in bipe-app. The other code repos have none yet (see

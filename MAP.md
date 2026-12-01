@@ -62,8 +62,8 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Practice | Seen in | Best today | Status |
 |---|---|---|---|
 | Changelog: one file per visible change, gates, in-app and web | all | | **standard** ([changelog](standards/changelog.md)) |
-| Versioning: one version file, build number from commit count | St (`VERSION`), Bi (`version.json`), He (`host/VERSION`), Se (`stamp-version.sh`) | | next |
-| Release cut: one script, rerunnable, refuses a red build | St (`cut-release.sh`, `check-release-green`), He | St | next (with versioning) |
+| Versioning: one version file, build number from commit count | St (`VERSION`), Bi (`version.json`), He (`host/VERSION`), Se (`stamp-version.sh`) | St | **standard** ([versioning](standards/versioning.md)) |
+| Release cut: one script, rerunnable, refuses a red build | St (`cut-release.sh`, `check-release-green`), He | St | **standard** ([versioning](standards/versioning.md)) |
 | TestFlight, Play and Mac direct download (notarize, R2, Sparkle feed) | St, He, Se, Bi | St | candidate |
 | TestFlight build age watch | St (`testflight-age.yml`) | St | candidate |
 | In-app updater (Sparkle) for Mac apps outside the store | St, He | He | candidate |
@@ -108,7 +108,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 
 1. Changelog (done).
 2. Factory run (done).
-3. Versioning and release cut.
+3. Versioning and release cut (done).
 4. Minis (standard done; shared tools next, see docs/minis-tooling.md).
 5. Store presence and product shots: one studio shared by all apps.
 6. Marketing site checks and agent access.

@@ -93,6 +93,12 @@ mini.
   release on its own (`docs/agents/areas/release.md`, "Continuous release
   until the first customer"). Report the `release` row of `pnpm land:status`.
 
+## Versioning
+
+Follows [the versioning standard](../standards/versioning.md); it is the
+source. Differences: the release variable is `MEET_RELEASE=1`, and the land
+queue on mz's Mac runs the cut without asking (Deploy and release).
+
 ## Changelog
 
 `changelog/updates/`. Never edit `VERSION` or `CHANGELOG.md`.
