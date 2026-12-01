@@ -80,9 +80,9 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 
 | Practice | Seen in | Best today | Status |
 |---|---|---|---|
-| Marketing site: static, on Cloudflare, fed from the app repo at build | Se (`site`, Next static), Bi (`bipe-web`, Vite), St (`web/marketing`), He (GitHub Pages in `docs/`) | Se | candidate |
-| Site checks: sitemap, structured data, OG cards, Markdown twins, nav | Se (site `check-*`, `og-cards`, `md-twins`) | Se | candidate |
-| Agent access: `llms.txt`, agent-readable pages, checked | Se (`check-agent-access`), St (`llms.txt`) | Se | candidate |
+| Marketing site: static, on Cloudflare, fed from the app repo at build | Se (`site`, Next static), Bi (`bipe-web`, Vite), St (`web/marketing`), He (GitHub Pages in `docs/`) | Se | **standard** ([site](standards/site.md)) |
+| Site checks: sitemap, structured data, OG cards, Markdown twins, nav | Se (site `check-*`, `og-cards`, `md-twins`) | Se | **standard** ([site](standards/site.md)) |
+| Agent access: `llms.txt`, agent-readable pages, checked | Se (`check-agent-access`), St (`llms.txt`) | Se | **standard** ([site](standards/site.md)) |
 | Minis: small interactive in-app mockups on the site, from the app's registries and one cast of sample people, scripted, never scroll, also feed store captures | Bi (`bipe-web/src/sim`, `/elenco/`, `scene-captures`), St (`MiniStarlings`, tentpole minis), Se (site `task-ui` minis, `check-minis`) | Bi (data), St (player), Se (checks) | **standard** ([minis](standards/minis.md)) |
 | Product shots studio: 3D device renders, bento tiles, photo composites, video loops | Se (`studio`: Blender, bento, photo, video), Bi (`scene-captures`, `store-images`), He (`compose_menubar_preview.py`) | Se | candidate |
 | App icons generated from source, never hand-exported | Se (`generate-app-icons`, `dial-svg`), He (`render_icon.py`), Bi (`gen-app-icons`) | | candidate |
@@ -96,7 +96,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 
 | Practice | Seen in | Best today | Status |
 |---|---|---|---|
-| Help center, with coverage and search checks | St (`docs/help`), Se (site `check-help-coverage`) | Se | candidate |
+| Help center, with coverage and search checks | St (`docs/help`), Se (site `check-help-coverage`) | Se | **standard** ([site](standards/site.md) §9) |
 | Feedback and support from inside the app | St (`SUPPORT.md`), Se (`feedback.md`) | | candidate |
 | Agent surface: an MCP connector per app, skills, directory listing | St, Se (`skills/`, connector directory), Bi (`mcp.md`) | Se | candidate |
 | Telemetry and analytics, privacy-first, documented | He (`telemetry/`), St (`ANALYTICS.md`) | He | candidate |
@@ -113,5 +113,5 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 5. Minis (standard done; shared tools next, see docs/minis-tooling.md).
 6. Store presence (standard done; a shared upload tool and renderer next).
    Product shots: one studio shared by all apps.
-7. Marketing site checks and agent access.
+7. Marketing site, site checks, agent access and help center (done).
 8. The rest, one standard at a time.

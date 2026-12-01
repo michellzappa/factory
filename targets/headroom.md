@@ -123,6 +123,10 @@ differences:
   `scripts/frame_appstore_screenshots.py` at the old 1290 x 2796 size; no
   TestFlight age watch. See the adoption issue.
 
+## Site
+
+No site yet ([the site standard](../standards/site.md)). `docs/` on GitHub Pages is the update feed and the share profile page, not a site. Waits on mz's decision (michellzappa/headroom#46).
+
 ## Changelog
 
 `changelog/updates/`, `version: stamped`. Never stamp: `scripts/bump-version.sh` does that, and the run never bumps.

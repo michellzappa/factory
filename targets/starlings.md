@@ -112,6 +112,10 @@ differences:
 - Not yet migrated: no listing file for the TestFlight beta description and
   the download page text; no captures or renderer. See the adoption issue.
 
+## Site
+
+[The site standard](../standards/site.md): `web/marketing`, served by the `starlings-site` Worker and deployed by `deploy-fleet.mjs` (12 smoke tries, rollback). English only while translations are paused. Not migrated: `robots.txt` without `llms.txt`, no live agent access check, `workers_dev: true` (envisioning/starlings#1433).
+
 ## Changelog
 
 `changelog/updates/`. Never edit `VERSION` or `CHANGELOG.md`.
