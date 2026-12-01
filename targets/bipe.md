@@ -36,7 +36,7 @@ iOS, Android, web, API. Lockstep (ADR 0031): bipe-shared first.
 | Role | Label here |
 | --- | --- |
 | `needs-decision` | `needs-decision` |
-| `ready-for-human` | `mz-manual` (until the rename in [the migration](../docs/migration-2026-12.md)) |
+| `ready-for-human` | `ready-for-human` (renamed from `mz-manual` 2026-12-01) |
 
 - Security label: `security`.
 - The `frozen` label is retired (ADR 0183). Paused work goes to a gated
