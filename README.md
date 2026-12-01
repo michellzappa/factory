@@ -1,0 +1,39 @@
+# factory
+
+The house standards for the software factory: how agents and people build,
+log and ship the apps. One rule lives here once. App repos follow it and
+vendor the tools.
+
+## Standards
+
+| Standard | What it covers |
+|---|---|
+| [changelog](standards/changelog.md) | One file per visible change, the gates, where people read it. |
+| [factory](standards/factory.md) | The factory run: issues, milestones, work, merge, report. |
+
+## Targets
+
+The apps that follow these standards. Each target playbook holds only what is
+different for that app.
+
+| Target | Repos | Playbook |
+|---|---|---|
+| Starlings | envisioning/starlings | [targets/starlings.md](targets/starlings.md) |
+| Septena | septena/septena, septena/site | [targets/septena.md](targets/septena.md) |
+| Bipe | bipe-chat/bipe and its code repos | [targets/bipe.md](targets/bipe.md) |
+| Headroom | michellzappa/headroom | [targets/headroom.md](targets/headroom.md) |
+
+## Tools
+
+- `tools/changelog.mjs`: check, gate, list and release the changelog. See
+  [standards/changelog.md](standards/changelog.md).
+- `tools/sync.mjs <app repo>`: copy the tools into `vendor/factory/` of an app
+  repo. `--check` says whether the copy is current.
+
+Node built-ins only. Run the tests with `node --test tests/*.test.mjs`.
+
+## Change a standard
+
+1. Open a PR here. CI runs the tests.
+2. When it merges, sync every app repo that the change touches, one PR each.
+3. A change that breaks the file format migrates every repo in the same round.
