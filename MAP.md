@@ -55,6 +55,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Secrets scan, `SECURITY.md`, security proof | St (gitleaks, `check-security-proof`), all (`SECURITY.md`) | St | candidate |
 | Licences, notices, OSS licence screen, provenance | Bi (`licences.mjs`, `provenance.yml`), St (`NOTICE`) | Bi | candidate |
 | Docs freshness: a stale doc fails the check | St (`check-docs`, `docs-freshness`) | St | candidate |
+| Alerts: one digest per run, once a day per incident, recovered lines; PR runs never mail | St (`ops.ts`), Bi (Magalu daily) | St | **standard** ([alerts](standards/alerts.md)) |
 
 ## 5. Release and distribution
 
