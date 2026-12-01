@@ -4,6 +4,11 @@ The house standards for the software factory: how agents and people build,
 log and ship the apps. One rule lives here once. App repos follow it and
 vendor the tools.
 
+## Map
+
+[MAP.md](MAP.md) lists every practice the apps share, where it lives today,
+which app does it best, and the order we turn them into standards.
+
 ## Standards
 
 | Standard | What it covers |
