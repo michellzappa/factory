@@ -4,6 +4,13 @@ The house standards for the software factory: how agents and people build,
 log and ship the apps. One rule lives here once. App repos follow it and
 vendor the tools.
 
+These are the rules behind the apps on
+[michellzappa.com/apps](https://www.michellzappa.com/apps). They're public so
+the agents in every repo read the same thing, and so anyone who builds many
+apps with agents can see how it works and take what fits. The background is in
+[The code was the easy part](https://www.michellzappa.com/blog/app-factory-2026).
+Most of the text is written for agents, in plain technical English.
+
 ## Map
 
 [MAP.md](MAP.md) lists every practice the apps share, where it lives today,
