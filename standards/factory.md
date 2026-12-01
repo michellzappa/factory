@@ -32,7 +32,9 @@ The changelog has its own standard: [changelog.md](changelog.md).
   one of two sound designs, a migration default, scope inside the issue, a
   milestone. Write it in the commit or PR body and in an issue comment as
   `Default chosen: <choice>, because <reason>. mz can overrule.`
-  Keep building. List it in the report.
+  Keep building. List it in the report. Never ask mz to confirm a default.
+  A default that mz does not overrule in 7 days is final: the next run
+  removes it from the report.
 - **Queue a question only for** a choice that is hard to undo, outward-facing
   (public copy, store text, mail or push to people), costs money, or is a
   product call only mz can make. The target playbook can add cases. Use the
@@ -397,21 +399,19 @@ default. mz can overrule.
     no drift. Consequence: no strategy, pricing, customer names or secrets in
     a target playbook.
 
-## 13. Open questions
+## 13. Settled questions
 
-1. **Report channel when the connector acts as mz.** The Starlings connector
-   acts as mz, and on 2026-11-22 Starlings HQ had no DM thread from mz to mz.
-   Which thread, in which workspace, receives each report? Default until mz
-   answers: the target's workspace if it has a mz-only thread, else the
-   fallback file `~/Dev/factory-reports/<target>-<YYYY-MM-DD>.md`.
-2. **Questions in Septena tasks.** Septena's `TASK_FACTORY_SPEC.md` (F4,
-   default 2026-11-21) routes questions for mz's personal projects to Septena
-   tasks. F4 has not shipped. Do Septena and Headroom move to Septena tasks
-   when it ships, and Starlings and Bipe stay on Starlings?
-3. **Expiry of defaults.** Septena finalizes a "Decide: open questions"
-   issue after 7 days of silence. Should every target do this for defaults
-   listed for overrule? Real questions (§2) would never expire.
-4. **Where the 06:00 schedule lives.** No local launchd job, cron or
-   `~/.claude/scheduled-tasks` entry starts a factory run on the laptop.
-   The mini and the cloud scheduled tasks were not readable from this
-   session. See [docs/migration-2026-12.md](../docs/migration-2026-12.md).
+Settled by mz on 2026-12-01 ("align these the best way possible to reduce
+overhead"):
+
+1. **Report channel.** Each target reports to its own Starlings workspace
+   (§11). When that fails, the run writes
+   `~/Dev/factory-reports/<target>-<YYYY-MM-DD>.md` and says so first in the
+   next report.
+2. **Questions** go to the target's Starlings workspace `ask_decision`.
+   Septena tasks do not take factory questions.
+3. **Defaults expire** after 7 days without an overrule (§2). Real questions
+   never expire.
+4. **The schedule** lives on the mini: `~/.claude/scheduled-tasks/factory-day`
+   (Starlings, 06:00) and `factory-septena` (Septena, 05:30). Each prompt only
+   names the target; the rules come from this repo.
