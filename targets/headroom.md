@@ -102,6 +102,13 @@ PR, merged by the agent when green.
 `host/VERSION`, never tags, never touches `docs/latest.json` or
 `docs/CNAME`. mz runs the bump-and-ship pass.
 
+## Versioning
+
+Allowed difference from [the versioning standard](../standards/versioning.md):
+the version file is `host/VERSION`, because the host reads it at run time.
+Not migrated yet: the bump takes a hand-typed version, the cut does not check
+green, and a push of `host/VERSION` to `main` releases (the adoption issue).
+
 ## Changelog
 
 `changelog/updates/`, `version: stamped`. Never stamp: `scripts/bump-version.sh` does that, and the run never bumps.

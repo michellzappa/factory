@@ -113,6 +113,16 @@ pushes (2026-11-27).
 - Store releases, the Mac release and `ENTITLEMENT_ENFORCE` stay mz's. Never
   switch mz's connector to the backend (M1.9).
 
+## Versioning
+
+Not migrated to [the versioning standard](../standards/versioning.md) yet
+(the adoption issue on `septena/septena`). Today the version is
+`MARKETING_VERSION` in `project.yml`, `stamp-version.sh` rewrites the tracked
+`Config/Base.xcconfig`, and Mac and Android release with separate scripts and
+tags. Allowed difference: the Rust core keeps its own line, tags
+`core-vX.Y.Z`. The release commit lands through a `wt/` PR (main refuses
+pushes).
+
 ## Changelog
 
 `changelog/updates/` in `septena/septena`. The site renders it.
