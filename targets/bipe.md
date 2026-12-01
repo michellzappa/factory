@@ -1,0 +1,152 @@
+# Target: Bipe
+
+Follow [../standards/factory.md](../standards/factory.md). This file holds
+only the slots and what is different for Bipe.
+
+## Trigger words
+
+"bipe" anywhere in the request, or the working directory is under
+`~/Dev/Bipe`.
+
+## Repos
+
+`$BIPE` is the folder that holds the clones side by side. On mz's Mac it is
+`~/Dev/Bipe`.
+
+| Repo | Role |
+| --- | --- |
+| `bipe-chat/bipe` | Tracker, docs, ADRs. No app code. Private. |
+| `bipe-chat/bipe-shared` | Shared strings, registries, test vectors, `product/*.json`. Its tools write into the sibling folders. Public. |
+| `bipe-chat/bipe-app` | The own client: iOS and Android in one PR. Public. |
+| `bipe-chat/bipe-web`, `bipe-api`, `bipe-business` | Web, API, business tools. |
+| `bipe-chat/bipe-infra` | Read by bipe-shared gates. The run does not change it. |
+
+The iOS and Android forks are archived (ADR 0155). They have no checkout.
+Read before work: `$BIPE/bipe/AGENTS.md`, `docs/MILESTONES.md`,
+`docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`,
+`docs/agents/builds.md`, `docs/platform-parity.md`, and the `AGENTS.md` of
+each code repo the day's issues touch.
+
+## Platforms
+
+iOS, Android, web, API. Lockstep (ADR 0031): bipe-shared first.
+
+## Labels
+
+| Role | Label here |
+| --- | --- |
+| `needs-decision` | `needs-decision` |
+| `ready-for-human` | `mz-manual` (until the rename in [the migration](../docs/migration-2026-12.md)) |
+
+- Security label: `security`.
+- The `frozen` label is retired (ADR 0183). Paused work goes to a gated
+  milestone or `Later`.
+- No area labels. A title starts with the platform (`iOS:`, `Android:`,
+  `Web:`, `API:`).
+
+## Milestones
+
+- Document: `docs/MILESTONES.md`. Gated milestones are in its "Gated
+  milestones" table and in `GATED` in `scripts/factory-queue.mjs`. When mz
+  opens a gate, move the row to the main table, remove the title from
+  `GATED`, and write the date and evidence in the row.
+- No extra review steps.
+
+## Queue
+
+`node scripts/factory-queue.mjs --all --json` in `$BIPE/bipe` after
+`git pull -q --rebase`. States: `ready`, `mz`, `triage`, `blocked`, `held`,
+`recent`, `paused`. Run `--stale` too: it lists open issues that commits on
+`main` name.
+
+**Track rule (ADR 0155, ADR 0282).** Take `ready` rows from the `side` list
+(label `own-client`) first, in dependency order. Then ready issues in "First
+paid pilot". Never start a `paused` row: fork work is frozen.
+
+## Worktrees
+
+One worktree per repo in `$BIPE/.factory/<repo>`, outside every repo:
+
+```zsh
+BIPE=${BIPE:-$HOME/Dev/Bipe}; R=bipe-app; N=123; SLUG=short-slug
+git -C $BIPE/$R fetch -q origin
+W=$BIPE/.factory/$R
+[[ -d $W ]] || git -C $BIPE/$R worktree add -f $W origin/main
+cd $W && git checkout -q -B factory/$N-$SLUG origin/main && git clean -qfd
+```
+
+- Keep all six (`bipe`, `bipe-shared`, `bipe-app`, `bipe-web`, `bipe-api`,
+  `bipe-infra`). Park the unused ones detached on `origin/main`. Never remove
+  them.
+- Before `node tools/gen.mjs` or `gen-test-vectors.mjs` in bipe-shared, put
+  `.factory/bipe-app`, `bipe-api` and `bipe` on this issue's branch, so the
+  generated files land there. The bipe-shared gates also read
+  `.factory/bipe-web` and `.factory/bipe-infra`; without them
+  `gen-product-doc.mjs` and `check-drift.mjs` fail with ENOENT.
+- Never hand-edit generated Swift or Kotlin.
+
+## Gate
+
+**CI on the PR only** (`docs/agents/builds.md`). No xcodebuild, Gradle or
+`scripts/verify` that compiles. Run `xcodegen generate` in `ios/` when
+`project.yml` changed.
+
+- Set the hooks once per run: `git config core.hooksPath .bipe-hooks` in
+  bipe-api and bipe-web, `.githooks` in bipe-shared. Push with `--no-verify`
+  only when a hook compiles.
+- Android without a build: do not call a new `MatrixClient` method in a
+  presenter constructor. `FakeMatrixClient` lambdas default to
+  `lambdaError()`.
+
+## Ship path
+
+PR per repo per issue, branch `factory/<N>-<slug>`.
+
+- **Push order:** sibling repos first, bipe-shared last. Its `lockstep`
+  check reads the sibling branches of the same name when it starts.
+- **Merge order:** apps, then web and API, then bipe-shared last. A
+  bipe-shared merge before its siblings turns `main` red.
+- Keep a PR under 500 added production lines. Else split it into stacked PRs.
+- bipe-app PR body needs a `Provenance:` line (sources: spec id, ADR, Matrix
+  spec section, SDK API or Bipe file). Check it with
+  `PR_TITLE="..." PR_BODY="..." node tools/provenance.mjs` before you open it.
+- Update `product/parity.json` and `product/product.json` (`built`, per
+  platform) in the same change. A new feature also needs `icon` and
+  `figures` (bipe-shared `AGENTS.md`).
+
+## Deploy and release
+
+**The run never deploys or releases.** No `pnpm run deploy`, no rsync to
+nodes, no kubectl, no `bump-build.mjs`, no TestFlight or Play upload. Those
+are mz's after the merge.
+
+## Changelog
+
+`changelog/updates/` in bipe-app. The other code repos have none yet (see
+[the migration](../docs/migration-2026-12.md)).
+
+## Questions
+
+Workspace: Starlings **bipe**. Set `default_by` on each `ask_decision`.
+Extra question cases: money movement or identity proof (Pix, CPF, CNPJ,
+attestation). A decided question becomes an ADR (claim the number as in
+`docs/adr/README.md`).
+
+## Report
+
+Starlings bipe. Fallback: a comment on `bipe-chat/bipe` (private), for
+questions and the report both. Say so first in the report. Open question:
+which issue holds these comments (the old playbook did not name one).
+
+## Budget
+
+6 issues or 3 hours. One track.
+
+## Intake
+
+None in the run. The `desktop-triage` skill files screenshots as issues.
+
+## Never
+
+- Portuguese UI copy without the humanizer skill.
+- Element code or a port from the forks (ADR 0274).
