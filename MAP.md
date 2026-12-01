@@ -50,11 +50,11 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 
 | Practice | Seen in | Best today | Status |
 |---|---|---|---|
-| One verify command (fast and full) that CI and hooks share | St (`verify-fast.sh`, `verify.sh`), Bi (`scripts/verify`) | St | candidate |
-| Copy lint and the humanizer pass for public text | St (`check-copy`), Se (`lint-shell-copy`, site `check-copy`) | Se | candidate |
-| Secrets scan, `SECURITY.md`, security proof | St (gitleaks, `check-security-proof`), all (`SECURITY.md`) | St | candidate |
+| One verify command (fast and full) that CI and hooks share | St (`verify-fast.sh`, `verify.sh`, `verify:changed`), Bi (`scripts/verify`) | St | **standard** ([gates](standards/gates.md)) |
+| Copy lint and the humanizer pass for public text | St (`check-copy`), Se (`lint-shell-copy`, site `check-copy`) | Se | **standard** ([gates](standards/gates.md) §3) |
+| Secrets scan, `SECURITY.md`, security proof | St (gitleaks, `check-security-proof`), all (`SECURITY.md`) | St | **standard** ([gates](standards/gates.md) §4) |
 | Licences, notices, OSS licence screen, provenance | Bi (`licences.mjs`, `provenance.yml`), St (`NOTICE`) | Bi | candidate |
-| Docs freshness: a stale doc fails the check | St (`check-docs`, `docs-freshness`) | St | candidate |
+| Docs freshness: a stale doc fails the check | St (`check-docs`, `docs-freshness`) | St | **standard** ([gates](standards/gates.md) §5) |
 | Alerts: one digest per run, once a day per incident, recovered lines; PR runs never mail | St (`ops.ts`), Bi (Magalu daily) | St | **standard** ([alerts](standards/alerts.md)) |
 
 ## 5. Release and distribution
@@ -109,8 +109,9 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 1. Changelog (done).
 2. Factory run (done).
 3. Versioning and release cut (done).
-4. Minis (standard done; shared tools next, see docs/minis-tooling.md).
-5. Store presence (standard done; a shared upload tool and renderer next).
+4. Quality gates (done).
+5. Minis (standard done; shared tools next, see docs/minis-tooling.md).
+6. Store presence (standard done; a shared upload tool and renderer next).
    Product shots: one studio shared by all apps.
-6. Marketing site checks and agent access.
-7. The rest, one standard at a time.
+7. Marketing site checks and agent access.
+8. The rest, one standard at a time.
