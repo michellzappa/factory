@@ -138,6 +138,10 @@ differences:
   `scripts/testflight-distribute.mjs`; Play phone panels are 1080 x 2156; no
   TestFlight age watch. See the adoption issue.
 
+## Site
+
+`septena/site` is the reference for [the site standard](../standards/site.md). Differs: the scheduled agent access check fails a run every 6 hours, not one issue per incident (septena/site#226). The site uses npm, not pnpm.
+
 ## Changelog
 
 `changelog/updates/` in `septena/septena`. The site renders it.

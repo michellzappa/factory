@@ -144,6 +144,10 @@ differences:
   and resvg. See the adoption issue.
 - `store-release.yml` runs behind `BIPE_SWITCH_READY`, which mz sets.
 
+## Site
+
+[The site standard](../standards/site.md): `bipe-web`, Vite. **Host exception:** the Brazil node behind Caddy, not Cloudflare, because data stays in Brazil (standard Decision 7). Twins at `<path>index.md`. Not migrated: no `Accept: text/markdown` negotiation, no live agent access check, no JSON-LD check (bipe-chat/bipe#1629).
+
 ## Changelog
 
 `changelog/updates/` in bipe-app. The other code repos have none yet (see
