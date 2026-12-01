@@ -3,9 +3,9 @@
 Follow [../standards/factory.md](../standards/factory.md). This file holds
 only the slots and what is different for Headroom.
 
-**Status: not ready to run.** The tracker has no workflow labels, no
-milestones, no milestones document and no `changelog/updates/`. [the migration](../docs/migration-2026-12.md)
-lists what must exist first. Items marked *(gap)* need mz or a setup PR.
+**Status: ready to run.** Labels, milestones, `docs/MILESTONES.md` and
+`changelog/updates/` exist (2026-12-01). It has no scheduled run; it runs
+when mz asks.
 
 ## Trigger words
 
@@ -40,16 +40,15 @@ changes every surface (`docs/contract.md`, `docs/rings.md`).
 
 ## Labels
 
-Standard labels. None exist yet *(gap)*. Security label: `security` *(gap)*.
+Standard labels. Security label: `security`.
 
 ## Milestones
 
-- Document: `docs/MILESTONES.md` *(gap: does not exist)*.
-- `docs/backlog.md` is the plan today. It is not a list of issues.
-- **The first milestone is a product call for mz.** `docs/backlog.md` says
-  the host merge (`docs/host-merge.md`, Phase 1) and the split of
-  `headroom_server.py` exclude each other. Until mz picks, triage puts host
-  structure issues in `needs-decision`.
+- Document: `docs/MILESTONES.md`. Active: Host merge Phase 1. Then `Later`.
+- `docs/backlog.md` is a plan, not a list of issues. Triage turns its items
+  into issues when they belong to the active milestone.
+- The split of `headroom_server.py` is dropped (mz, 2026-12-01): the host
+  merge replaces that code. Close issues for it as not planned.
 - No extra review steps.
 
 ## Queue
@@ -73,7 +72,7 @@ under `Shared/` is not in a stale project.
 | `/usage` | The fixture check in `AGENTS.md` (`docs/demo_usage.json`) | Contract tests |
 | Mac app, widgets | None | macOS test job |
 | Firmware | None | ESP32-S3 build |
-| iPhone, watch | **None.** The build needs `Xcode-beta` *(gap: open question)*. | **None** |
+| iPhone, watch | **None.** The build needs `Xcode-beta`; the mini has Xcode 26.3. | **None** |
 
 - Isolated `HOME` is required: the host suite reads `~/.headroom/`.
 - Host code must run on Python 3.9 (the LaunchAgent uses Xcode's Python).
@@ -93,7 +92,8 @@ PR, merged by the agent when green.
 - Commit subject: `type(scope): summary`, as in `git log`.
 - `AGENTS.md` says "work on `main`, no branches, no pull requests". That rule
   is for interactive sessions. The factory uses PRs (standard Decision 8).
-  [the migration](../docs/migration-2026-12.md) changes `AGENTS.md` to say so.
+  Interactive sessions keep pushing to `main`; the CI changelog job and the
+  pre-push hook gate those pushes.
 
 ## Deploy and release
 
@@ -104,18 +104,15 @@ PR, merged by the agent when green.
 
 ## Changelog
 
-`changelog/updates/` *(gap: does not exist)*. Today `CHANGELOG.md` is
-hand-written and the release gate reads its section. Do not start the
-factory on Headroom before [the migration](../docs/migration-2026-12.md) item 3 lands.
+`changelog/updates/`, `version: stamped`. Never stamp: `scripts/bump-version.sh` does that, and the run never bumps.
 
 ## Questions
 
-*(gap: open question)* Headroom has no Starlings workspace. Until mz
-answers: Starlings HQ `ask_decision`.
+Starlings HQ `ask_decision`. Headroom has no workspace of its own.
 
 ## Report
 
-*(gap: open question)* Until mz answers: the fallback file.
+Starlings HQ, as for questions. Fallback: the standard's fallback file (§13).
 
 ## Budget
 
@@ -123,8 +120,8 @@ Default (6 issues or 3 hours). One track.
 
 ## Intake
 
-None. Turning `docs/backlog.md` items into issues is an open question for
-mz. Until then, the run does not do it.
+`docs/backlog.md`: triage turns an item into an issue only when it belongs
+to the active milestone. The rest stays in the file.
 
 ## Never
 
