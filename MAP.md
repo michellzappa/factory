@@ -27,7 +27,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 
 | Practice | Seen in | Best today | Status |
 |---|---|---|---|
-| The factory run: triage, implement, review, morning report | St, Se, Bi | | next (factory) |
+| The factory run: triage, implement, review, morning report | St, Se, Bi | | **standard** ([factory](standards/factory.md)) |
 | `AGENTS.md` layout, with `CLAUDE.md` as `@AGENTS.md`, plus `docs/agents/` playbooks | all | | candidate |
 | Worktrees per session, sweep of old worktrees | St (`worktrees-sweep`), Se (`wt-new`, `wt-done`) | St | candidate |
 | Machine locks and remote builds on the mini | St (`build-lock`, `gate-lock`), all via `remote-build` | St | candidate |
@@ -82,7 +82,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Marketing site: static, on Cloudflare, fed from the app repo at build | Se (`site`, Next static), Bi (`bipe-web`, Vite), St (`web/marketing`), He (GitHub Pages in `docs/`) | Se | candidate |
 | Site checks: sitemap, structured data, OG cards, Markdown twins, nav | Se (site `check-*`, `og-cards`, `md-twins`) | Se | candidate |
 | Agent access: `llms.txt`, agent-readable pages, checked | Se (`check-agent-access`), St (`llms.txt`) | Se | candidate |
-| Minis: small interactive in-app mockups on the site, from the app's registries and one cast of sample people, scripted, never scroll, also feed store captures | Bi (`bipe-web/src/sim`, `/elenco/`, `scene-captures`), St (`MiniStarlings`, tentpole minis), Se (site `task-ui` minis, `check-minis`) | Bi, St, Se (high-water marks) | next |
+| Minis: small interactive in-app mockups on the site, from the app's registries and one cast of sample people, scripted, never scroll, also feed store captures | Bi (`bipe-web/src/sim`, `/elenco/`, `scene-captures`), St (`MiniStarlings`, tentpole minis), Se (site `task-ui` minis, `check-minis`) | Bi (data), St (player), Se (checks) | **standard** ([minis](standards/minis.md)) |
 | Product shots studio: 3D device renders, bento tiles, photo composites, video loops | Se (`studio`: Blender, bento, photo, video), Bi (`scene-captures`, `store-images`), He (`compose_menubar_preview.py`) | Se | candidate |
 | App icons generated from source, never hand-exported | Se (`generate-app-icons`, `dial-svg`), He (`render_icon.py`), Bi (`gen-app-icons`) | | candidate |
 | Brand assets and press kit | Se (`build-press-kit`, `sync-brand`), Bi (`brand-images`), skill `brand-asset` (Envisioning) | Se | candidate |
@@ -106,9 +106,9 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 ## Order
 
 1. Changelog (done).
-2. Factory run (issues, milestones, merge, report).
+2. Factory run (done).
 3. Versioning and release cut.
-4. Minis: one standard and shared checks, from Bipe, Starlings and Septena.
+4. Minis (standard done; shared tools next, see docs/minis-tooling.md).
 5. Store presence and product shots: one studio shared by all apps.
 6. Marketing site checks and agent access.
 7. The rest, one standard at a time.

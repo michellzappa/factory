@@ -15,6 +15,7 @@ which app does it best, and the order we turn them into standards.
 |---|---|
 | [changelog](standards/changelog.md) | One file per visible change, the gates, where people read it. |
 | [factory](standards/factory.md) | The factory run: issues, milestones, work, merge, report. |
+| [minis](standards/minis.md) | Interactive in-app mockups on the sites: data, script, checks, captures. |
 
 ## Targets
 
