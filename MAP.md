@@ -82,6 +82,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Marketing site: static, on Cloudflare, fed from the app repo at build | Se (`site`, Next static), Bi (`bipe-web`, Vite), St (`web/marketing`), He (GitHub Pages in `docs/`) | Se | candidate |
 | Site checks: sitemap, structured data, OG cards, Markdown twins, nav | Se (site `check-*`, `og-cards`, `md-twins`) | Se | candidate |
 | Agent access: `llms.txt`, agent-readable pages, checked | Se (`check-agent-access`), St (`llms.txt`) | Se | candidate |
+| Minis: small interactive in-app mockups on the site, from the app's registries and one cast of sample people, scripted, never scroll, also feed store captures | Bi (`bipe-web/src/sim`, `/elenco/`, `scene-captures`), St (`MiniStarlings`, tentpole minis), Se (site `task-ui` minis, `check-minis`) | Bi, St, Se (high-water marks) | next |
 | Product shots studio: 3D device renders, bento tiles, photo composites, video loops | Se (`studio`: Blender, bento, photo, video), Bi (`scene-captures`, `store-images`), He (`compose_menubar_preview.py`) | Se | candidate |
 | App icons generated from source, never hand-exported | Se (`generate-app-icons`, `dial-svg`), He (`render_icon.py`), Bi (`gen-app-icons`) | | candidate |
 | Brand assets and press kit | Se (`build-press-kit`, `sync-brand`), Bi (`brand-images`), skill `brand-asset` (Envisioning) | Se | candidate |
@@ -107,6 +108,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 1. Changelog (done).
 2. Factory run (issues, milestones, merge, report).
 3. Versioning and release cut.
-4. Store presence and product shots: one studio shared by all apps.
-5. Marketing site checks and agent access.
-6. The rest, one standard at a time.
+4. Minis: one standard and shared checks, from Bipe, Starlings and Septena.
+5. Store presence and product shots: one studio shared by all apps.
+6. Marketing site checks and agent access.
+7. The rest, one standard at a time.
