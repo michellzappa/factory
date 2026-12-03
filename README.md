@@ -11,6 +11,13 @@ apps with agents can see how it works and take what fits. The background is in
 [The code was the easy part](https://www.michellzappa.com/blog/app-factory-2026).
 Most of the text is written for agents, in plain technical English.
 
+## The end state
+
+The standards describe the end state for every app the house builds. Each
+target's playbook lists what it does differently today, and its adoption
+issues are the gap. [docs/adoption.md](docs/adoption.md) shows where each app
+stands, by tier: service, client, object, team.
+
 ## Map
 
 [MAP.md](MAP.md) lists every practice the apps share, where it lives today,
