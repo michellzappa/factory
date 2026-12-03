@@ -129,7 +129,7 @@ test('profiles: defaults, minimax with no key in the file, raw --model', () => {
   for (const p of Object.values(profiles)) assert.deepEqual(profileProblems(p), [], p.name);
   const m = profiles['minimax-m4'];
   assert.equal(m.provider, 'minimax');
-  assert.match(m.note, /unverified/i);
+  assert.match(m.env.ANTHROPIC_BASE_URL, /^https:\/\/api\.minimax\.io\/anthropic$/);
   assert.ok(!JSON.stringify(m).match(/sk-|eyJ/), 'no key in the profile');
   assert.deepEqual(resolveProfile({ model: 'claude-x-1' }), { name: 'claude-x-1', provider: 'anthropic', model: 'claude-x-1', env: {} });
   assert.throws(() => resolveProfile({ profile: 'nope' }), /no profile nope/);
