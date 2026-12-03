@@ -1,0 +1,749 @@
+{
+ "repos": [
+  {
+   "repo": "o/app",
+   "pages": [
+    {
+     "data": {
+      "repository": {
+       "doc": {
+        "text": "# Milestones\n\n| Milestone | Means |\n| --- | --- |\n| **M1 Ship it** | first |\n| **M2: Next — up** | second |\n| **Later** | none |\n\n## Gated milestones\n\n| **Pix** | gated |\n"
+       },
+       "milestones": {
+        "nodes": [
+         {
+          "number": 5,
+          "title": "Later",
+          "open": {
+           "totalCount": 3
+          },
+          "closed": {
+           "totalCount": 0
+          }
+         },
+         {
+          "number": 1,
+          "title": "M1 Ship it",
+          "open": {
+           "totalCount": 6
+          },
+          "closed": {
+           "totalCount": 2
+          }
+         },
+         {
+          "number": 2,
+          "title": "M2: Next - up",
+          "open": {
+           "totalCount": 2
+          },
+          "closed": {
+           "totalCount": 0
+          }
+         },
+         {
+          "number": 7,
+          "title": "Pix",
+          "open": {
+           "totalCount": 1
+          },
+          "closed": {
+           "totalCount": 0
+          }
+         }
+        ]
+       },
+       "pullRequests": {
+        "nodes": [
+         {
+          "number": 50,
+          "title": "pr 50",
+          "url": "p50",
+          "headRefName": "factory/10-x",
+          "isDraft": false,
+          "updatedAt": "2026-12-02T00:00:00Z",
+          "commits": {
+           "nodes": [
+            {
+             "commit": {
+              "statusCheckRollup": {
+               "state": "FAILURE"
+              }
+             }
+            }
+           ]
+          }
+         },
+         {
+          "number": 51,
+          "title": "pr 51",
+          "url": "p51",
+          "headRefName": "feature/y",
+          "isDraft": false,
+          "updatedAt": "2026-12-02T00:00:00Z",
+          "commits": {
+           "nodes": [
+            {
+             "commit": {
+              "statusCheckRollup": {
+               "state": "SUCCESS"
+              }
+             }
+            }
+           ]
+          }
+         }
+        ]
+       },
+       "issues": {
+        "pageInfo": {
+         "hasNextPage": true,
+         "endCursor": "c1"
+        },
+        "nodes": [
+         {
+          "number": 10,
+          "title": "Web: old p2",
+          "url": "u10",
+          "createdAt": "2026-10-01T00:00:00Z",
+          "updatedAt": "2026-11-20T00:00:00Z",
+          "milestone": {
+           "title": "M1 Ship it"
+          },
+          "labels": {
+           "nodes": [
+            {
+             "name": "ready-for-agent"
+            },
+            {
+             "name": "priority:p2"
+            }
+           ]
+          },
+          "assignees": {
+           "totalCount": 0
+          },
+          "issueDependenciesSummary": {
+           "blockedBy": 0
+          }
+         },
+         {
+          "number": 11,
+          "title": "iOS: swift p1",
+          "url": "u11",
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-11-20T00:00:00Z",
+          "milestone": {
+           "title": "M1 Ship it"
+          },
+          "labels": {
+           "nodes": [
+            {
+             "name": "ready-for-agent"
+            },
+            {
+             "name": "priority:p1"
+            }
+           ]
+          },
+          "assignees": {
+           "totalCount": 0
+          },
+          "issueDependenciesSummary": {
+           "blockedBy": 0
+          }
+         },
+         {
+          "number": 12,
+          "title": "Docs p1",
+          "url": "u12",
+          "createdAt": "2026-11-05T00:00:00Z",
+          "updatedAt": "2026-11-20T00:00:00Z",
+          "milestone": {
+           "title": "M1 Ship it"
+          },
+          "labels": {
+           "nodes": [
+            {
+             "name": "ready-for-agent"
+            },
+            {
+             "name": "priority:p1"
+            }
+           ]
+          },
+          "assignees": {
+           "totalCount": 0
+          },
+          "issueDependenciesSummary": {
+           "blockedBy": 0
+          }
+         },
+         {
+          "number": 13,
+          "title": "Android: p1",
+          "url": "u13",
+          "createdAt": "2026-10-01T00:00:00Z",
+          "updatedAt": "2026-11-20T00:00:00Z",
+          "milestone": {
+           "title": "M1 Ship it"
+          },
+          "labels": {
+           "nodes": [
+            {
+             "name": "ready-for-agent"
+            },
+            {
+             "name": "priority:p1"
+            }
+           ]
+          },
+          "assignees": {
+           "totalCount": 0
+          },
+          "issueDependenciesSummary": {
+           "blockedBy": 0
+          }
+         },
+         {
+          "number": 14,
+          "title": "claimed",
+          "url": "u14",
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-12-01T00:00:00Z",
+          "milestone": {
+           "title": "M1 Ship it"
+          },
+          "labels": {
+           "nodes": [
+            {
+             "name": "ready-for-agent"
+            },
+            {
+             "name": "agent:building"
+            }
+           ]
+          },
+          "assignees": {
+           "totalCount": 0
+          },
+          "issueDependenciesSummary": {
+           "blockedBy": 0
+          }
+         },
+         {
+          "number": 15,
+          "title": "assigned",
+          "url": "u15",
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-11-20T00:00:00Z",
+          "milestone": {
+           "title": "M1 Ship it"
+          },
+          "labels": {
+           "nodes": [
+            {
+             "name": "ready-for-agent"
+            }
+           ]
+          },
+          "assignees": {
+           "totalCount": 1
+          },
+          "issueDependenciesSummary": {
+           "blockedBy": 0
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "data": {
+      "repository": {
+       "doc": {
+        "text": "# Milestones\n\n| Milestone | Means |\n| --- | --- |\n| **M1 Ship it** | first |\n| **M2: Next — up** | second |\n| **Later** | none |\n\n## Gated milestones\n\n| **Pix** | gated |\n"
+       },
+       "milestones": {
+        "nodes": [
+         {
+          "number": 5,
+          "title": "Later",
+          "open": {
+           "totalCount": 3
+          },
+          "closed": {
+           "totalCount": 0
+          }
+         },
+         {
+          "number": 1,
+          "title": "M1 Ship it",
+          "open": {
+           "totalCount": 6
+          },
+          "closed": {
+           "totalCount": 2
+          }
+         },
+         {
+          "number": 2,
+          "title": "M2: Next - up",
+          "open": {
+           "totalCount": 2
+          },
+          "closed": {
+           "totalCount": 0
+          }
+         },
+         {
+          "number": 7,
+          "title": "Pix",
+          "open": {
+           "totalCount": 1
+          },
+          "closed": {
+           "totalCount": 0
+          }
+         }
+        ]
+       },
+       "pullRequests": {
+        "nodes": [
+         {
+          "number": 50,
+          "title": "pr 50",
+          "url": "p50",
+          "headRefName": "factory/10-x",
+          "isDraft": false,
+          "updatedAt": "2026-12-02T00:00:00Z",
+          "commits": {
+           "nodes": [
+            {
+             "commit": {
+              "statusCheckRollup": {
+               "state": "FAILURE"
+              }
+             }
+            }
+           ]
+          }
+         },
+         {
+          "number": 51,
+          "title": "pr 51",
+          "url": "p51",
+          "headRefName": "feature/y",
+          "isDraft": false,
+          "updatedAt": "2026-12-02T00:00:00Z",
+          "commits": {
+           "nodes": [
+            {
+             "commit": {
+              "statusCheckRollup": {
+               "state": "SUCCESS"
+              }
+             }
+            }
+           ]
+          }
+         }
+        ]
+       },
+       "issues": {
+        "pageInfo": {
+         "hasNextPage": false,
+         "endCursor": null
+        },
+        "nodes": [
+         {
+          "number": 16,
+          "title": "blocked",
+          "url": "u16",
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-11-20T00:00:00Z",
+          "milestone": {
+           "title": "M1 Ship it"
+          },
+          "labels": {
+           "nodes": [
+            {
+             "name": "ready-for-agent"
+            }
+           ]
+          },
+          "assignees": {
+           "totalCount": 0
+          },
+          "issueDependenciesSummary": {
+           "blockedBy": 1
+          }
+         },
+         {
+          "number": 17,
+          "title": "touched now",
+          "url": "u17",
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-12-03T11:00:00Z",
+          "milestone": {
+           "title": "M1 Ship it"
+          },
+          "labels": {
+           "nodes": [
+            {
+             "name": "ready-for-agent"
+            }
+           ]
+          },
+          "assignees": {
+           "totalCount": 0
+          },
+          "issueDependenciesSummary": {
+           "blockedBy": 0
+          }
+         },
+         {
+          "number": 18,
+          "title": "later work",
+          "url": "u18",
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-11-20T00:00:00Z",
+          "milestone": {
+           "title": "Later"
+          },
+          "labels": {
+           "nodes": [
+            {
+             "name": "ready-for-agent"
+            }
+           ]
+          },
+          "assignees": {
+           "totalCount": 0
+          },
+          "issueDependenciesSummary": {
+           "blockedBy": 0
+          }
+         },
+         {
+          "number": 19,
+          "title": "later security p1",
+          "url": "u19",
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-11-20T00:00:00Z",
+          "milestone": {
+           "title": "Later"
+          },
+          "labels": {
+           "nodes": [
+            {
+             "name": "ready-for-agent"
+            },
+            {
+             "name": "security"
+            },
+            {
+             "name": "priority:p1"
+            }
+           ]
+          },
+          "assignees": {
+           "totalCount": 0
+          },
+          "issueDependenciesSummary": {
+           "blockedBy": 0
+          }
+         },
+         {
+          "number": 20,
+          "title": "gated",
+          "url": "u20",
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-11-20T00:00:00Z",
+          "milestone": {
+           "title": "Pix"
+          },
+          "labels": {
+           "nodes": [
+            {
+             "name": "ready-for-agent"
+            }
+           ]
+          },
+          "assignees": {
+           "totalCount": 0
+          },
+          "issueDependenciesSummary": {
+           "blockedBy": 0
+          }
+         },
+         {
+          "number": 21,
+          "title": "M2 work",
+          "url": "u21",
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-11-20T00:00:00Z",
+          "milestone": {
+           "title": "M2: Next - up"
+          },
+          "labels": {
+           "nodes": [
+            {
+             "name": "ready-for-agent"
+            }
+           ]
+          },
+          "assignees": {
+           "totalCount": 0
+          },
+          "issueDependenciesSummary": {
+           "blockedBy": 0
+          }
+         },
+         {
+          "number": 22,
+          "title": "own client in M2",
+          "url": "u22",
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-11-20T00:00:00Z",
+          "milestone": {
+           "title": "M2: Next - up"
+          },
+          "labels": {
+           "nodes": [
+            {
+             "name": "ready-for-agent"
+            },
+            {
+             "name": "own-client"
+            }
+           ]
+          },
+          "assignees": {
+           "totalCount": 0
+          },
+          "issueDependenciesSummary": {
+           "blockedBy": 0
+          }
+         },
+         {
+          "number": 23,
+          "title": "untriaged no milestone",
+          "url": "u23",
+          "createdAt": "2026-11-10T00:00:00Z",
+          "updatedAt": "2026-11-20T00:00:00Z",
+          "milestone": null,
+          "labels": {
+           "nodes": []
+          },
+          "assignees": {
+           "totalCount": 0
+          },
+          "issueDependenciesSummary": {
+           "blockedBy": 0
+          }
+         },
+         {
+          "number": 24,
+          "title": "untriaged in M1",
+          "url": "u24",
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-11-20T00:00:00Z",
+          "milestone": {
+           "title": "M1 Ship it"
+          },
+          "labels": {
+           "nodes": [
+            {
+             "name": "needs-triage"
+            }
+           ]
+          },
+          "assignees": {
+           "totalCount": 0
+          },
+          "issueDependenciesSummary": {
+           "blockedBy": 0
+          }
+         },
+         {
+          "number": 25,
+          "title": "decision in M1",
+          "url": "u25",
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-11-20T00:00:00Z",
+          "milestone": {
+           "title": "M1 Ship it"
+          },
+          "labels": {
+           "nodes": [
+            {
+             "name": "needs-decision"
+            }
+           ]
+          },
+          "assignees": {
+           "totalCount": 0
+          },
+          "issueDependenciesSummary": {
+           "blockedBy": 0
+          }
+         },
+         {
+          "number": 26,
+          "title": "in review",
+          "url": "u26",
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-11-20T00:00:00Z",
+          "milestone": {
+           "title": "M1 Ship it"
+          },
+          "labels": {
+           "nodes": [
+            {
+             "name": "ready-for-agent"
+            },
+            {
+             "name": "agent:review"
+            }
+           ]
+          },
+          "assignees": {
+           "totalCount": 0
+          },
+          "issueDependenciesSummary": {
+           "blockedBy": 0
+          }
+         },
+         {
+          "number": 27,
+          "title": "stale claim",
+          "url": "u27",
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-12-01T00:00:00Z",
+          "milestone": {
+           "title": "M1 Ship it"
+          },
+          "labels": {
+           "nodes": [
+            {
+             "name": "agent:building"
+            }
+           ]
+          },
+          "assignees": {
+           "totalCount": 0
+          },
+          "issueDependenciesSummary": {
+           "blockedBy": 0
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "repo": "o/site",
+   "pages": [
+    {
+     "data": {
+      "repository": {
+       "doc": null,
+       "milestones": {
+        "nodes": [
+         {
+          "number": 1,
+          "title": "M1 Ship it",
+          "open": {
+           "totalCount": 1
+          },
+          "closed": {
+           "totalCount": 0
+          }
+         }
+        ]
+       },
+       "pullRequests": {
+        "nodes": []
+       },
+       "issues": {
+        "pageInfo": {
+         "hasNextPage": false
+        },
+        "nodes": [
+         {
+          "number": 3,
+          "title": "site p1",
+          "url": "u3",
+          "createdAt": "2026-11-01T00:00:00Z",
+          "updatedAt": "2026-11-20T00:00:00Z",
+          "milestone": {
+           "title": "M1 Ship it"
+          },
+          "labels": {
+           "nodes": [
+            {
+             "name": "ready-for-agent"
+            },
+            {
+             "name": "priority:p1"
+            }
+           ]
+          },
+          "assignees": {
+           "totalCount": 0
+          },
+          "issueDependenciesSummary": {
+           "blockedBy": 0
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "repo": "o/lib",
+   "pages": [
+    {
+     "data": {
+      "repository": {
+       "pullRequests": {
+        "pageInfo": {
+         "hasNextPage": false
+        },
+        "nodes": [
+         {
+          "number": 9,
+          "title": "pr 9",
+          "url": "p9",
+          "headRefName": "factory/22-own",
+          "isDraft": false,
+          "updatedAt": "2026-12-02T00:00:00Z",
+          "commits": {
+           "nodes": [
+            {
+             "commit": {
+              "statusCheckRollup": {
+               "state": "PENDING"
+              }
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

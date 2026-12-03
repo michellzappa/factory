@@ -13,15 +13,24 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readTarget } from './factory-state.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-export const TARGETS = [
-  { name: 'Starlings', repos: ['envisioning/starlings'], security: 'area:security' },
-  { name: 'Septena', repos: ['septena/septena', 'septena/site'], security: 'security' },
-  { name: 'Bipe', repos: ['bipe-chat/bipe'], security: 'security' },
-  { name: 'Headroom', repos: ['michellzappa/headroom'], security: 'security' },
-];
+/** The targets, from the `json factory-target` block of each targets/*.md. */
+// Column order in docs/adoption.md. A new target goes after these.
+const ORDER = ['starlings', 'septena', 'bipe', 'headroom'];
+const col = (f) => (ORDER.includes(f) ? ORDER.indexOf(f) : ORDER.length);
+
+export function targets(dir = join(ROOT, 'targets')) {
+  const files = readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
+  return files.sort((a, b) => col(a) - col(b) || a.localeCompare(b)).map((f) => {
+    const md = readFileSync(join(dir, `${f}.md`), 'utf8');
+    const t = readTarget(md, f);
+    const name = /^# Target: (.+)$/m.exec(md)?.[1] ?? t.name;
+    return { name, repos: t.issueRepos, security: t.labels.security };
+  });
+}
 
 const TITLE = /adopt the factory ([a-z-]+) standard/i;
 
@@ -82,8 +91,9 @@ function fetchAll(targets) {
 }
 
 function main(argv) {
-  const { adoption, security } = fetchAll(TARGETS);
-  const out = render({ targets: TARGETS, names: standards(), adoption, security, date: new Date().toISOString().slice(0, 10) });
+  const list = targets();
+  const { adoption, security } = fetchAll(list);
+  const out = render({ targets: list, names: standards(), adoption, security, date: new Date().toISOString().slice(0, 10) });
   if (!argv.includes('--write')) return console.log(out);
   const file = join(ROOT, 'docs', 'adoption.md');
   const text = readFileSync(file, 'utf8');

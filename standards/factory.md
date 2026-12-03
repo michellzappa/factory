@@ -163,9 +163,17 @@ has no open issues. It comes before any other work in the run.
 
 1. Fetch every repo of the target. Read `AGENTS.md` of each repo the run
    touches, the milestones document, and the target playbook.
-2. Read the queue: the target's queue command (§11), or
-   `gh issue list --repo <tracker> --state open --limit 1000 --json number,title,labels,milestone,assignees,updatedAt,body`.
-3. Read milestones: `gh api repos/<tracker>/milestones`.
+2. Run `node ~/Dev/factory/tools/factory-state.mjs <target>`. It makes one
+   GitHub call per repo and prints JSON: the milestones in document order
+   with counts, the active milestone, the §7 candidates in order, the issues
+   held back by a recent change, the §6 triage list, mz's list (§4), and the
+   carry-over (open factory PRs and their CI state, `agent:review`, stale
+   `agent:building`, `agent:failed`). The model reads this output. Do not
+   repeat these queries with `gh`. Read an issue body only when you work it
+   or triage it.
+3. The target's queue command (§11), if it has one, runs too. When the two
+   disagree, the queue command wins, and the run files an issue on this repo
+   to fix the tool.
 4. Read what landed in the last 24 hours in each repo
    (`git log origin/main --since=24.hours --oneline`). Do not redo it.
 5. **Carry-over comes before new work.**
@@ -199,18 +207,29 @@ them a milestone only. For each:
 
 ## 7. Pick the work
 
+`tools/factory-state.mjs` applies these rules. Its `candidates` list is the
+order. Take the work from the top of it. The rules below say what the tool
+does, so a person can check it.
+
 Candidates: open, `ready-for-agent`, no stage label, no assignee, no open
-native blocker, not updated by a person in the last 2 hours. An issue
-changed in the last 2 hours: read its latest comments first.
+native blocker, not updated in the last 2 hours. The tool lists an issue
+changed in the last 2 hours under `recent`: read its latest comments first.
 
 Order:
 
-1. The active milestone, then the next milestones in table order. Skip
-   `Later` and gated milestones (§4).
-2. Inside a milestone: `priority:p1`, `p2`, `p3`, no priority; then oldest.
-3. The target's track rule, if it has one (§11).
-4. Group by toolchain: docs, web, worker and Node issues first; then Swift
-   issues together; then Android issues together. One toolchain warms once.
+1. The target's track rule, if it has one (§11).
+2. The active milestone, then the next milestones in document order. Skip
+   `Later` and gated milestones (§4). A milestone's rank is the first heading,
+   table row or "GitHub milestone" line of the document that names it.
+3. The tracker's issues, then the issues of the other issue repos.
+4. Inside a milestone: `priority:p1`, `p2`, `p3`, no priority.
+5. Group by toolchain inside the same priority: docs, web, worker and Node
+   issues first; then Swift issues together; then Android issues together.
+   One toolchain warms once.
+6. Oldest first.
+
+`--report-skeleton` prints the §10 report headings with the counts filled
+in. Start the report from it.
 
 ## 8. Work an issue
 
@@ -324,7 +343,7 @@ file.
 | Slot | What it says |
 | --- | --- |
 | Trigger words | The words and folders that pick this target. |
-| Repos | The tracker, the code repos, their local checkouts, which are public. |
+| Repos | The tracker, the code repos, their local checkouts, which are public. A fenced `json factory-target` block with `tracker`, `issueRepos`, `codeRepos`, `milestonesDoc`, `labels` (role to label, `security`, extra `workflow` labels), `first` (track rule labels) and `branchPrefix`. `tools/factory-state.mjs` and `tools/adoption.mjs` read it. |
 | Platforms | The platforms the target ships (parity scope). |
 | Labels | Only the roles that map to a different label, and the security label. |
 | Milestones | The milestones document path, gated milestones, extra review steps. |

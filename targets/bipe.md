@@ -21,6 +21,19 @@ only the slots and what is different for Bipe.
 | `bipe-chat/bipe-web`, `bipe-api`, `bipe-business` | Web, API, business tools. |
 | `bipe-chat/bipe-infra` | Read by bipe-shared gates. The run does not change it. |
 
+The block below is the machine-readable part of this section. `tools/factory-state.mjs` reads it.
+
+```json factory-target
+{
+  "tracker": "bipe-chat/bipe",
+  "issueRepos": ["bipe-chat/bipe"],
+  "codeRepos": ["bipe-chat/bipe-shared", "bipe-chat/bipe-app", "bipe-chat/bipe-web", "bipe-chat/bipe-api", "bipe-chat/bipe-business"],
+  "milestonesDoc": "docs/MILESTONES.md",
+  "labels": { "security": "security" },
+  "first": ["own-client"]
+}
+```
+
 The iOS and Android forks are archived (ADR 0155). They have no checkout.
 Read before work: `$BIPE/bipe/AGENTS.md`, `docs/MILESTONES.md`,
 `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`,

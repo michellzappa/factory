@@ -65,6 +65,10 @@ different for that app.
   `lib/*.ts` into `<dir>`. `--check` says whether the copy is current.
 - `tools/adoption.mjs --write`: regenerate the standards x apps table in
   [docs/adoption.md](docs/adoption.md) from GitHub issues.
+- `tools/factory-state.mjs <target> [--report-skeleton]`: load a target's
+  state and pick the work (factory §5, §7) as JSON. It reads the
+  `json factory-target` block of `targets/<target>.md`. It runs from this
+  repo, so `sync.mjs` does not vendor it.
 - `lib/app-intake.ts`: the Starlings app channel (sign, verify, validate) for
   app backends. See [standards/feedback.md](standards/feedback.md) §4.
 

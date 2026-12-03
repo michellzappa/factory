@@ -15,6 +15,19 @@ below it.
 | `septena/septena` | Tracker and app: Apple apps, Android, web, Worker (`backend/`), Rust core (`core/`) | `~/Dev/septena/septena` | **Yes (MIT)** |
 | `septena/site` | septena.app. Its issues are a second tracker in the same queue. | `~/Dev/septena/site` (`SITE_DIR`) | No |
 
+The block below is the machine-readable part of this section. `tools/factory-state.mjs` reads it.
+
+```json factory-target
+{
+  "tracker": "septena/septena",
+  "issueRepos": ["septena/septena", "septena/site"],
+  "codeRepos": [],
+  "milestonesDoc": "docs/ROADMAP.md",
+  "labels": { "security": "security" },
+  "branchPrefix": "wt/factory-"
+}
+```
+
 Read before work: `CLAUDE.md`, `AGENTS.md`, `docs/README.md` (planning
 rules), `docs/ROADMAP.md`, the ADRs and spec each issue names, and
 `$SITE_DIR/AGENTS.md` for site work.
@@ -25,17 +38,15 @@ iPhone, iPad, Mac, watch, Android, web.
 
 ## Labels
 
-| Role | Label here |
-| --- | --- |
-| `needs-decision` | `needs-mz` (until the rename in [the migration](../docs/migration-2026-12.md)) |
-| `ready-for-human` | `needs-mz`, with "(mz)" in the title (until the split in [the migration](../docs/migration-2026-12.md)) |
+Standard labels. `needs-mz` is gone: it became `needs-decision` and
+`ready-for-human` ([the migration](../docs/migration-2026-12.md)).
 
 - Each issue also has one `track:<name>` label (`docs/ROADMAP.md`). Triage
   adds it.
 - `roadmap`: the issue shows on septena.app/roadmap. Adding it needs copy in
   the site repo `content/roadmap.json`.
 - `spec`, `adr`: planning records (`docs/README.md`).
-- Security label: none yet (see [docs/migration-2026-12.md](../docs/migration-2026-12.md)).
+- Security label: `security`.
 
 ## Milestones
 
@@ -49,7 +60,7 @@ iPhone, iPad, Mac, watch, Android, web.
   2. **Doc freshness.** A spec whose phases all closed: set its status to
      `shipped — historical` and update `docs/README.md`. A doc that the code
      contradicts: open an issue. Do not rewrite it silently.
-  3. **Expired open questions.** A `needs-mz` "Decide: open questions …"
+  3. **Expired open questions.** A `needs-decision` "Decide: open questions …"
      issue with no comment from mz for 7 days: the defaults are final. Mark
      the spec's open-questions table "Decided (default, <date>)", close the
      issue with a comment, list it in the report.
