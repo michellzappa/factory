@@ -153,6 +153,23 @@ differences:
 `changelog/updates/` in bipe-app. The other code repos have none yet (see
 [the migration](../docs/migration-2026-12.md)).
 
+## Feedback
+
+[The feedback standard](../standards/feedback.md). Support is the E2EE
+support DM plus `Report a problem`; files stay in Brazil for 90 days (LGPD),
+shorter than the standard. Not migrated: the screenshot comes from the photo
+picker, not the app's own window; no `Get help` on errors; no store support
+URL; no §7 loop. See the adoption issue.
+
+## Telemetry
+
+[The telemetry standard](../standards/telemetry.md). **Host exception:** site
+analytics are self-hosted Umami on the Brazil node, and all data stays there
+(ADR 0098). Not migrated: `bipe-web/src/legal/privacy.md` says the app sends
+no usage statistics while the backend derives growth events; the iOS privacy
+manifest declares ProductInteraction; ADR 0199 is not built; no
+`/api/diagnostics`. See the adoption issue.
+
 ## Questions
 
 Workspace: Starlings **bipe**. Set `default_by` on each `ask_decision`.

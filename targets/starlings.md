@@ -120,6 +120,21 @@ differences:
 
 `changelog/updates/`. Never edit `VERSION` or `CHANGELOG.md`.
 
+## Feedback
+
+[The feedback standard](../standards/feedback.md). Starlings is also the
+inbox for every other app. Not migrated: the in-call `Report a bug`
+(`/api/feedback`) files GitHub issues straight from the web (§5); the apps
+cannot read replies; no notice mail; no auto-reply on `contact@`; no §7 loop.
+See the adoption issue.
+
+## Telemetry
+
+[The telemetry standard](../standards/telemetry.md). Analytics run only in
+the Envisioning workspace; customer workspaces send nothing until the terms
+change. Not migrated: the Plausible goals are set by hand, not generated from
+`ANALYTICS_EVENTS`. See the adoption issue.
+
 ## Questions
 
 Workspace: Starlings HQ (`hq.starlings.work`).

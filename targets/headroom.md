@@ -131,6 +131,21 @@ No site yet ([the site standard](../standards/site.md)). `docs/` on GitHub Pages
 
 `changelog/updates/`, `version: stamped`. Never stamp: `scripts/bump-version.sh` does that, and the run never bumps.
 
+## Feedback
+
+[The feedback standard](../standards/feedback.md). Not migrated: no support
+door in any client; the store support URL is the GitHub issues page;
+`SECURITY.md` names a personal address. Headroom has no site and no account
+backend: the support door posts to the telemetry Worker, which forwards to
+Starlings HQ. See the adoption issue.
+
+## Telemetry
+
+[The telemetry standard](../standards/telemetry.md). The Mac weekly batch is
+the reference for §5 and stays on by default. Not migrated: no prune cron in
+`telemetry/wrangler.toml`; allowlists kept by hand in `worker.js`; the
+Community Pulse shows groups of 1. See the adoption issue.
+
 ## Questions
 
 Starlings HQ `ask_decision`. Headroom has no workspace of its own.
