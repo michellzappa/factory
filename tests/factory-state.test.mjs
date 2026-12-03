@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
-import { plan, rankMilestones, readTarget, reportSkeleton, toolchain } from '../tools/factory-state.mjs';
+import { plan, rankMilestones, readTarget, reportSkeleton, tier, toolchain } from '../tools/factory-state.mjs';
 
 const raw = JSON.parse(readFileSync(new URL('./fixtures/factory-state.json', import.meta.url), 'utf8'));
 const md = (json) => `# Target: X\n\n\`\`\`json factory-target\n${JSON.stringify(json)}\n\`\`\`\n`;
@@ -75,4 +75,10 @@ test('the CLI reads a fixture', () => {
   const r = spawnSync(process.execPath, ['tools/factory-state.mjs', 'headroom', '--fixture', 'tests/fixtures/factory-state.json', '--now', now.toISOString()], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   assert.equal(JSON.parse(r.stdout).target, 'headroom');
+});
+
+test('tier: the model label, standard by default', () => {
+  assert.equal(tier(['model:small', 'ready-for-agent']), 'small');
+  assert.equal(tier(['model:deep']), 'deep');
+  assert.equal(tier([]), 'standard');
 });

@@ -71,6 +71,9 @@ export function rankMilestones(titles, doc) {
   return new Map(found.map((f, rank) => [f.title, { rank, inDoc: f.at !== Infinity, gated: f.gated }]));
 }
 
+/** The model tier from the issue's `model:*` label (§3). No label: standard. */
+export const tier = (labels) => labels.map((l) => /^model:(small|standard|deep)$/.exec(l)?.[1]).find(Boolean) ?? 'standard';
+
 const priority = (labels) => {
   const p = labels.map((l) => /^priority:p([1-3])$/.exec(l)?.[1]).find(Boolean);
   return p ? Number(p) : 4;
@@ -161,6 +164,7 @@ export function plan(target, raw, now = new Date()) {
   const candidates = pickable.filter((i) => age(i.updatedAt) >= 2).map((i) => ({
     ...short(i),
     priority: priority(i.labels),
+    model: tier(i.labels),
     toolchain: toolchain(i, target.toolchains),
     track: i.labels.some((l) => first.has(l)),
     milestoneRank: i.milestone ? (rankOf.get(i.milestone)?.rank ?? Infinity) : Infinity,

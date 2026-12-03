@@ -182,6 +182,15 @@ Starlings HQ, as for questions. Fallback: the standard's fallback file (§13).
 
 Default (6 issues or 3 hours). One track.
 
+## Model floor
+
+- App code (Mac, iPhone, watch, widgets): `model:standard` at least. The
+  iPhone and watch have no gate.
+- `model:deep`: host routes and auth (`docs/trust.md`, `SECURITY.md`), the
+  `/usage` shape (every surface reads it), and ESP32 firmware (pins are a
+  wiring decision; global hardware rule).
+- `model:small` allowed for docs, glossary copy and host tests.
+
 ## Intake
 
 `docs/backlog.md`: triage turns an item into an issue only when it belongs

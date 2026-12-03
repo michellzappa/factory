@@ -217,6 +217,15 @@ which issue holds these comments (the old playbook did not name one).
 
 6 issues or 3 hours. One track.
 
+## Model floor
+
+- App code (bipe-app, bipe-web, bipe-api, bipe-business): `model:standard`
+  at least. CI is the only gate, so a small model gets no local check.
+- `model:deep`: any bipe-shared change (lockstep, generated files in the
+  sibling repos), end-to-end encryption and keys, sign-in and account
+  moves, Pix and billing, age assurance, and API migrations.
+- `model:small` only for docs in `bipe-chat/bipe`.
+
 ## Intake
 
 None in the run. The `desktop-triage` skill files screenshots as issues.
