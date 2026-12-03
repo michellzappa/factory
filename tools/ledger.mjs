@@ -3,10 +3,10 @@
 //
 // The ledger lives on mz-mini in ~/.factory/ledger/<target>.jsonl, not in
 // this public repo. Set FACTORY_LEDGER to use another folder (tests do).
-// A run on another machine appends through ssh:
-//   ssh mz-mini node Dev/factory/tools/ledger.mjs append '<json>'
+// A run on another machine pipes the line through ssh (`-` reads stdin):
+//   echo '<json>' | ssh mz-mini /opt/homebrew/bin/node Dev/factory/tools/ledger.mjs append -
 //
-// Usage: node tools/ledger.mjs append '<json line>'     check one line and append it
+// Usage: node tools/ledger.mjs append '<json line>'|-   check one line and append it
 //        node tools/ledger.mjs report [target] [--since YYYY-MM-DD] [--json]
 //                                                      per tier: merge rate first try,
 //                                                      escalation rate, tokens per merged issue
@@ -115,7 +115,8 @@ function main(argv) {
   const [cmd, ...rest] = argv;
   if (cmd === 'append') {
     try {
-      append(JSON.parse(rest[0] ?? ''));
+      const text = rest[0] === '-' ? readFileSync(0, 'utf8') : rest[0] ?? '';
+      append(JSON.parse(text));
     } catch (err) {
       console.error(err.message);
       process.exit(1);

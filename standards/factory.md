@@ -305,9 +305,11 @@ node ~/Dev/factory/tools/ledger.mjs append '{"date":"2026-12-03","target":"septe
 - Never put an issue title, body or comment in a line. The tool refuses
   unknown fields.
 - The ledger lives on mz-mini in `~/.factory/ledger/<target>.jsonl`, not in
-  this public repo. A run on another machine prefixes the command with
-  `ssh mz-mini` and uses `Dev/factory/tools/ledger.mjs`. If the append
-  fails, say so in the report and go on.
+  this public repo. A run on another machine pipes the line to
+  `ssh mz-mini /opt/homebrew/bin/node Dev/factory/tools/ledger.mjs append -`
+  (a non-login shell on the mini has no `node` on its path, and ssh drops
+  the quotes of an inline JSON argument). If the append fails, say so in
+  the report and go on.
 
 **Worktrees.**
 
@@ -406,7 +408,7 @@ file.
 | Slot | What it says |
 | --- | --- |
 | Trigger words | The words and folders that pick this target. |
-| Repos | The tracker, the code repos, their local checkouts, which are public. A fenced `json factory-target` block with `tracker`, `issueRepos`, `codeRepos`, `milestonesDoc`, `labels` (role to label, `security`, extra `workflow` labels), `first` (track rule labels) and `branchPrefix`. `tools/factory-state.mjs` and `tools/adoption.mjs` read it. |
+| Repos | The tracker, the code repos, their local checkouts, which are public. A fenced `json factory-target` block with `tracker`, `issueRepos`, `codeRepos`, `milestonesDoc`, `labels` (role to label, `security`, extra `workflow` labels), `first` (track rule labels), `branchPrefix`, and `evals.gates` (§14). `tools/factory-state.mjs` and `tools/adoption.mjs` read it. |
 | Platforms | The platforms the target ships (parity scope). |
 | Labels | Only the roles that map to a different label, and the security label. |
 | Milestones | The milestones document path, gated milestones, extra review steps. |
@@ -511,3 +513,40 @@ overhead"):
 4. **The schedule** lives on the mini: `~/.claude/scheduled-tasks/factory-day`
    (Starlings, 06:00) and `factory-septena` (Septena, 05:30). Each prompt only
    names the target; the rules come from this repo.
+
+## 14. Evals
+
+Evals replay merged issues to test models, tiers (§3) and rule changes.
+The tool is `tools/evals.mjs`.
+
+- **Cases.** `node tools/evals.mjs harvest <repo> <issue>` builds a case
+  from a closed issue and the merged PR that closed it: the base commit (the
+  parent of the merge), the spec as it was at merge, the gate commands (from
+  the target's `evals.gates` in its `factory-target` block), the test files
+  the PR added or changed (the hidden checks), the merge date, and the
+  reference diff. A second kind, `--kind triage`, also keeps the first body
+  of the issue: the eval scores how well a Haiku build does with the spec
+  that the tested model writes from it.
+- **Where cases live.** Cases from public repos go to `evals/cases/<target>/`
+  in this repo. Cases from private repos (Starlings, Bipe) go to
+  `~/.factory/evals/cases/<target>/` on mz-mini. Never commit a private
+  repo's case here.
+- **Runs.** `node tools/evals.mjs run --model <m> --cases <glob>` runs only on
+  mz-mini, in parallel up to `--parallel` (default 2). For each case it makes
+  a worktree at the base commit, runs the build step headless
+  (`claude -p --model <m>`, no push, no merge), and grades. Real runs cost
+  money: mz starts them. `--dry-run` prints the plan and runs nothing.
+- **Grading, cheapest first.** The gate and the hidden tests: the core score.
+  Then rule checks by script: a changelog file when the reference had one,
+  one commit, no files outside the paths the spec names, no secrets, docs
+  touched when the spec asks. Then one Opus judge call per case with
+  [`evals/rubric.md`](../evals/rubric.md): pass or fail and one line.
+- **Results.** Each run writes `~/.factory/evals/results/<run>.jsonl` and one
+  ledger line per case (§8, source `eval`). `node tools/evals.mjs report`
+  prints pass rate, tokens and cost per case by model and tier.
+- **When to run.** Before a change of the tier boundaries (§3); on a PR that
+  changes this file or a target playbook (a 10-case smoke set, label
+  `evals`, run on mz-mini); when a new model ships.
+- **Contamination.** Each case records its merge date. Prefer cases merged
+  after the tested model's training cutoff.
+

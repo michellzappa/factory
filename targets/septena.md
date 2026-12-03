@@ -24,7 +24,16 @@ The block below is the machine-readable part of this section. `tools/factory-sta
   "codeRepos": [],
   "milestonesDoc": "docs/ROADMAP.md",
   "labels": { "security": "security" },
-  "branchPrefix": "wt/factory-"
+  "branchPrefix": "wt/factory-",
+  "evals": {
+    "gates": [
+      { "match": "^backend/", "gate": "cd backend && pnpm install --frozen-lockfile --silent && ./node_modules/.bin/tsc --noEmit", "test": "cd backend && pnpm test" },
+      { "match": "^web/", "gate": "cd web && pnpm install --frozen-lockfile --silent && pnpm build" },
+      { "match": "^(Septask|Septena|SeptenaCore|SeptenaCoreTests|SeptaskWidgets)/|^project\\.yml$", "gate": "scripts/build.sh SeptaskMac 'platform=macOS'" },
+      { "match": "^android/", "gate": "cd android && JAVA_HOME=$HOME/opt/jdk-21 ./gradlew -q assembleDebug", "test": "cd android && JAVA_HOME=$HOME/opt/jdk-21 ./gradlew -q testDebugUnitTest" },
+      { "match": "^changelog/", "gate": "node vendor/factory/changelog.mjs --check" }
+    ]
+  }
 }
 ```
 

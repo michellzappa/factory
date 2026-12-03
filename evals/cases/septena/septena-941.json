@@ -1,0 +1,30 @@
+{
+  "id": "septena-941",
+  "kind": "build",
+  "target": "septena",
+  "repo": "septena/septena",
+  "issue": 941,
+  "title": "Changelog: accept web, Android, Windows and Linux in an update's platforms",
+  "tier": "small",
+  "mergedAt": "2026-11-29T05:06:35Z",
+  "pr": 945,
+  "base": "2b4dd7a27a4dd77f937a4cfe1bb3a93bef5b0ff5",
+  "merge": "de32da4c22a143a119fce32811c3b2fba11432e7",
+  "spec": "## Problem\n`tools/changelog.mjs` accepts only ios, ipad, mac and watch in an update's `platforms`. An update for a feature that ships on web or Android fails the check, so web-only and Android-only work has no entry on /changelog. On 2026-11-28 the updates backfill (#937) skipped web sign-in with a preview (#921) and Android work (#696, #778, #760) for this reason.\n\nEvery platform gets every feature, and the changelog is one of the two places where copy may name platforms (site AGENTS.md).\n\n## What to do\n- Add web, android, windows and linux to PLATFORMS in `tools/changelog.mjs`, and to the site's `scripts/sync-changelog.mjs` and /changelog render, if they filter on platform.\n- Check the in-app What's New reader (`SeptenaCore/Changelog.swift`) and the Android reader. An entry for another platform must not break them.\n- Write the skipped entries.\n\nPart of septena/site#97.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+  "specEditedAfterMerge": false,
+  "files": [
+    "changelog/README.md",
+    "changelog/updates/2026-11-26-web-logged-folded.md",
+    "changelog/updates/2026-11-27-android-task-page.md",
+    "changelog/updates/2026-11-27-web-shared-icon.md",
+    "changelog/updates/2026-11-28-web-sign-in.md",
+    "tools/changelog.mjs"
+  ],
+  "hidden": [],
+  "changelog": true,
+  "gate": [
+    "node vendor/factory/changelog.mjs --check"
+  ],
+  "test": [],
+  "reference": "diff --git a/changelog/README.md b/changelog/README.md\nindex 17f9614c0..991c298e8 100644\n--- a/changelog/README.md\n+++ b/changelog/README.md\n@@ -1,6 +1,6 @@\n # Changelog updates\n \n-A change a person can see in the task app (Septena on iPhone, iPad and Mac)\n+A change a person can see in the task app (Septena on any platform)\n gets one file in `changelog/updates/`. The updates show on\n `septena.app/changelog`, newest first. Septena Life's release notes stay in\n `Septena/Resources/changelog.json`; they are not updates.\n@@ -26,7 +26,7 @@ refs: [septena#66]\n - `id` is the file name without `.md`.\n - `kind` is `new` (a person could not do it before), `improved` (it works or\n   reads better), `fixed` (it was broken), or `removed`.\n-- `platforms` lists `ios`, `ipad`, `mac`, `watch`, one or more.\n+- `platforms` lists `ios`, `ipad`, `mac`, `watch`, `web`, `android`, `windows`, `linux`, one or more.\n - `refs` lists issues and pull requests (`septena#87`), or `[]`.\n - `feature` (optional) is a feature ID from the task app's feature map.\n - No `version`: the release step assigns it.\ndiff --git a/changelog/updates/2026-11-26-web-logged-folded.md b/changelog/updates/2026-11-26-web-logged-folded.md\nnew file mode 100644\nindex 000000000..3ec829aca\n--- /dev/null\n+++ b/changelog/updates/2026-11-26-web-logged-folded.md\n@@ -0,0 +1,9 @@\n+---\n+id: 2026-11-26-web-logged-folded\n+date: 2026-11-26\n+kind: improved\n+platforms: [web]\n+refs: [septena#696]\n+---\n+\n+**Today keeps its logged items folded on the web.** Done tasks wait behind Show logged items, the same as in Projects and Areas.\ndiff --git a/changelog/updates/2026-11-27-android-task-page.md b/changelog/updates/2026-11-27-android-task-page.md\nnew file mode 100644\nindex 000000000..7c351460d\n--- /dev/null\n+++ b/changelog/updates/2026-11-27-android-task-page.md\n@@ -0,0 +1,9 @@\n+---\n+id: 2026-11-27-android-task-page\n+date: 2026-11-27\n+kind: fixed\n+platforms: [android]\n+refs: [septena#760]\n+---\n+\n+**Tasks open again on Android.** A task page could show up blank. Now a tap on a task in a list opens it in place, as in the other apps.\ndiff --git a/changelog/updates/2026-11-27-web-shared-icon.md b/changelog/updates/2026-11-27-web-shared-icon.md\nnew file mode 100644\nindex 000000000..c5e043035\n--- /dev/null\n+++ b/changelog/updates/2026-11-27-web-shared-icon.md\n@@ -0,0 +1,9 @@\n+---\n+id: 2026-11-27-web-shared-icon\n+date: 2026-11-27\n+kind: improved\n+platforms: [web]\n+refs: [septena#778]\n+---\n+\n+**Shared projects show the people icon on the web.** You see it in the sidebar and in the project header. Right-click a task to assign it to a member.\ndiff --git a/changelog/updates/2026-11-28-web-sign-in.md b/changelog/updates/2026-11-28-web-sign-in.md\nnew file mode 100644\nindex 000000000..06a29d96b\n--- /dev/null\n+++ b/changelog/updates/2026-11-28-web-sign-in.md\n@@ -0,0 +1,9 @@\n+---\n+id: 2026-11-28-web-sign-in\n+date: 2026-11-28\n+kind: new\n+platforms: [web]\n+refs: [septena#815, septena#921]\n+---\n+\n+**You can try Septena on the web sign-in page.** On a wide window, a sample task sits next to the sign-in form. Pick an answer to the agent's question and read its reply.\ndiff --git a/tools/changelog.mjs b/tools/changelog.mjs\nindex 7d8dd4eff..739907b89 100644\n--- a/tools/changelog.mjs\n+++ b/tools/changelog.mjs\n@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';\n import { fileURLToPath } from 'node:url';\n \n export const KINDS = ['new', 'improved', 'fixed', 'removed'];\n-export const PLATFORMS = ['ios', 'ipad', 'mac', 'watch'];\n+export const PLATFORMS = ['ios', 'ipad', 'mac', 'watch', 'web', 'android', 'windows', 'linux'];\n const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');\n const UPDATES = join(ROOT, 'changelog', 'updates');\n const FILE_RE = /^\\d{4}-\\d{2}-\\d{2}-[a-z0-9-]+\\.md$/;\n"
+}
