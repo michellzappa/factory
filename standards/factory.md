@@ -497,6 +497,14 @@ default. mz can overrule.
     outcome, but a commit per run would also add noise to a rules repo. The
     scheduled runs already run on the mini.
 
+20. **One scheduler, in this repo** (2026-12-03). `ops/schedule.json` is the
+    only source of truth for which factory run starts when, and
+    `tools/factory-cron.mjs` under one LaunchAgent on the mini starts it
+    (§13, question 4). Reason: the Claude app kept the schedule in its own
+    state. It dropped the Bipe and Headroom tasks when it rewrote its file,
+    and nobody saw that the Starlings task was off. A file in git shows
+    what runs when, a test checks it, and a PR changes it.
+
 ## 13. Settled questions
 
 Settled by mz on 2026-12-01 ("align these the best way possible to reduce
@@ -510,27 +518,57 @@ overhead"):
    Septena tasks do not take factory questions.
 3. **Defaults expire** after 7 days without an overrule (§2). Real questions
    never expire.
-4. **The schedule** lives on the mini, as Claude desktop scheduled tasks
-   (`~/.claude/scheduled-tasks/<id>/SKILL.md`, registered in the app's
-   `scheduled-tasks.json`). Each prompt only names the target; the rules
-   come from this repo.
+4. **The schedule** is [`ops/schedule.json`](../ops/schedule.json) in this
+   repo, and nothing else (§12, decision 20). Settled again on 2026-12-03
+   ("we need to standardize this, from a central pov").
 
-   | Task | Target | Local time | Ends starting work (budget) |
-   | --- | --- | --- | --- |
-   | `factory-headroom` | Headroom | 21:00 | 00:00 |
-   | `factory-bipe` | Bipe | 01:00 | 04:00 |
-   | `factory-septena` | Septena | 05:30 | 07:30 |
-   | `factory-day` | Starlings | 06:00 | 09:00. Disabled in the app (seen 2026-12-03). |
+   - **The file.** One entry per target: `target` (a name in `targets/`),
+     `time` (local, the file's `timezone`, Europe/Amsterdam), `days`,
+     `budgetHours`, `model` (the orchestrator, §8), `cwd`, `enabled`, and an
+     optional `note`. The top level has `paused`, `gapMinutes` and
+     `graceMinutes`.
+   - **No overlap.** An enabled run starts at least `gapMinutes` (1 hour)
+     after the budget of the run before it ends, so two runs never share
+     the mini. `tests/factory-cron.test.mjs` refuses an overlap and an
+     unknown target. A disabled run is not checked: move it to a free slot
+     before you enable it.
+   - **The scheduler.** One LaunchAgent on the mini,
+     `work.mz.factory-cron`, calls `tools/factory-cron.mjs` every 15
+     minutes. It pulls `~/Dev/factory` (`--ff-only`), reads the file, and
+     starts the due run: `~/.local/bin/claude -p` in the run's `cwd`, with
+     the factory-day skill, the target, `--model` from the file and
+     `--permission-mode auto`. Auto is the mode the Claude app tasks used.
+     Never give a scheduled run a broader mode.
+   - **One run at a time.** The run holds `~/.factory/cron/lock`. A due run
+     waits for the lock until the next tick. The scheduler does not take
+     the build lock; each heavy build inside the run takes it (mz's global
+     rules).
+   - **Missed slots.** A slot runs at the first tick at most
+     `graceMinutes` (2 hours) after its time. An older slot (the mini was
+     asleep, or the run before it held the lock) is skipped and reported.
+     The scheduler looks back one day only.
+   - **Hard limit.** The scheduler stops a run at its budget plus the gap.
+     The budget (§10) stops new work earlier; the hard limit catches a
+     run that hangs.
+   - **Alerts.** A failed, timed-out or missed run writes one line to
+     `~/Dev/factory-reports/scheduler-<YYYY-MM-DD>.md`. The next run that
+     starts, of any target, gets the open lines in its prompt and puts
+     them first in its report (§10, "Failed or skipped").
+   - **State and logs** stay on the mini: `~/.factory/cron/state.json`,
+     `~/.factory/cron/logs/<date>-<target>.log`, `~/.factory/cron/cron.log`.
+   - **Commands** (on the mini): `node ~/Dev/factory/tools/factory-cron.mjs`
+     `--status` (schedule, last start, last outcome, next due), `--run
+     <target>` (start now), `--install` (write and load the LaunchAgent),
+     `--pause` and `--resume` (this machine only, at once). `paused: true`
+     in the file stops every machine through git.
+   - **Change the schedule** with a PR on this repo. The next tick after
+     the merge uses it. Never add a factory run as a Claude app scheduled
+     task: the app keeps its list outside git, and on 2026-12-03 it dropped
+     two new tasks and left the Starlings task off without a trace. Other
+     scheduled agent tasks (triage, posts) stay in the app.
 
-   A new run starts at least 1 hour after the budget of the run before it
-   ends, so two runs never share the mini. Add or change a task in the
-   Claude app (its scheduled tasks screen, or a session's scheduled-task
-   tool). The app keeps the list in memory and rewrites the file, so an
-   edit to `scheduled-tasks.json` while the app runs is lost. On
-   2026-12-03 the Bipe and Headroom task files exist, but the app does not
-   list them yet. The Headroom run uses a clone at
-   `~/Dev/Headroom` on the mini, not the host's checkout in
-   `~/Dev/House/headroom`.
+   The Headroom run uses a clone at `~/Dev/Headroom` on the mini, not the
+   host's checkout in `~/Dev/House/headroom`.
 
 ## 14. Evals
 
