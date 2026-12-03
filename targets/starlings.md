@@ -123,9 +123,8 @@ differences:
 ## Feedback
 
 [The feedback standard](../standards/feedback.md). Starlings is also the
-inbox for every other app. Not migrated: the in-call `Report a bug`
-(`/api/feedback`) files GitHub issues straight from the web (§5); the apps
-cannot read replies; no notice mail; no auto-reply on `contact@`; no §7 loop.
+inbox for every other app. The in-call `Report a bug` goes to the support
+line, not GitHub (starlings#1440). Not migrated: the apps cannot read replies; no notice mail; no auto-reply on `contact@`; no §7 loop.
 See the adoption issue.
 
 ## Telemetry

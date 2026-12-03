@@ -98,7 +98,7 @@ cd $W && git checkout -q -B factory/$N-$SLUG origin/main && git clean -qfd
   presenter constructor. `FakeMatrixClient` lambdas default to
   `lambdaError()`.
 
-Gates standard ([gates](../standards/gates.md)): partly migrated. bipe-api, bipe-web and bipe-shared have `scripts/verify` (changed by default, `--all` for full); bipe-app has none. Hooks live in `.bipe-hooks/` in bipe-api and bipe-web. Mac jobs run on the self-hosted `xcode-27` runner, not `mz-mini`, because the apps need Xcode 27.1. No gitleaks, no docs freshness.
+Gates standard ([gates](../standards/gates.md)): partly migrated. bipe-api, bipe-web and bipe-shared have `scripts/verify` (changed by default, `--all` for full); bipe-app has none. Hooks live in `.bipe-hooks/` in bipe-api and bipe-web. Mac jobs run on GitHub's hosted `xcode-27` runner, not `mz-mini`, because the apps need Xcode 27.1; `main` depends on hosted Mac capacity. No gitleaks, no docs freshness.
 
 ## Ship path
 
