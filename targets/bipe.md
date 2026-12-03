@@ -165,10 +165,9 @@ URL; no §7 loop. See the adoption issue.
 
 [The telemetry standard](../standards/telemetry.md). **Host exception:** site
 analytics are self-hosted Umami on the Brazil node, and all data stays there
-(ADR 0098). Not migrated: `bipe-web/src/legal/privacy.md` says the app sends
-no usage statistics while the backend derives growth events; the iOS privacy
-manifest declares ProductInteraction; ADR 0199 is not built; no
-`/api/diagnostics`. See the adoption issue.
+(ADR 0098). The privacy page, the register and the iOS privacy manifest agree on the
+server growth events (bipe-web#146, bipe-shared#577). Not migrated: ADR 0199
+is not built; no `/api/diagnostics`. See the adoption issue.
 
 ## Operations
 
