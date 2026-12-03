@@ -69,6 +69,9 @@ different for that app.
   state and pick the work (factory §5, §7) as JSON. It reads the
   `json factory-target` block of `targets/<target>.md`. It runs from this
   repo, so `sync.mjs` does not vendor it.
+- `tools/ledger.mjs append | report`: the run ledger, one line per issue
+  attempt, and the table per model tier. The ledger lives on mz-mini in
+  `~/.factory/ledger/`. See [standards/factory.md](standards/factory.md) §8.
 - `lib/app-intake.ts`: the Starlings app channel (sign, verify, validate) for
   app backends. See [standards/feedback.md](standards/feedback.md) §4.
 
