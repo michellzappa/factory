@@ -101,6 +101,9 @@ Diagnostics, only when the sender turns them on:
 - The backend forwards each message to the Starlings app channel
   (`POST /api/support/app-intake`, HMAC signed) of the app's workspace.
   [Se] [B] [St]
+- Sign, verify and validate with the shared `lib/app-intake.ts`, vendored by
+  `tools/sync.mjs --lib` ([shared code](../docs/shared-code.md)). Never a
+  local copy of the HMAC code.
 - A forward that fails waits in a pending queue. A cron retries it every
   hour. A message is never lost because Starlings is down. [Se]
 - The site form posts to the Starlings `contact` form endpoint of the app's

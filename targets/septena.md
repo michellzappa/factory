@@ -161,6 +161,13 @@ directly; event names are inline and `CTA_GOALS` is a hand copy; dead
 `community-worker/src/telemetry.ts` with a stable `install_hash`; no
 `/api/diagnostics`. See the adoption issue.
 
+## Operations
+
+[The operations standard](../standards/operations.md). Not migrated: no
+backup of Durable Objects, KV or R2 (D1 has only Time Travel); `/health` has
+no commit; no deploy check after deploy; no operator digest, no cost watch,
+no runbook, no `dns.md`. See the adoption issue.
+
 ## Questions
 
 Workspace: open question (standard §13, question 2). Until mz answers:

@@ -135,6 +135,14 @@ the Envisioning workspace; customer workspaces send nothing until the terms
 change. Not migrated: the Plausible goals are set by hand, not generated from
 `ANALYTICS_EVENTS`. See the adoption issue.
 
+## Operations
+
+[The operations standard](../standards/operations.md). Starlings is the
+reference for the digest, the deploy check and the runbook. Not migrated: no
+outside uptime check; `SPEND_ALERT_DAILY_TOKENS` unset, so the cost watch
+does not run; KV `CALENDAR_TOKENS` and R2 `meet-attachments` have no backup;
+no restore test on a schedule; no `dns.md`. See the adoption issue.
+
 ## Questions
 
 Workspace: Starlings HQ (`hq.starlings.work`).
