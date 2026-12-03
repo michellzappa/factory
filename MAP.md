@@ -17,7 +17,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 |---|---|---|---|
 | Tasks and screenshots become GitHub issues (task triage, desktop triage) | St, Se, Bi | St (`starlings-tasks-triage`) | candidate |
 | Issue lifecycle and labels: triage, ready-for-agent, blocked | St, Se, Bi | | next (factory) |
-| Milestones and the milestone review | St, Bi, Se | St (`docs/MILESTONES.md`) | next (factory) |
+| Milestones and the milestone review | St, Bi, He, Se (`docs/ROADMAP.md`) | St (`docs/MILESTONES.md`) | next (factory) |
 | Decisions: ADRs for hard-to-undo choices, specs for features | Bi (numbered ADRs), Se (`*_SPEC.md`), St (`docs/`) | Bi | candidate |
 | Questions to mz queue as Starlings decisions, not chat | St, Bi, Se | | next (factory) |
 | Feature map and platform parity matrix | St, Se, Bi | Bi (`platform-parity.md`, generated feature map) | candidate |
@@ -33,6 +33,9 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Machine locks and remote builds on the mini | St (`build-lock`, `gate-lock`), all via `remote-build` | St | candidate |
 | Device builds to mz's phone from CI | Se (`device-build-request.yml`), skill `cloud-device-builds` | Se | candidate |
 | Land queue or PR-and-merge, agents merge their own work | St (land queue), Bi, Se, He (PRs) | | next (factory) |
+| Branch rulesets and protected release environments; `verify` mirrors the required checks | Bi (`main` ruleset in `bipe-shared`, `bipe-api`, `bipe-web` AGENTS.md), Se (`docs/DEVICE_BUILDS.md`) | Bi | candidate |
+| Codebase map and hotspots for agents, generated | St (`code-hotspots.mjs`, `gen-doc-map.mjs`), Se (`registry/code-map.json`, site `check-code-map`), Bi (`docs/codebase-map.md`) | St | candidate |
+| Traps and learnings log for agents | Bi (`docs/learnings.md`), Se (`backend/LEARNINGS.md`), all (AGENTS.md traps) | Bi | candidate |
 
 ## 3. Code and architecture
 
@@ -43,8 +46,14 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Design tokens and design lint | Se (`registry/tokens.json`, `lint-design`), Bi (`bipe-shared/design`) | Se | candidate |
 | A change ships on every platform (Mac, iPhone, iPad, Android, web, Windows) | all | Bi | candidate |
 | Localization with parity checks | St (`check-l10n-literals`), Se (`registry/l10n`, site `check-l10n-parity`), Bi (pt-BR first) | Se | candidate |
-| Accessibility checks | Bi (`a11y.mjs`), Se (`lint-row-tap-targets`) | Bi | candidate |
+| Accessibility checks | Bi (`bipe-app/tools/a11y.mjs`), Se (`lint-row-tap-targets`) | Bi | candidate |
 | Zero or few dependencies; XcodeGen for Apple; pnpm for web | all | | candidate |
+| Shared Rust core, released as a pinned, versioned artifact | Se (`core/`, ADR 0025, `core-release.yml`, `core-pin.sh`), Bi (`bipe-app/core`, `core-release.yml`) | Se | candidate |
+| Sign-in: the same methods on every surface, passkeys, from a registry | Se (`registry/sign-in.json`, `SIGN_IN_SURFACES_SPEC.md`), St (`CENTRAL_AUTH.md`, `KEEP.md`), Bi (`docs/identity.md`, ADR 0209) | Se | candidate |
+| Deep link and passkey association files (AASA, `assetlinks.json`), pinned by a test | St (`test/assetlinks.test.ts`), Bi (`bipe-infra/compose/site/.well-known/`), Se | St | candidate |
+| System surfaces: widgets, watch, App Intents, share extension, listed in a registry | Se (`registry/widgets.json`, `APP_INTENTS_BACKLOG.md`), St (`watchOS/`, `iOSShare/`), He (`watch/`, `widget/`) | Se | candidate |
+| Plans and prices in a registry; RevenueCat in the apps, Stripe on the web | Se (`registry/plans.json`, ADRs 0026, 0060) | Se | candidate |
+| Database migrations: numbered, checked in CI, applied before deploy | St (`check-migrations.mjs`), Se (`site/migrations/`, by hand), He (`telemetry/migrations/`) | St | candidate |
 
 ## 4. Quality gates
 
@@ -53,9 +62,12 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | One verify command (fast and full) that CI and hooks share | St (`verify-fast.sh`, `verify.sh`, `verify:changed`), Bi (`scripts/verify`) | St | **standard** ([gates](standards/gates.md)) |
 | Copy lint and the humanizer pass for public text | St (`check-copy`), Se (`lint-shell-copy`, site `check-copy`) | Se | **standard** ([gates](standards/gates.md) §3) |
 | Secrets scan, `SECURITY.md`, security proof | St (gitleaks, `check-security-proof`), all (`SECURITY.md`) | St | **standard** ([gates](standards/gates.md) §4) |
-| Licences, notices, OSS licence screen, provenance | Bi (`licences.mjs`, `provenance.yml`), St (`NOTICE`) | Bi | candidate |
+| Licences, notices, OSS licence screen, provenance | Bi (`bipe-app/tools/licences.mjs`, `provenance.yml`), St (`NOTICE`) | Bi | candidate |
 | Docs freshness: a stale doc fails the check | St (`check-docs`, `docs-freshness`) | St | **standard** ([gates](standards/gates.md) §5) |
-| Alerts: one digest per run, once a day per incident, recovered lines; PR runs never mail | St (`ops.ts`), Bi (Magalu daily) | St | **standard** ([alerts](standards/alerts.md)) |
+| Alerts: one digest per run, once a day per incident, recovered lines; PR runs never mail | St (`services/control-plane/src/ops.ts`), Bi (Magalu daily) | St | **standard** ([alerts](standards/alerts.md)) |
+| Secrets setup scripts: Mac to GitHub or Cloudflare, nothing printed, release secrets in `main`-only environments | Se (`setup-testflight-secrets.sh`, `setup-beta-secrets.sh`), St and He (`setup-release-secrets.sh`), Bi (`set-apns-key.sh`, `setup-smtp.sh`) | Se | candidate |
+| Release-build gate: no developer options in a release build | Bi (`bipe-app/tools/release-gate.mjs`) | Bi | candidate |
+| Contact-email lint: no personal address in copy | Se (`lint-contact-email.sh`, site `check-contact-email.mjs`) | Se | candidate (joins [gates](standards/gates.md) §3) |
 
 ## 5. Release and distribution
 
@@ -72,9 +84,10 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 
 | Practice | Seen in | Best today | Status |
 |---|---|---|---|
-| Store metadata as files, uploaded by a tool, never typed into forms | Se (studio `appstore/`, fastlane), Bi (`asc.mjs`, `play.mjs`, `bipe-shared` app store data) | Bi | **standard** ([store](standards/store.md)) |
+| Store metadata as files, uploaded by a tool, never typed into forms | Se (studio `appstore/`, fastlane), Bi (`bipe-app/tools/asc.mjs`, `play.mjs`, `bipe-shared` app store data) | Bi | **standard** ([store](standards/store.md)) |
 | Store screenshots from UI tests, framed by a renderer | Se (`ScreenshotTests`, studio panels), Bi (`store-captures`), He (`frame_appstore_screenshots.py`) | Se | **standard** ([store](standards/store.md)) |
 | Play Store graphics from the same panels | Se (`gen-playstore-assets.swift`), Bi | Se | **standard** ([store](standards/store.md)) |
+| App Review access: demo account seeded by a script, review notes as files | Se (`backend/scripts/reviewer-seed.mjs`, ADR 0055), Bi (`asc.mjs external`), He (`docs/appstore.md`), St (`docs/RELEASING.md`) | Se | candidate |
 
 ## 7. Marketing and brand
 
@@ -85,7 +98,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Agent access: `llms.txt`, agent-readable pages, checked | Se (`check-agent-access`), St (`llms.txt`) | Se | **standard** ([site](standards/site.md)) |
 | Minis: small interactive in-app mockups on the site, from the app's registries and one cast of sample people, scripted, never scroll, also feed store captures | Bi (`bipe-web/src/sim`, `/elenco/`, `scene-captures`), St (`MiniStarlings`, tentpole minis), Se (site `task-ui` minis, `check-minis`) | Bi (data), St (player), Se (checks) | **standard** ([minis](standards/minis.md)) |
 | Product shots studio: 3D device renders, bento tiles, photo composites, video loops | Se (`studio`: Blender, bento, photo, video), Bi (`scene-captures`, `store-images`), He (`compose_menubar_preview.py`) | Se | candidate |
-| App icons generated from source, never hand-exported | Se (`generate-app-icons`, `dial-svg`), He (`render_icon.py`), Bi (`gen-app-icons`) | | candidate |
+| App icons generated from source, never hand-exported | Se (`generate-app-icons`, `dial-svg`), He (`render_icon.py`), Bi (`bipe-shared/tools/lib/gen-app-icons.mjs`) | | candidate |
 | Brand assets and press kit | Se (`build-press-kit`, `sync-brand`), Bi (`brand-images`), skill `brand-asset` (Envisioning) | Se | candidate |
 | Social content: post queue, feed preview, voice per lane | Se (studio content factory) | Se | candidate |
 | News to users: a weekly post drafted by an agent, sent on mz's yes | Bi (ADR 0296) | Bi | candidate |
@@ -97,12 +110,31 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Practice | Seen in | Best today | Status |
 |---|---|---|---|
 | Help center, with coverage and search checks | St (`docs/help`), Se (site `check-help-coverage`) | Se | **standard** ([site](standards/site.md) §9) |
-| Feedback and support from inside the app | St (`SUPPORT.md`), Se (`feedback.md`) | | candidate |
+| Feedback and support from inside the app, answered in Starlings, fix notices back to the sender | St (`docs/SUPPORT.md`, `/api/support/app-intake`), Se (`SUPPORT_SPEC.md`, ADR 0054), Bi (ADRs 0114, 0115, `bug-reports.ts`), He (GitHub issues) | Se | **standard** ([feedback](standards/feedback.md)) |
 | Agent surface: an MCP connector per app, skills, directory listing | St, Se (`skills/`, connector directory), Bi (`mcp.md`) | Se | candidate |
-| Telemetry and analytics, privacy-first, documented | He (`telemetry/`), St (`ANALYTICS.md`) | He | candidate |
+| Telemetry, analytics and crash diagnostics: first-party, event registry, retention enforced | He (`telemetry/`), St (`ANALYTICS.md`, `MetricKitReporter`), Bi (Umami, `growth-events.json`), Se (Plausible) | He (anonymity), St (registry, crashes), Bi (retention) | **standard** ([telemetry](standards/telemetry.md)) |
 | Privacy policy, terms, data requests, LGPD or GDPR flows | St (`legal/`, `DATA_REQUESTS.md`), Bi (LGPD) | St | candidate |
 | Hosting: Cloudflare Workers and D1, production config checks | St (`deploy-fleet`, `check-production-config`), Se (workers) | St | candidate |
 | Beta onboarding and first run | Se (`BETA_ONBOARDING_SPEC`), St, Bi (`onboarding.md`) | | candidate |
+| Admin console: counts only, least privilege, behind Access | St (`docs/OPS_CONSOLE.md`, `ADMIN.md`), Se (`ADMIN_CONSOLE_SPEC.md`, ADR 0043), Bi (ADR 0027) | St | candidate |
+| Data export and account exit: a versioned, lossless JSON envelope | Se (`DATA_EXPORT_SPEC.md`), St (`WORKSPACE_EXIT.md`), Bi (`lgpd-data-flows.md`) | Se | candidate |
+| Email: transactional mail out, inbound routing set by a script | St (`ensure-mail-routing.mjs`), Bi (`setup-smtp.sh`, ADR 0166), Se (beta invite mail) | St | candidate |
+| Push notifications: APNs and FCM keys set by a script, sandbox trap written down | Bi (`set-apns-key.sh`, `setup-fcm.sh`), Se (`SEPTASK_BACKEND.md`) | Bi | candidate |
+
+## 9. Operations
+
+| Practice | Seen in | Best today | Status |
+|---|---|---|---|
+| Backups with a restore test that runs, and an inventory of what can be recovered | Bi (`bipe-infra/docs/backups.md`, `backup-restore-test.sh`), St (`OPERATIONS.md` §Backups) | Bi | candidate |
+| Outside uptime check: from another host, two failures count as down, a recovered mail | Bi (`bipe-infra/scripts/uptime-check.sh`), St (`/healthz`), Se (backend health route) | Bi | candidate |
+| Deploy from `main`, then check that the live commit matches `main` | St (`write-build-info.mjs`, hourly deploy check), Bi (`check-deploy-source.sh`), Se (`backend.yml`, `site.yml`) | St | candidate |
+| Cost watch: burn, runway, a budget gate that cron runs | Bi (`magalu-cost.sh`), St (`model_spend` alert) | Bi | candidate |
+| Runbook: one section per alert kind and its fix | St (`docs/OPERATIONS.md`), He (`docs/troubleshooting.md`), Bi (`bipe-infra` Checks sections) | St | candidate |
+| DNS records as a file in the repo | Bi (`bipe-infra/dns.md`) | Bi | candidate |
+
+Not seen in any app (2026-12-03): dependency update bots, CODEOWNERS, issue
+templates, commit conventions, rating prompts, a status page, feature flags.
+Only Septena has a PR template.
 
 ## Order
 
@@ -114,4 +146,6 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 6. Store presence (standard done; a shared upload tool and renderer next).
    Product shots: one studio shared by all apps.
 7. Marketing site, site checks, agent access and help center (done).
-8. The rest, one standard at a time.
+8. Feedback and support; telemetry, analytics and crash diagnostics (done).
+9. The rest, one standard at a time. Operations (section 9) next: backups,
+   uptime and the deploy check share one alert path.

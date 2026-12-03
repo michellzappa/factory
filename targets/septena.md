@@ -146,6 +146,21 @@ differences:
 
 `changelog/updates/` in `septena/septena`. The site renders it.
 
+## Feedback
+
+[The feedback standard](../standards/feedback.md). Septena is the reference.
+Not migrated: `Get help` on error notices (#677); dead
+`community-worker/src/support.ts`; superseded `docs/feedback.md`; no §7 loop.
+See the adoption issue.
+
+## Telemetry
+
+[The telemetry standard](../standards/telemetry.md). The apps send no usage
+batch (retired 2026-11). Not migrated: the site loads `plausible.io`
+directly; event names are inline and `CTA_GOALS` is a hand copy; dead
+`community-worker/src/telemetry.ts` with a stable `install_hash`; no
+`/api/diagnostics`. See the adoption issue.
+
 ## Questions
 
 Workspace: open question (standard §13, question 2). Until mz answers:
