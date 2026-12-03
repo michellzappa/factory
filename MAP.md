@@ -28,6 +28,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Practice | Seen in | Best today | Status |
 |---|---|---|---|
 | The factory run: triage, implement, review, morning report | St, Se, Bi | | **standard** ([factory](standards/factory.md)) |
+| Factory schedule: one file in git, one scheduler on the mini (`ops/schedule.json`, `tools/factory-cron.mjs`) | St, Se, Bi, He | | **standard** ([factory](standards/factory.md) §13) |
 | `AGENTS.md` layout, with `CLAUDE.md` as `@AGENTS.md`, plus `docs/agents/` playbooks | all | | candidate |
 | Worktrees per session, sweep of old worktrees | St (`worktrees-sweep`), Se (`wt-new`, `wt-done`) | St | candidate |
 | Machine locks and remote builds on the mini | St (`build-lock`, `gate-lock`), all via `remote-build` | St | candidate |

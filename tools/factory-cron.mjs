@@ -1,0 +1,517 @@
+// The factory scheduler (standards/factory.md §12.20, §13.4). One LaunchAgent
+// on mz-mini (`work.mz.factory-cron`) calls this file every 15 minutes. It
+// pulls ~/Dev/factory, reads ops/schedule.json, and starts the run that is
+// due: `claude -p` headless with the factory-day skill and the target.
+//
+// Usage: node tools/factory-cron.mjs              one tick: start the due run, if any, and wait for it
+//        node tools/factory-cron.mjs --status     each run: schedule, last start, last outcome, next due
+//        node tools/factory-cron.mjs --check      validate ops/schedule.json (exit 1 on a problem)
+//        node tools/factory-cron.mjs --run <t>    start target <t> now (takes the lock, ignores the clock)
+//        node tools/factory-cron.mjs --install    write the LaunchAgent plist and load it (idempotent)
+//        node tools/factory-cron.mjs --pause      stop starting runs on this machine (a local flag)
+//        node tools/factory-cron.mjs --resume     remove the local flag
+//
+// Two pause switches: `paused` in ops/schedule.json stops every machine
+// through git; --pause writes ~/.factory/cron/paused and stops only this
+// machine at once, without a dirty checkout that blocks the next pull.
+//
+// The lock (~/.factory/cron/lock) allows one factory run at a time on the
+// machine. The scheduler never takes the build lock
+// (~/Library/Caches/build-lock/heavy.lock): each heavy build inside the run
+// takes it, as mz's global rules say. A run that holds it for hours would
+// block every other build.
+//
+// State, logs and alerts stay on the machine, not in this public repo:
+//   ~/.factory/cron/state.json        last slot, start, outcome per target; events not yet reported
+//   ~/.factory/cron/logs/<date>-<target>.log   the run's stream-json output
+//   ~/Dev/factory-reports/scheduler-<date>.md  one line per failed, missed or timed-out run
+// The next run that starts gets the unreported events in its prompt and puts
+// them first in its morning report (§10). Set FACTORY_CRON_HOME to use another
+// state folder (tests do). Node built-ins only.
+
+import { spawn, spawnSync } from 'node:child_process';
+import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, readSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+export const LABEL = 'work.mz.factory-cron';
+export const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+export const MODELS = ['haiku', 'sonnet', 'opus'];
+const WEEK = 7 * 1440;
+const RUN_KEYS = new Set(['target', 'time', 'days', 'budgetHours', 'model', 'cwd', 'enabled', 'note']);
+const TOP_KEYS = new Set(['timezone', 'paused', 'gapMinutes', 'graceMinutes', 'runs']);
+
+export const home = () => process.env.FACTORY_CRON_HOME || join(homedir(), '.factory', 'cron');
+const expand = (p) => (p.startsWith('~/') ? join(homedir(), p.slice(2)) : p);
+const toMin = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+const pad = (n) => String(n).padStart(2, '0');
+const hhmm = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+
+// ---------- schedule ----------
+
+/** The problems of a schedule; [] when it is valid. `targets` lists the names in targets/. */
+export function validate(s, targets) {
+  const p = [];
+  if (typeof s !== 'object' || s === null || Array.isArray(s)) return ['schedule is not a JSON object'];
+  for (const k of Object.keys(s)) if (!TOP_KEYS.has(k)) p.push(`unknown field ${k}`);
+  try {
+    new Intl.DateTimeFormat('en-GB', { timeZone: s.timezone });
+  } catch {
+    p.push('timezone must be an IANA zone');
+  }
+  if (typeof s.timezone !== 'string') p.push('timezone must be an IANA zone');
+  if (typeof s.paused !== 'boolean') p.push('paused must be true or false');
+  for (const k of ['gapMinutes', 'graceMinutes']) if (!Number.isInteger(s[k]) || s[k] < 0) p.push(`${k} must be a whole number >= 0`);
+  if (!Array.isArray(s.runs) || s.runs.length === 0) return [...p, 'runs must be a list'];
+  const seen = new Set();
+  for (const [i, r] of s.runs.entries()) {
+    const at = `runs[${i}]${r?.target ? ` (${r.target})` : ''}`;
+    if (typeof r !== 'object' || r === null) { p.push(`${at}: not an object`); continue; }
+    for (const k of Object.keys(r)) if (!RUN_KEYS.has(k)) p.push(`${at}: unknown field ${k}`);
+    if (!targets.includes(r.target)) p.push(`${at}: target must be one of ${targets.join(', ')} (targets/<name>.md)`);
+    if (seen.has(r.target)) p.push(`${at}: target listed twice`);
+    seen.add(r.target);
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time ?? '')) p.push(`${at}: time must be HH:MM`);
+    if (!Array.isArray(r.days) || r.days.length === 0 || r.days.some((d) => !DAYS.includes(d)) || new Set(r.days).size !== r.days.length)
+      p.push(`${at}: days must be a list of ${DAYS.join(', ')} without repeats`);
+    if (typeof r.budgetHours !== 'number' || !(r.budgetHours > 0) || r.budgetHours > 12) p.push(`${at}: budgetHours must be > 0 and <= 12`);
+    if (!MODELS.includes(r.model)) p.push(`${at}: model must be one of ${MODELS.join(', ')}`);
+    if (typeof r.cwd !== 'string' || !/^(~\/|\/)/.test(r.cwd)) p.push(`${at}: cwd must be an absolute or ~/ path`);
+    if (typeof r.enabled !== 'boolean') p.push(`${at}: enabled must be true or false`);
+    if (r.note != null && typeof r.note !== 'string') p.push(`${at}: note must be text`);
+  }
+  if (p.length === 0) p.push(...overlaps(s));
+  return p;
+}
+
+/** Week-minute windows [start, end) of a run: its budget plus the gap. */
+export function windows(run, gapMinutes) {
+  const len = Math.round(run.budgetHours * 60) + gapMinutes;
+  return run.days.map((d) => {
+    const start = DAYS.indexOf(d) * 1440 + toMin(run.time);
+    return [start, start + len];
+  });
+}
+
+/** One line per pair of enabled runs whose windows overlap (wrapping the week). */
+export function overlaps(s) {
+  const on = s.runs.filter((r) => r.enabled);
+  const out = [];
+  for (let i = 0; i < on.length; i++)
+    for (let j = i + 1; j < on.length; j++) {
+      const a = on[i], b = on[j];
+      const hit = windows(a, s.gapMinutes).some(([a0, a1]) =>
+        windows(b, s.gapMinutes).some(([b0, b1]) => [-WEEK, 0, WEEK].some((w) => a0 < b1 + w && b0 + w < a1)));
+      if (hit) out.push(`${a.target} ${a.time} (${a.budgetHours} h + ${s.gapMinutes} min gap) overlaps ${b.target} ${b.time}`);
+    }
+  return out;
+}
+
+export function loadSchedule(root = ROOT) {
+  return JSON.parse(readFileSync(join(root, 'ops', 'schedule.json'), 'utf8'));
+}
+
+export function targetNames(root = ROOT) {
+  return readdirSync(join(root, 'targets')).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
+}
+
+// ---------- clock ----------
+
+/** The local wall clock in a zone: { date: 'YYYY-MM-DD', dow: 'mon', minutes, key }. */
+export function localParts(when, timeZone) {
+  const f = new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' });
+  const o = Object.fromEntries(f.formatToParts(when).map((x) => [x.type, x.value]));
+  const date = `${o.year}-${o.month}-${o.day}`;
+  const minutes = Number(o.hour) * 60 + Number(o.minute);
+  return { date, dow: o.weekday.toLowerCase().slice(0, 3), minutes, key: `${date} ${hhmm(minutes)}` };
+}
+
+export function addDays(date, n) {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+const dowOf = (date) => DAYS[new Date(`${date}T00:00:00Z`).getUTCDay()];
+
+/** The slots of a run today and yesterday that have started: { key, lateness } (minutes late). */
+export function startedSlots(run, now) {
+  const out = [];
+  for (const back of [1, 0]) {
+    const date = addDays(now.date, -back);
+    if (!run.days.includes(dowOf(date))) continue;
+    const lateness = now.minutes + back * 1440 - toMin(run.time);
+    if (lateness >= 0) out.push({ key: `${date} ${run.time}`, lateness });
+  }
+  return out;
+}
+
+/** The next slot of a run after `now`, as 'YYYY-MM-DD HH:MM'. */
+export function nextSlot(run, now) {
+  for (let n = 0; n <= 7; n++) {
+    const date = addDays(now.date, n);
+    if (!run.days.includes(dowOf(date))) continue;
+    if (n === 0 && toMin(run.time) <= now.minutes) continue;
+    return `${date} ${run.time}`;
+  }
+  return null;
+}
+
+/**
+ * What this tick does. Pure: no clock, no files.
+ * Returns { paused, start: { run, slot } | null, missed: [{ target, slot, lateness }] }.
+ * A slot is due when it started at most graceMinutes ago and the target has
+ * no later slot in state. An older slot is missed. Slots before state.since
+ * (the first tick) are neither: the scheduler does not report what ran
+ * before it existed.
+ */
+export function decide(schedule, state, now, { localPause = false } = {}) {
+  const paused = schedule.paused || localPause;
+  const res = { paused, start: null, missed: [] };
+  if (paused) return res;
+  const due = [];
+  for (const run of schedule.runs.filter((r) => r.enabled)) {
+    const last = state.runs?.[run.target]?.lastSlot ?? '';
+    for (const slot of startedSlots(run, now)) {
+      if (slot.key <= last || (state.since && slot.key < state.since)) continue;
+      if (slot.lateness <= schedule.graceMinutes) due.push({ run, slot: slot.key, lateness: slot.lateness });
+      else res.missed.push({ target: run.target, slot: slot.key, lateness: slot.lateness });
+    }
+  }
+  due.sort((a, b) => b.lateness - a.lateness);
+  if (due[0]) res.start = { run: due[0].run, slot: due[0].slot };
+  return res;
+}
+
+// ---------- lock ----------
+
+const alive = (pid) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code === 'EPERM';
+  }
+};
+
+/** The holder of the lock, or null. A lock whose process is gone counts as free. */
+export function lockHolder(dir, isAlive = alive) {
+  try {
+    const o = JSON.parse(readFileSync(join(dir, 'owner.json'), 'utf8'));
+    return isAlive(o.pid) ? o : null;
+  } catch {
+    return existsSync(dir) ? { pid: null, what: 'unknown (no owner.json)' } : null;
+  }
+}
+
+/** Take the lock (an atomic mkdir). Returns true, or false when a live process holds it. */
+export function acquireLock(dir, owner, isAlive = alive) {
+  for (let i = 0; i < 2; i++) {
+    try {
+      mkdirSync(dir);
+      writeFileSync(join(dir, 'owner.json'), JSON.stringify(owner));
+      return true;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      let o = null;
+      try { o = JSON.parse(readFileSync(join(dir, 'owner.json'), 'utf8')); } catch { /* half-written */ }
+      if (o && isAlive(o.pid)) return false;
+      if (!o && Date.now() - statSync(dir).mtimeMs < 60_000) return false;
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  return false;
+}
+
+export function releaseLock(dir, pid = process.pid) {
+  try {
+    const o = JSON.parse(readFileSync(join(dir, 'owner.json'), 'utf8'));
+    if (o.pid !== pid) return;
+  } catch { /* gone */ }
+  rmSync(dir, { recursive: true, force: true });
+}
+
+// ---------- the run ----------
+
+/** The prompt of a run. Same words as the old Claude app tasks, plus unreported events. */
+export function prompt(target, events = []) {
+  const lines = [
+    `Run the \`factory-day\` skill with target \`${target}\`. Read ~/.claude/skills/factory-day/SKILL.md and follow it exactly: it pulls ~/Dev/factory and loads standards/factory.md and targets/${target}.md. Those files are the rules. Nobody is watching: never use AskUserQuestion. End with the morning report the standard describes.`,
+    '',
+    'tools/factory-cron.mjs started this run (standards/factory.md §13).',
+  ];
+  if (events.length) {
+    lines.push('The scheduler recorded these problems since the last run. Put each one first in the report, under "Failed or skipped", in one line:');
+    for (const e of events) lines.push(`- ${e.target}: ${e.kind} (${e.detail}), slot ${e.slot}`);
+  }
+  return lines.join('\n');
+}
+
+/** The claude arguments of a run. permission-mode auto is what the Claude app tasks used. */
+export function claudeArgs(run, text) {
+  return ['-p', text, '--model', run.model, '--permission-mode', 'auto', '--output-format', 'stream-json', '--verbose'];
+}
+
+/** The outcome of a finished run: 'ok', 'failed' or 'timeout', and a detail. */
+export function outcome({ code, signal, timedOut, tail }) {
+  if (timedOut) return { outcome: 'timeout', detail: `stopped at the hard limit${signal ? ` (${signal})` : ''}` };
+  let result = null;
+  for (const line of String(tail).split('\n').reverse()) {
+    if (!line.includes('"type":"result"')) continue;
+    try { result = JSON.parse(line); break; } catch { /* cut line */ }
+  }
+  if (code !== 0) return { outcome: 'failed', detail: `exit ${code ?? signal}${result?.subtype ? `, ${result.subtype}` : ''}` };
+  if (!result) return { outcome: 'failed', detail: 'exit 0 but no result line' };
+  if (result.is_error) return { outcome: 'failed', detail: `result ${result.subtype ?? 'error'}` };
+  return { outcome: 'ok', detail: `${result.num_turns ?? '?'} turns, $${(result.total_cost_usd ?? 0).toFixed(2)}` };
+}
+
+function readState(dir) {
+  try { return JSON.parse(readFileSync(join(dir, 'state.json'), 'utf8')); } catch { return { runs: {}, events: [] }; }
+}
+function writeState(dir, s) {
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'state.json.tmp'), JSON.stringify(s, null, 2));
+  renameSync(join(dir, 'state.json.tmp'), join(dir, 'state.json'));
+}
+const log = (m) => console.log(`${new Date().toISOString()} ${m}`);
+
+function alert(e) {
+  const dir = join(homedir(), 'Dev', 'factory-reports');
+  mkdirSync(dir, { recursive: true });
+  const day = e.slot.slice(0, 10);
+  appendFileSync(join(dir, `scheduler-${day}.md`), `- ${e.at} ${e.target}: ${e.kind} (${e.detail}), slot ${e.slot}\n`);
+}
+
+function record(state, target, patch) {
+  state.runs ??= {};
+  state.runs[target] = { ...state.runs[target], ...patch };
+}
+function event(state, e) {
+  const full = { at: new Date().toISOString(), ...e };
+  (state.events ??= []).push(full);
+  alert(full);
+  log(`${e.target}: ${e.kind} (${e.detail}) slot ${e.slot}`);
+}
+
+function tail(file, bytes = 65536) {
+  try {
+    const size = statSync(file).size;
+    const fd = openSync(file, 'r');
+    const buf = Buffer.alloc(Math.min(bytes, size));
+    readSync(fd, buf, 0, buf.length, size - buf.length);
+    closeSync(fd);
+    return buf.toString('utf8');
+  } catch { return ''; }
+}
+
+const CLAUDE = () => process.env.FACTORY_CLAUDE || join(homedir(), '.local', 'bin', 'claude');
+
+async function startRun(dir, state, schedule, run, slot) {
+  const now = localParts(new Date(), schedule.timezone);
+  mkdirSync(join(dir, 'logs'), { recursive: true });
+  const logFile = join(dir, 'logs', `${now.date}-${run.target}.log`);
+  const events = state.events ?? [];
+  const text = prompt(run.target, events);
+  const cwd = expand(run.cwd);
+  if (!existsSync(cwd)) {
+    record(state, run.target, { lastSlot: slot.endsWith(' manual') ? state.runs?.[run.target]?.lastSlot : slot, lastStart: new Date().toISOString(), lastOutcome: 'failed', lastDetail: `no folder ${run.cwd}` });
+    event(state, { target: run.target, kind: 'failed', detail: `no folder ${run.cwd}`, slot });
+    return writeState(dir, state);
+  }
+  // A manual run (--run) does not use up the target's scheduled slot.
+  const lastSlot = slot.endsWith(' manual') ? state.runs?.[run.target]?.lastSlot : slot;
+  record(state, run.target, { lastSlot, lastStart: new Date().toISOString(), lastOutcome: 'running', lastDetail: '', log: logFile });
+  state.events = [];
+  writeState(dir, state);
+  log(`${run.target}: start slot ${slot}, model ${run.model}, log ${logFile}`);
+
+  const fd = openSync(logFile, 'a');
+  const limitMs = (run.budgetHours * 60 + schedule.gapMinutes) * 60_000;
+  const child = spawn(CLAUDE(), claudeArgs(run, text), { cwd, stdio: ['ignore', fd, fd], env: process.env });
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    child.kill('SIGTERM');
+    setTimeout(() => child.kill('SIGKILL'), 60_000).unref();
+  }, limitMs);
+  const { code, signal } = await new Promise((res) => {
+    child.on('exit', (code, signal) => res({ code, signal }));
+    child.on('error', (err) => res({ code: 127, signal: err.code }));
+  });
+  clearTimeout(timer);
+  closeSync(fd);
+  const o = outcome({ code, signal, timedOut, tail: tail(logFile) });
+  const after = readState(dir);
+  record(after, run.target, { lastEnd: new Date().toISOString(), lastOutcome: o.outcome, lastDetail: o.detail });
+  if (o.outcome !== 'ok') event(after, { target: run.target, kind: o.outcome, detail: o.detail, slot });
+  writeState(dir, after);
+  log(`${run.target}: ${o.outcome} (${o.detail})`);
+}
+
+function pull() {
+  const r = spawnSync('git', ['-C', ROOT, 'pull', '--ff-only', '-q'], { encoding: 'utf8', timeout: 120_000 });
+  if (r.status !== 0) log(`git pull --ff-only failed, using the schedule on disk: ${(r.stderr || r.error?.message || '').trim().split('\n')[0]}`);
+}
+
+function checkedSchedule() {
+  const s = loadSchedule();
+  const p = validate(s, targetNames());
+  if (p.length) throw new Error(`ops/schedule.json is invalid:\n- ${p.join('\n- ')}`);
+  return s;
+}
+
+async function tick(manualTarget) {
+  const dir = home();
+  mkdirSync(dir, { recursive: true });
+  if (!manualTarget) pull();
+  const schedule = checkedSchedule();
+  const now = localParts(new Date(), schedule.timezone);
+  const state = readState(dir);
+  state.since ??= now.key;
+  const lockDir = join(dir, 'lock');
+
+  let start;
+  if (manualTarget) {
+    const run = schedule.runs.find((r) => r.target === manualTarget);
+    if (!run) throw new Error(`no run for ${manualTarget} in ops/schedule.json`);
+    start = { run, slot: `${now.key} manual` };
+  } else {
+    const d = decide(schedule, state, now, { localPause: existsSync(join(dir, 'paused')) });
+    for (const m of d.missed) {
+      record(state, m.target, { lastSlot: m.slot, lastOutcome: 'missed', lastDetail: `${m.lateness} min late` });
+      event(state, { target: m.target, kind: 'missed', detail: `the mini was off or busy; ${m.lateness} min late, grace is ${schedule.graceMinutes}`, slot: m.slot });
+    }
+    writeState(dir, state);
+    if (d.paused || !d.start) return;
+    start = d.start;
+  }
+  const owner = { pid: process.pid, target: start.run.target, slot: start.slot, startedAt: new Date().toISOString() };
+  if (!acquireLock(lockDir, owner)) {
+    const h = lockHolder(lockDir);
+    log(`${start.run.target}: due, but the lock is held by ${h?.target ?? h?.what} (pid ${h?.pid}); next tick tries again`);
+    if (manualTarget) process.exitCode = 1;
+    return;
+  }
+  try {
+    await startRun(dir, readState(dir), schedule, start.run, start.slot);
+  } finally {
+    releaseLock(lockDir);
+  }
+}
+
+// ---------- status, install, pause ----------
+
+export function statusRows(schedule, state, now) {
+  return schedule.runs.map((r) => {
+    const s = state.runs?.[r.target] ?? {};
+    return {
+      target: r.target,
+      on: r.enabled ? 'on' : 'off',
+      time: r.time,
+      days: r.days.length === 7 ? 'daily' : r.days.join(','),
+      budget: `${r.budgetHours}h`,
+      model: r.model,
+      lastStart: s.lastStart ? s.lastStart.slice(0, 16).replace('T', ' ') + 'Z' : '-',
+      outcome: s.lastOutcome ? `${s.lastOutcome}${s.lastDetail ? ` (${s.lastDetail})` : ''}` : '-',
+      next: r.enabled && !schedule.paused ? nextSlot(r, now) ?? '-' : '-',
+    };
+  });
+}
+
+function status() {
+  const dir = home();
+  const schedule = loadSchedule();
+  const problems = validate(schedule, targetNames());
+  const now = localParts(new Date(), schedule.timezone);
+  const state = readState(dir);
+  const localPause = existsSync(join(dir, 'paused'));
+  console.log(`now ${now.key} ${schedule.timezone}; schedule ${schedule.paused ? 'PAUSED in git' : 'active'}; this machine ${localPause ? 'PAUSED (--resume)' : 'active'}`);
+  if (problems.length) console.log(`schedule INVALID: ${problems.join('; ')}`);
+  const h = lockHolder(join(dir, 'lock'));
+  console.log(h ? `running: ${h.target ?? h.what} slot ${h.slot ?? '?'} pid ${h.pid} since ${h.startedAt ?? '?'}` : 'running: none');
+  const loaded = spawnSync('launchctl', ['print', `gui/${process.getuid?.()}/${LABEL}`], { encoding: 'utf8' }).status === 0;
+  console.log(`launchd ${LABEL}: ${loaded ? 'loaded' : 'NOT loaded (--install)'}`);
+  const rows = statusRows(schedule, state, now);
+  const cols = ['target', 'on', 'time', 'days', 'budget', 'model', 'lastStart', 'outcome', 'next'];
+  const w = cols.map((c) => Math.max(c.length, ...rows.map((r) => String(r[c]).length)));
+  console.log(cols.map((c, i) => c.padEnd(w[i])).join('  '));
+  for (const r of rows) console.log(cols.map((c, i) => String(r[c]).padEnd(w[i])).join('  '));
+  for (const r of schedule.runs) if (r.note) console.log(`note ${r.target}: ${r.note}`);
+  if (state.events?.length) console.log(`events waiting for the next report: ${state.events.length}`);
+}
+
+export function plist({ node, script, path, logFile }) {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The factory scheduler. Written by: node ~/Dev/factory/tools/factory-cron.mjs --install
+     Schedule: ~/Dev/factory/ops/schedule.json. Rules: standards/factory.md §13. -->
+<plist version="1.0"><dict>
+  <key>Label</key><string>${LABEL}</string>
+  <key>ProgramArguments</key><array>
+    <string>${node}</string><string>${script}</string>
+  </array>
+  <key>EnvironmentVariables</key><dict>
+    <key>PATH</key><string>${path}</string>
+  </dict>
+  <key>StartInterval</key><integer>900</integer>
+  <key>RunAtLoad</key><true/>
+  <key>ProcessType</key><string>Background</string>
+  <key>StandardOutPath</key><string>${logFile}</string>
+  <key>StandardErrorPath</key><string>${logFile}</string>
+</dict></plist>
+`;
+}
+
+function install() {
+  const dir = home();
+  mkdirSync(join(dir, 'logs'), { recursive: true });
+  const file = join(homedir(), 'Library', 'LaunchAgents', `${LABEL}.plist`);
+  const h = homedir();
+  const body = plist({
+    node: process.execPath,
+    script: join(ROOT, 'tools', 'factory-cron.mjs'),
+    path: `${h}/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin`,
+    logFile: join(dir, 'cron.log'),
+  });
+  const domain = `gui/${process.getuid?.()}`;
+  const same = existsSync(file) && readFileSync(file, 'utf8') === body;
+  const loaded = spawnSync('launchctl', ['print', `${domain}/${LABEL}`]).status === 0;
+  if (same && loaded) return console.log(`${LABEL}: already installed and loaded`);
+  if (loaded) spawnSync('launchctl', ['bootout', `${domain}/${LABEL}`]);
+  writeFileSync(file, body);
+  const r = spawnSync('launchctl', ['bootstrap', domain, file], { encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`launchctl bootstrap failed: ${r.stderr.trim()}`);
+  console.log(`${LABEL}: written to ${file} and loaded (every 15 minutes)`);
+}
+
+async function main(args) {
+  const [cmd, arg] = args;
+  if (cmd === '--status') return status();
+  if (cmd === '--check') {
+    const p = validate(loadSchedule(), targetNames());
+    if (p.length) { console.error(p.join('\n')); process.exit(1); }
+    return console.log('ops/schedule.json: valid');
+  }
+  if (cmd === '--install') return install();
+  if (cmd === '--pause') {
+    mkdirSync(home(), { recursive: true });
+    writeFileSync(join(home(), 'paused'), new Date().toISOString() + '\n');
+    return console.log('paused on this machine; a run in progress continues. --resume to undo.');
+  }
+  if (cmd === '--resume') {
+    rmSync(join(home(), 'paused'), { force: true });
+    return console.log('resumed on this machine');
+  }
+  if (cmd === '--run') {
+    if (!arg) throw new Error('--run needs a target');
+    return tick(arg);
+  }
+  if (cmd) throw new Error(`unknown option ${cmd}`);
+  return tick();
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main(process.argv.slice(2)).catch((err) => { log(err.message); process.exit(1); });
+}

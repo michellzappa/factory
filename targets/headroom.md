@@ -5,7 +5,7 @@ only the slots and what is different for Headroom.
 
 **Status: ready to run.** Labels, milestones, `docs/MILESTONES.md` and
 `changelog/updates/` exist (2026-12-01). Scheduled run on the mini at
-21:00 (standard §13, question 4), once the task is in the Claude app.
+21:00 ([ops/schedule.json](../ops/schedule.json), standard §13, question 4).
 
 ## Trigger words
 
