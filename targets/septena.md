@@ -168,6 +168,10 @@ backup of Durable Objects, KV or R2 (D1 has only Time Travel); `/health` has
 no commit; no deploy check after deploy; no operator digest, no cost watch,
 no runbook, no `dns.md`. See the adoption issue.
 
+## Privacy
+
+[The privacy standard](../standards/privacy.md). Not migrated: no register; `Septask/PrivacyInfo.xcprivacy` declares no collected data; the privacy contact is a personal address; `GET /v1/export` is spec only; Data Safety answers live in septena/studio; no `docs/data-requests.md`. See the adoption issue.
+
 ## Questions
 
 Workspace: open question (standard §13, question 2). Until mz answers:

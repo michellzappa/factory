@@ -113,11 +113,11 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Feedback and support from inside the app, answered in Starlings, fix notices back to the sender | St (`docs/SUPPORT.md`, `/api/support/app-intake`), Se (`SUPPORT_SPEC.md`, ADR 0054), Bi (ADRs 0114, 0115, `bug-reports.ts`), He (GitHub issues) | Se | **standard** ([feedback](standards/feedback.md)) |
 | Agent surface: an MCP connector per app, skills, directory listing | St, Se (`skills/`, connector directory), Bi (`mcp.md`) | Se | candidate |
 | Telemetry, analytics and crash diagnostics: first-party, event registry, retention enforced | He (`telemetry/`), St (`ANALYTICS.md`, `MetricKitReporter`), Bi (Umami, `growth-events.json`), Se (Plausible) | He (anonymity), St (registry, crashes), Bi (retention) | **standard** ([telemetry](standards/telemetry.md)) |
-| Privacy policy, terms, data requests, LGPD or GDPR flows | St (`legal/`, `DATA_REQUESTS.md`), Bi (LGPD) | St | candidate |
+| Privacy policy, terms, data register, deletion and export, data requests, store privacy answers | St (`PRIVACY.md`, `DATA_REQUESTS.md`), Se (`DELETE /v1/account`, `DATA_EXPORT_SPEC.md`), Bi (`data.json`, ADRs 0113, 0140), He, TP | Bi (register), St (procedures), Se (numbers from code) | **standard** ([privacy](standards/privacy.md)) |
 | Hosting: Cloudflare Workers and D1, production config checks | St (`deploy-fleet`, `check-production-config`), Se (workers) | St | candidate |
 | Beta onboarding and first run | Se (`BETA_ONBOARDING_SPEC`), St, Bi (`onboarding.md`) | | candidate |
 | Admin console: counts only, least privilege, behind Access | St (`docs/OPS_CONSOLE.md`, `ADMIN.md`), Se (`ADMIN_CONSOLE_SPEC.md`, ADR 0043), Bi (ADR 0027) | St | candidate |
-| Data export and account exit: a versioned, lossless JSON envelope | Se (`DATA_EXPORT_SPEC.md`), St (`WORKSPACE_EXIT.md`), Bi (`lgpd-data-flows.md`) | Se | candidate |
+| Data export and account exit: a versioned, lossless JSON envelope | Se (`DATA_EXPORT_SPEC.md`), St (`WORKSPACE_EXIT.md`), Bi (`lgpd-data-flows.md`) | Se | **standard** ([privacy](standards/privacy.md) §5) |
 | Email: transactional mail out, inbound routing set by a script | St (`ensure-mail-routing.mjs`), Bi (`setup-smtp.sh`, ADR 0166), Se (beta invite mail) | St | candidate |
 | Push notifications: APNs and FCM keys set by a script, sandbox trap written down | Bi (`set-apns-key.sh`, `setup-fcm.sh`), Se (`SEPTASK_BACKEND.md`) | Bi | candidate |
 
