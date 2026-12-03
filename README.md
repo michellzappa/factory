@@ -59,6 +59,8 @@ different for that app.
 - `tools/sync.mjs <app repo> [--lib <dir>]`: copy the tools into
   `vendor/factory/` of an app repo, and with `--lib` the runtime library
   `lib/*.ts` into `<dir>`. `--check` says whether the copy is current.
+- `tools/adoption.mjs --write`: regenerate the standards x apps table in
+  [docs/adoption.md](docs/adoption.md) from GitHub issues.
 - `lib/app-intake.ts`: the Starlings app channel (sign, verify, validate) for
   app backends. See [standards/feedback.md](standards/feedback.md) §4.
 

@@ -1,0 +1,96 @@
+// Writes the adoption tables in docs/adoption.md from GitHub issues.
+// The tables sit between <!-- adoption:start --> and <!-- adoption:end -->;
+// the rest of the file is written by hand.
+//
+// Usage: node tools/adoption.mjs          print the tables
+//        node tools/adoption.mjs --write  update docs/adoption.md
+// Needs `gh` signed in with read access to every target repo (Starlings is
+// private, so a GitHub Actions token cannot run it). The factory run and any
+// agent that files or closes an adoption issue run it.
+// Node built-ins only.
+
+import { execFileSync } from 'node:child_process';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+export const TARGETS = [
+  { name: 'Starlings', repos: ['envisioning/starlings'], security: 'area:security' },
+  { name: 'Septena', repos: ['septena/septena', 'septena/site'], security: 'security' },
+  { name: 'Bipe', repos: ['bipe-chat/bipe'], security: 'security' },
+  { name: 'Headroom', repos: ['michellzappa/headroom'], security: 'security' },
+];
+
+const TITLE = /adopt the factory ([a-z-]+) standard/i;
+
+/** The standards, from standards/*.md, in file order. */
+export function standards(dir = join(ROOT, 'standards')) {
+  return readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3)).sort();
+}
+
+/** issues: [{ repo, number, title, state, url }] → the markdown tables. */
+export function render({ targets, names, adoption, security, date }) {
+  const short = (target, issue) => (issue.repo === target.repos[0] ? `#${issue.number}` : `${issue.repo.split('/')[1]}#${issue.number}`);
+  const cell = (target, name) => {
+    const found = adoption.filter((i) => target.repos.includes(i.repo) && TITLE.exec(i.title)?.[1].toLowerCase() === name);
+    if (!found.length) return '—';
+    const open = found.filter((i) => i.state === 'OPEN');
+    if (!open.length) return `done (${found.map((i) => `[${short(target, i)}](${i.url})`).join(', ')})`;
+    return open.map((i) => `[${short(target, i)}](${i.url})`).join(', ');
+  };
+  const head = `| Standard | ${targets.map((t) => t.name).join(' | ')} |\n|---|${targets.map(() => '---|').join('')}`;
+  const rows = names.map((n) => `| ${n} | ${targets.map((t) => cell(t, n)).join(' | ')} |`);
+  const counts = targets.map((t) => adoption.filter((i) => t.repos.includes(i.repo) && i.state === 'OPEN').length);
+  const sec = targets.map((t) => {
+    const n = security.filter((i) => t.repos.includes(i.repo)).length;
+    const links = t.repos.map((r) => `[${r}](https://github.com/${r}/issues?q=is%3Aissue+is%3Aopen+label%3A${encodeURIComponent(t.security)})`).join(', ');
+    return `| ${t.name} | ${n} | ${links} |`;
+  });
+  return [
+    `Generated ${date} by \`node tools/adoption.mjs --write\`. A link is an open adoption issue: the gap. "done" means the adoption issue is closed. "—" means no adoption issue: the app follows the standard, or the standard does not apply.`,
+    '',
+    head,
+    ...rows,
+    `| **open gaps** | ${counts.join(' | ')} |`,
+    '',
+    'Open security issues (each target\'s security label):',
+    '',
+    '| App | Open | List |',
+    '|---|---|---|',
+    ...sec,
+  ].join('\n');
+}
+
+function gh(args) {
+  return JSON.parse(execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }));
+}
+
+function fetchAll(targets) {
+  const adoption = [];
+  const security = [];
+  for (const t of targets) {
+    for (const repo of t.repos) {
+      const rows = gh(['issue', 'list', '-R', repo, '--state', 'all', '--limit', '200', '--search', 'Adopt the factory in:title', '--json', 'number,title,state,url']);
+      adoption.push(...rows.filter((r) => TITLE.test(r.title)).map((r) => ({ ...r, repo })));
+      const sec = gh(['issue', 'list', '-R', repo, '--state', 'open', '--limit', '1000', '--label', t.security, '--json', 'number,title,state,url']);
+      security.push(...sec.map((r) => ({ ...r, repo })));
+    }
+  }
+  return { adoption, security };
+}
+
+function main(argv) {
+  const { adoption, security } = fetchAll(TARGETS);
+  const out = render({ targets: TARGETS, names: standards(), adoption, security, date: new Date().toISOString().slice(0, 10) });
+  if (!argv.includes('--write')) return console.log(out);
+  const file = join(ROOT, 'docs', 'adoption.md');
+  const text = readFileSync(file, 'utf8');
+  const re = /<!-- adoption:start -->[\s\S]*<!-- adoption:end -->/;
+  if (!re.test(text)) throw new Error('docs/adoption.md has no <!-- adoption:start --> / <!-- adoption:end --> markers');
+  writeFileSync(file, text.replace(re, `<!-- adoption:start -->\n${out}\n<!-- adoption:end -->`));
+  console.log(`adoption: wrote ${adoption.length} adoption and ${security.length} security issues into docs/adoption.md`);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2));
