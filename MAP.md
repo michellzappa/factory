@@ -100,10 +100,12 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Product shots studio: 3D device renders, bento tiles, photo composites, video loops | Se (`studio`: Blender, bento, photo, video), Bi (`scene-captures`, `store-images`), He (`compose_menubar_preview.py`) | Se | candidate |
 | App icons generated from source, never hand-exported | Se (`generate-app-icons`, `dial-svg`), He (`render_icon.py`), Bi (`bipe-shared/tools/lib/gen-app-icons.mjs`) | | candidate |
 | Brand assets and press kit | Se (`build-press-kit`, `sync-brand`), Bi (`brand-images`), skill `brand-asset` (Envisioning) | Se | candidate |
-| Social content: post queue, feed preview, voice per lane | Se (studio content factory) | Se | candidate |
-| News to users: a weekly post drafted by an agent, sent on mz's yes | Bi (ADR 0296) | Bi | candidate |
+| Social content: post queue, feed preview, voice per lane | Se (studio content factory) | Se | candidate (the plan: [house](standards/house.md) §3; the tooling: this row) |
+| News to users: a weekly post drafted by an agent, sent on mz's yes | Bi (ADR 0296) | Bi | **standard** ([house](standards/house.md) §8) |
 | Public roadmap and development activity | Se (`sync-roadmap`, changelog activity) | Se | candidate |
-| Voice guide per product, plus the humanizer | Bi (`linguagem.md`), Se (`PREMIUM_LANGUAGE.md`), St | Bi | candidate |
+| Voice guide per product, plus the humanizer | Bi (`linguagem.md`), Se (`PREMIUM_LANGUAGE.md`), St | Bi | **standard** ([house](standards/house.md)) |
+
+| Positioning, competitors, research notes and the monthly feedback synthesis in the workspace; claims follow feature status | Se (`/strategy`), Hm (`/strategy/positioning`), Bi (`compare.json`), En (`/strategy/readme`) | Se | **standard** ([house](standards/house.md)) |
 
 ## 8. Product operations
 
