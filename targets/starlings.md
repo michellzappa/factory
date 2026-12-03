@@ -147,6 +147,10 @@ no restore test on a schedule; no `dns.md`. See the adoption issue.
 
 [The privacy standard](../standards/privacy.md). Not migrated: no register (`registry/data.json`), the sub-processor and retention tables are typed by hand in `docs/PRIVACY.md` and the page; no in-app account deletion or workspace export; no response time; `DATA_REQUESTS.md` names `contact@envisioning.com`, the pages `contact@starlingshq.com`; no store answers file. See the adoption issue.
 
+## House documents
+
+[The house standard](../standards/house.md). No workspace of its own: it uses HQ. Not migrated: HQ `/house/language` is a draft; HQ has no `/house/readme` and its connector lacks the correction loop; no competitors, social or research documents. See the adoption issue.
+
 ## Questions
 
 Workspace: Starlings HQ (`hq.starlings.work`).

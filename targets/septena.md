@@ -172,6 +172,10 @@ no runbook, no `dns.md`. See the adoption issue.
 
 [The privacy standard](../standards/privacy.md). Not migrated: no register; `Septask/PrivacyInfo.xcprivacy` declares no collected data; the privacy contact is a personal address; `GET /v1/export` is spec only; Data Safety answers live in septena/studio; no `docs/data-requests.md`. See the adoption issue.
 
+## House documents
+
+[The house standard](../standards/house.md). Septena is the model for `/house/language` and `/strategy`. Not migrated: `/house/readme` points to App Store files that moved to `septena/studio`; `/brand/*` is Septena Life material marked current; no `/research/`. See the adoption issue.
+
 ## Questions
 
 Workspace: open question (standard §13, question 2). Until mz answers:

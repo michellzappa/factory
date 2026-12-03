@@ -157,6 +157,10 @@ deploy`; no `/health`; no uptime row. See the adoption issue.
 
 [The privacy standard](../standards/privacy.md). No accounts: no deletion or export. Not migrated: the policy is a GitHub blob URL with no controller; no `PrivacyInfo.xcprivacy`; no register (zero items is fine, but the file and the page must say so). See the adoption issue.
 
+## House documents
+
+[The house standard](../standards/house.md). No workspace. Not migrated: positioning lives in `docs/product.md` only; no competitors, social or research documents. See the adoption issue.
+
 ## Questions
 
 Starlings HQ `ask_decision`. Headroom has no workspace of its own.
