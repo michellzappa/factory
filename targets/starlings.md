@@ -13,6 +13,19 @@ only the slots and what is different for Starlings.
 | --- | --- | --- | --- |
 | `envisioning/starlings` | Tracker and code (Mac, iOS, web, Worker) | `~/Dev/Starlings/starlings` | No |
 
+The block below is the machine-readable part of this section. `tools/factory-state.mjs` reads it.
+
+```json factory-target
+{
+  "tracker": "envisioning/starlings",
+  "issueRepos": ["envisioning/starlings"],
+  "codeRepos": [],
+  "milestonesDoc": "docs/MILESTONES.md",
+  "labels": { "security": "area:security", "workflow": ["needs-info"] },
+  "branchPrefix": "ship/factory-"
+}
+```
+
 Read before work: `AGENTS.md`, `CLAUDE.md`, the area guides `AGENTS.md`
 names, `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`,
 `docs/help/howto/labels-the-board-reads.md`, `docs/BOARD.md`.

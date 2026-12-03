@@ -17,6 +17,17 @@ when mz asks.
 | --- | --- | --- | --- |
 | `michellzappa/headroom` | Tracker and code: Python host, Mac menu bar app, iPhone app, watch app, widgets, ESP32 firmware | `~/Dev/Headroom` | **Yes** |
 
+The block below is the machine-readable part of this section. `tools/factory-state.mjs` reads it.
+
+```json factory-target
+{
+  "tracker": "michellzappa/headroom",
+  "issueRepos": ["michellzappa/headroom"],
+  "milestonesDoc": "docs/MILESTONES.md",
+  "labels": { "security": "security" }
+}
+```
+
 Read before work: `AGENTS.md`, `CONTRIBUTING.md`, and the document that
 governs the thing the issue changes:
 
