@@ -202,6 +202,14 @@ mz-only thread, else the fallback file.
 
 5 issues or 2 hours. One track.
 
+## Model floor
+
+- App code (Swift, Android, web): `model:standard` at least. `core/` (Rust,
+  CI is the only gate): `model:standard` at least.
+- `model:deep`: `backend/` migrations, auth and sign-in, entitlements and
+  paid sync, `registry/` changes that deploy, and any change to both repos.
+- `model:small` allowed for docs and for site copy and pages.
+
 ## Intake
 
 Septena tasks in area `septena`, through the `septena-tasks` MCP when it is

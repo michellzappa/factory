@@ -86,6 +86,15 @@ assignee is held: nobody else starts it.
 | `agent:review` | The PRs are open. They wait on CI or on a sibling PR. The agent merges them. |
 | `agent:failed` | The agent stopped. The comment has the exact error and what it tried. |
 
+**Model labels.** The model tier that builds the issue (§6, §8). A
+`ready-for-agent` issue has exactly one. No label means `model:standard`.
+
+| Label | Model | Use it for |
+| --- | --- | --- |
+| `model:small` | Haiku | One repo, the spec names every file, no schema, auth or migration change. |
+| `model:standard` | Sonnet | The default. |
+| `model:deep` | Opus | Cross-repo work, security, migrations, auth, money, architecture, or a spec that failed on a lower tier. |
+
 **Order labels.** `priority:p1`, `priority:p2`, `priority:p3` order work
 inside a milestone. No label sorts after `p3`. `p1` means it blocks the
 milestone's exit test.
@@ -165,12 +174,12 @@ has no open issues. It comes before any other work in the run.
    touches, the milestones document, and the target playbook.
 2. Run `node ~/Dev/factory/tools/factory-state.mjs <target>`. It makes one
    GitHub call per repo and prints JSON: the milestones in document order
-   with counts, the active milestone, the §7 candidates in order, the issues
-   held back by a recent change, the §6 triage list, mz's list (§4), and the
-   carry-over (open factory PRs and their CI state, `agent:review`, stale
-   `agent:building`, `agent:failed`). The model reads this output. Do not
-   repeat these queries with `gh`. Read an issue body only when you work it
-   or triage it.
+   with counts, the active milestone, the §7 candidates in order with their
+   model tier, the issues held back by a recent change, the §6 triage list,
+   mz's list (§4), and the carry-over (open factory PRs and their CI
+   state, `agent:review`, stale `agent:building`, `agent:failed`). The
+   model reads this output. Do not repeat these queries with `gh`. Read an
+   issue body only when you work it or triage it.
 3. The target's queue command (§11), if it has one, runs too. When the two
    disagree, the queue command wins, and the run files an issue on this repo
    to fix the tool.
@@ -197,13 +206,21 @@ them a milestone only. For each:
 - Re-check it against current code. Fixed already: close it as completed
   with the commit or PR that fixed it.
 - Clear enough to build: rewrite the body in the issue shape (§3), label
-  `ready-for-agent`.
+  `ready-for-agent`. A ready spec names the exact files, the numbered
+  steps, the gate command and `## Done when`. Write it so that the model of
+  its tier can build it with no other context.
+- Add one model label (§3): the lowest tier that can build the spec, and
+  never below the target's floor (§11). `model:small` only when the spec
+  names every file and the change stays in one repo.
 - Open choices that are reversible: pick the default, write
   `Default chosen: …` in the body, label `ready-for-agent`.
 - Needs mz: queue the question, label `needs-decision`.
 - Only a person can do it: label `ready-for-human`, comment the exact step.
 - Give it a milestone with the comment
   `Default chosen: <milestone>, because <reason>. mz can overrule.`
+
+Triage runs on Opus (§8, models). A spec that a smaller model can build is
+the point of triage: a deep model writes it once, a cheap model builds it.
 
 ## 7. Pick the work
 
@@ -246,6 +263,27 @@ in. Start the report from it.
    `git log`. The body names the issue, lists defaults chosen, and ends with
    the attribution trailer.
 7. Run the target's local gate, if it has one (§11). Then ship (§9).
+
+**Models.**
+
+- The run (the orchestrator) runs on Sonnet. It loads state, picks the
+  work, dispatches, waits for CI, merges and writes the report.
+- Triage (§6) and the milestone review (§4) run in a subagent on Opus.
+- Each issue is built in its own subagent, on the model its label names:
+  `model:small` Haiku, `model:standard` Sonnet, `model:deep` Opus. No label
+  means Sonnet. The target's floor (§11) raises the tier, never lowers it.
+- The subagent gets the issue body, the target playbook's Worktrees and Gate
+  slots, and this section. It builds, runs the gate and commits. The
+  orchestrator pushes, opens the PR and merges (§9).
+- **Escalate, do not retry.** A subagent that fails the gate twice stops. It
+  comments on the issue what it found and the exact error. The orchestrator
+  swaps the model label one tier up (`small` to `standard`, `standard` to
+  `deep`) and comments `Escalated: <old> to <new>, because <error>.` The next
+  attempt runs on the new tier, in this run if the budget allows. Never a
+  third attempt on the same tier. `model:deep` that fails twice: `agent:failed`.
+- **CI waits are shell loops, not model turns.** Wait with
+  `gh pr checks <pr> --watch` (or the target's land status command) in one
+  shell call. Do not poll in model turns.
 
 **Worktrees.**
 
@@ -319,8 +357,9 @@ or skipped step first.
 2. **Milestone:** the active milestone, its open and closed counts, what
    changed in it today, mz's list (§4). If a review ran: its result (§4,
    step 6).
-3. **Shipped:** one line per issue, what changed for a person, PR links.
-   Then PRs still open and why. Deploys checked.
+3. **Shipped:** one line per issue, what changed for a person, the model
+   tier, PR links. Then PRs still open and why. Deploys checked.
+   Escalations: one line each, old tier to new tier, and why.
 4. **Test by hand:** the specific things to check, per platform.
 5. **Didn't do:** each skipped or blocked item and why.
 6. **Defaults chosen:** one line each, so mz can overrule.
@@ -356,6 +395,7 @@ file.
 | Questions | The workspace for `ask_decision`; extra question cases. |
 | Report | The report channel and the fallback. |
 | Budget | Issues and hours, if not the default; tracks, if more than one. |
+| Model floor | The lowest model tier per kind of change (§3, §8), if any. Triage never labels below it. |
 | Intake | Other sources the run triages (task apps, backlog files), if any. |
 | Never | Target-only prohibitions (hardware, services, paths). |
 
@@ -417,6 +457,13 @@ default. mz can overrule.
     the team runs it. A public repo serves the team too. Reason: one source,
     no drift. Consequence: no strategy, pricing, customer names or secrets in
     a target playbook.
+
+18. **Model tiers: route each issue to the cheapest model that can build
+    it** (factory#88). Reason: one model for every step paid Opus prices for
+    mechanical work. Triage on Opus writes specs that Haiku and Sonnet can
+    build; escalation, not retry, catches a wrong tier. The tier boundaries
+    are a default until the evals (factory#91) and the run ledger
+    (factory#90) measure them.
 
 ## 13. Settled questions
 

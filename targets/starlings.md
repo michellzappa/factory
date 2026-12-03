@@ -176,6 +176,14 @@ Starlings HQ. Fallback: standard §13, question 1.
 8 issues or 3 hours. Up to **2 tracks**. If load stays above 8 (`uptime`),
 run one gate at a time.
 
+## Model floor
+
+- App code (Swift, `web/`, Worker): `model:standard` at least.
+- `model:deep`: D1 migrations, sign-in and workspace access, the land queue
+  and release scripts, billing, and the `agent:*` board columns (product
+  code, see Labels).
+- `model:small` only for docs and copy in one area.
+
 ## Intake
 
 None in the run. The `starlings-tasks-triage` skill turns HQ tasks into
