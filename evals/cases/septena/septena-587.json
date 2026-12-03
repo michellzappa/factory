@@ -1,0 +1,27 @@
+{
+  "id": "septena-587",
+  "kind": "build",
+  "target": "septena",
+  "repo": "septena/septena",
+  "issue": 587,
+  "title": "Mac: no Stop on a task an agent claimed but that is not assigned to Claude",
+  "tier": "small",
+  "mergedAt": "2026-12-02T11:30:09Z",
+  "pr": 1160,
+  "base": "b12545098b4a8cababdd4f2bd05c3fbba9f7ba88",
+  "merge": "f93a01996244573f0ad730e06244b2a2d458bb73",
+  "spec": "`Septask/SeptaskKitConversation.swift` `agentRow()` needs `stopped || convo.assignee == .claude`. `tasks_claim` sets no assignee, so a task the agent took from an unassigned list shows as Working in Agent but has no Stop on Mac. iPhone and iPad show it once the conversation has started. Every platform must match. /help/agent-controls documents the gap until then.\n\nFound by a fact-check of the help center against the code, 25 November 2026.",
+  "specEditedAfterMerge": false,
+  "files": [
+    "Septask/SeptaskKitConversation.swift",
+    "changelog/updates/2026-12-02-587-mac-agent-stop.md"
+  ],
+  "hidden": [],
+  "changelog": true,
+  "gate": [
+    "scripts/build.sh SeptaskMac 'platform=macOS'",
+    "node vendor/factory/changelog.mjs --check"
+  ],
+  "test": [],
+  "reference": "diff --git a/Septask/SeptaskKitConversation.swift b/Septask/SeptaskKitConversation.swift\nindex 576fe0fb1..e7ff838fc 100644\n--- a/Septask/SeptaskKitConversation.swift\n+++ b/Septask/SeptaskKitConversation.swift\n@@ -507,12 +507,14 @@ final class KitConversationView: NSView {\n     return block\n   }\n \n-  /// Agent status with the human's stop, while the agent owes the next move\n-  /// (Claude assigned, no open question, not terminal). Stopped: the backend\n-  /// refuses every agent write until Resume (ADR 0008).\n+  /// Agent status with the human's stop while an agent owes the next move\n+  /// (Claude assigned or actively claimed, no open question, not terminal).\n+  /// Stopped: the backend refuses every agent write until Resume (ADR 0008).\n   private func agentRow() -> NSView? {\n     let stopped = convo.stoppedAt != nil\n-    guard !convo.isTerminal, openQuestion == nil, stopped || convo.assignee == .claude else { return nil }\n+    guard !convo.isTerminal,\n+          openQuestion == nil,\n+          stopped || convo.assignee == .claude || convo.isClaimed(at: DayClock.appNow) else { return nil }\n     let text = stopped\n       ? String(localized: \"Agent work stopped\", comment: \"SeptaskKit: the user stopped agent work on a task\")\n       : convo.isClaimed(at: DayClock.appNow)\ndiff --git a/changelog/updates/2026-12-02-587-mac-agent-stop.md b/changelog/updates/2026-12-02-587-mac-agent-stop.md\nnew file mode 100644\nindex 000000000..9225156f3\n--- /dev/null\n+++ b/changelog/updates/2026-12-02-587-mac-agent-stop.md\n@@ -0,0 +1,9 @@\n+---\n+id: 2026-12-02-587-mac-agent-stop\n+date: 2026-12-02\n+kind: fixed\n+platforms: [mac]\n+refs: [septena#587]\n+---\n+\n+**Stop is available while an agent works on Mac.** When an agent claims an unassigned task, its conversation now shows Stop. You can resume the agent after stopping it.\n"
+}

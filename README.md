@@ -72,6 +72,9 @@ different for that app.
 - `tools/ledger.mjs append | report`: the run ledger, one line per issue
   attempt, and the table per model tier. The ledger lives on mz-mini in
   `~/.factory/ledger/`. See [standards/factory.md](standards/factory.md) §8.
+- `tools/evals.mjs harvest | run | report`: replay merged issues to test
+  models and tiers. Public cases in `evals/cases/`, private ones on
+  mz-mini. See [standards/factory.md](standards/factory.md) §14.
 - `lib/app-intake.ts`: the Starlings app channel (sign, verify, validate) for
   app backends. See [standards/feedback.md](standards/feedback.md) §4.
 
