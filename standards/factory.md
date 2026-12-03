@@ -161,10 +161,15 @@ has no open issues. It comes before any other work in the run.
    what is done, move what is not a dependency of an exit test to `Later`,
    pull launch work out of `Later`, rewrite an exit test that no longer
    matches the product (in the document and the GitHub description).
-5. Run the target's extra review steps (§11).
-6. Put the result in the report: what closed, what moved, which exit test
+5. Read the run ledger: `node ~/Dev/factory/tools/ledger.mjs report
+   <target> --since <last review date>` (§8, ledger). When a tier merges
+   first try less than half the time, or a lower tier merges as well as the
+   one above it, propose a move of the tier boundaries (§3) as a PR on the
+   factory repo. Put the table in the report.
+6. Run the target's extra review steps (§11).
+7. Put the result in the report: what closed, what moved, which exit test
    changed, which gate has evidence, the new active milestone and its open
-   count.
+   count, and the ledger table.
 
 "milestone review" as the request runs only this section.
 
@@ -284,6 +289,25 @@ in. Start the report from it.
 - **CI waits are shell loops, not model turns.** Wait with
   `gh pr checks <pr> --watch` (or the target's land status command) in one
   shell call. Do not poll in model turns.
+
+**Ledger.** After each issue attempt on a tier, the orchestrator appends one
+line to the run ledger:
+
+```sh
+node ~/Dev/factory/tools/ledger.mjs append '{"date":"2026-12-03","target":"septena","repo":"septena/septena","issue":123,"tier":"small","model":"haiku","outcome":"merged","tokens":48000,"turns":31,"gateAttempts":1}'
+```
+
+- `outcome`: `merged`, `review` (PRs open), `failed`, `escalated` or
+  `needs-decision`. An escalated issue gets one line per tier.
+- `tokens`, `turns` and `wallSeconds` come from the subagent's result (the
+  Agent tool reports total tokens, tool uses and duration). Leave out a count
+  the harness does not give. `gateAttempts` is the number of gate runs.
+- Never put an issue title, body or comment in a line. The tool refuses
+  unknown fields.
+- The ledger lives on mz-mini in `~/.factory/ledger/<target>.jsonl`, not in
+  this public repo. A run on another machine prefixes the command with
+  `ssh mz-mini` and uses `Dev/factory/tools/ledger.mjs`. If the append
+  fails, say so in the report and go on.
 
 **Worktrees.**
 
@@ -464,6 +488,12 @@ default. mz can overrule.
     build; escalation, not retry, catches a wrong tier. The tier boundaries
     are a default until the evals (factory#91) and the run ledger
     (factory#90) measure them.
+
+19. **The run ledger lives on mz-mini, not in this repo** (factory#90).
+    `~/.factory/ledger/<target>.jsonl`. Reason: this repo is public and two
+    targets are private. A line holds only numbers, the tier and the
+    outcome, but a commit per run would also add noise to a rules repo. The
+    scheduled runs already run on the mini.
 
 ## 13. Settled questions
 
