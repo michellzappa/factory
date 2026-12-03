@@ -523,7 +523,12 @@ overhead"):
    | `factory-day` | Starlings | 06:00 | 09:00. Disabled in the app (seen 2026-12-03). |
 
    A new run starts at least 1 hour after the budget of the run before it
-   ends, so two runs never share the mini. The Headroom run uses a clone at
+   ends, so two runs never share the mini. Add or change a task in the
+   Claude app (its scheduled tasks screen, or a session's scheduled-task
+   tool). The app keeps the list in memory and rewrites the file, so an
+   edit to `scheduled-tasks.json` while the app runs is lost. On
+   2026-12-03 the Bipe and Headroom task files exist, but the app does not
+   list them yet. The Headroom run uses a clone at
    `~/Dev/Headroom` on the mini, not the host's checkout in
    `~/Dev/House/headroom`.
 
