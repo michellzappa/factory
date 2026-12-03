@@ -3,6 +3,7 @@
   "kind": "build",
   "target": "septena",
   "repo": "septena/septena",
+  "public": true,
   "issue": 841,
   "title": "Select mode: show which rows are selected, on every platform",
   "tier": "deep",

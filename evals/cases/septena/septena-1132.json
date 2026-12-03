@@ -3,6 +3,7 @@
   "kind": "build",
   "target": "septena",
   "repo": "septena/septena",
+  "public": true,
   "issue": 1132,
   "title": "Repeating task stops after complete, undo, complete on the same day",
   "tier": "standard",

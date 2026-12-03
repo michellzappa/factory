@@ -544,11 +544,21 @@ The tool is `tools/evals.mjs`.
   in this repo. Cases from private repos (Starlings, Bipe) go to
   `~/.factory/evals/cases/<target>/` on mz-mini. Never commit a private
   repo's case here.
-- **Runs.** `node tools/evals.mjs run --model <m> --cases <glob>` runs only on
-  mz-mini, in parallel up to `--parallel` (default 2). For each case it makes
-  a worktree at the base commit, runs the build step headless
-  (`claude -p --model <m>`, no push, no merge), and grades. Real runs cost
-  money: mz starts them. `--dry-run` prints the plan and runs nothing.
+- **Runs.** `node tools/evals.mjs run --profile <name> --cases <glob>` runs
+  only on mz-mini, in parallel up to `--parallel` (default 2). For each case
+  it makes a worktree at the base commit, runs the build step headless
+  (`claude -p` with the profile's model and env, no push, no merge), and
+  grades. Real runs cost money: mz starts them. `--dry-run` prints the plan
+  and runs nothing.
+- **Profiles.** [`evals/profiles.json`](../evals/profiles.json) names each
+  model to test: `haiku`, `sonnet`, `opus`, and `minimax-m4` (another
+  provider through an Anthropic-compatible base URL). A profile holds the
+  model id, env overrides, and the name of the env var or Keychain item that
+  holds the key. It never holds the key. The judge always runs on Opus.
+- **Private code stays with Anthropic.** Each case records `public`. A
+  profile whose provider is not Anthropic refuses a case that is not
+  `public: true`, unless `--allow-private`. Pass that flag only with mz's
+  yes.
 - **Grading, cheapest first.** The gate and the hidden tests: the core score.
   Then rule checks by script: a changelog file when the reference had one,
   one commit, no files outside the paths the spec names, no secrets, docs

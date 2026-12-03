@@ -3,6 +3,7 @@
   "kind": "build",
   "target": "septena",
   "repo": "septena/septena",
+  "public": true,
   "issue": 864,
   "title": "Web area page: show the area's project card",
   "tier": "standard",

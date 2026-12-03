@@ -3,6 +3,7 @@
   "kind": "build",
   "target": "septena",
   "repo": "septena/septena",
+  "public": true,
   "issue": 915,
   "title": "Android: Undo of a repeating completion leaves the next occurrence open",
   "tier": "standard",
