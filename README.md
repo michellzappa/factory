@@ -57,6 +57,9 @@ different for that app.
 
 - `tools/changelog.mjs`: check, gate, list and release the changelog. See
   [standards/changelog.md](standards/changelog.md).
+- `tools/version.mjs`: version, build number, the odometer, xcconfig and
+  Gradle output, release green. See
+  [standards/versioning.md](standards/versioning.md).
 - `tools/sync.mjs <app repo> [--lib <dir>]`: copy the tools into
   `vendor/factory/` of an app repo, and with `--lib` the runtime library
   `lib/*.ts` into `<dir>`. `--check` says whether the copy is current.

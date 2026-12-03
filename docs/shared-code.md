@@ -91,6 +91,7 @@ Each row is an issue. Value is the number of copies it removes.
 | 10 | factory `tools/` | `migrations.mjs`: order and the destructive marker | St `check-migrations.mjs`; Se and He have none | #76 |
 | 11 | factory `tools/` | `release-secrets.mjs` | St and He `setup-release-secrets.sh` | #77 |
 | 12 | HouseKit | Keychain item and MetricKit reporter | 7 Keychain wrappers, St and Se MetricKit | housekit#8 |
+| 14 | factory `tools/` | `version.mjs`: version, build number, odometer, xcconfig, Gradle, release green | St and He `version-env.sh` (174 lines differ), St `check-release-green.mjs`, Se `stamp-version.sh`, Bi `version.json` | done; adoption in each versioning issue |
 | 13 | factory `tools/` | Store upload (`asc.mjs`, `play.mjs`) on top of #5 | Bi tools, Se fastlane | store.md |
 | later | | Copy lint engine, icon size table, screenshot framing, registry emit helpers, Kotlin support kit, mail sending | | |
 

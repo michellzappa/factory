@@ -59,12 +59,16 @@ Write rules for agents in ASD-STE100 technical English.
   Septena.)* It is the same on every machine and in CI. Nobody writes it.
 - **Refuse a shallow clone.** A shallow clone counts only the commits it
   has and gives a wrong, lower number. CI checks out with `fetch-depth: 0`.
-- One script prints both numbers: `scripts/version-env.sh`. *(Starlings.)*
-  Flags: `--print` (`X.Y.Z+N`), `--export`, `--check X.Y.Z`, and the
-  platform outputs the app needs (`--write-xcconfig`, `--stamp-plist`,
-  `--gradle`). Every build and release script sources it. Nothing else
-  reads `VERSION` or counts commits.
-- Apple: `version-env.sh --write-xcconfig` writes a **gitignored**
+- **One shared tool prints both numbers: `vendor/factory/version.mjs`**,
+  vendored by `tools/sync.mjs` ([shared code](../docs/shared-code.md)).
+  Flags: none (`X.Y.Z+N`), `--json`, `--env`, `--next`, `--check [X.Y.Z]`,
+  `--xcconfig <path>`, `--gradle`, `--green <sha>`. It refuses a shallow
+  clone and a malformed version. Every build and release script calls it.
+  Nothing else reads `VERSION` or counts commits.
+- `scripts/version-env.sh` may stay as a thin wrapper that calls the tool
+  (for shell `source`). It holds no version logic of its own. *(Starlings
+  and Headroom each wrote their own; the two copies differ in 174 lines.)*
+- Apple: `version.mjs --xcconfig Version.xcconfig` writes a **gitignored**
   `Version.xcconfig` with `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION`.
   `Info.plist` keys are `$(MARKETING_VERSION)` and
   `$(CURRENT_PROJECT_VERSION)`, never literals. `project.yml` does not set
@@ -72,7 +76,7 @@ Write rules for agents in ASD-STE100 technical English.
 - Never rewrite a tracked file with the build number. A tracked number
   conflicts between parallel sessions.
 - Android: `versionCode` is the build number and `versionName` is the
-  version, both from `version-env.sh`.
+  version, both from `version.mjs --gradle`.
 - The app and all its extensions (widgets, watch, share extension) carry the
   same two numbers. App Store validation refuses an archive where they
   differ.
@@ -143,11 +147,12 @@ Rules for the script:
   that still runs is not green.
 - The newest run of each required check counts. A rerun that passed replaces
   a failure.
-- One helper decides: `scripts/check-release-green.mjs <sha>`, exit 0 when
-  green. *(Starlings.)* It reads
-  `gh api repos/<repo>/commits/<sha>/check-runs`. Its `REQUIRED_CHECKS` list
-  names the checks: the deploy of a production service from `main`, or the
-  CI workflow when nothing deploys.
+- One helper decides: `vendor/factory/version.mjs --green <sha>`, exit 0
+  when green. *(From Starlings `check-release-green.mjs`.)* It reads
+  `gh api repos/<repo>/commits/<sha>/check-runs`. `release.json` at the repo
+  root names the checks in `requiredChecks`: the deploy of a production
+  service from `main`, or the CI workflow when nothing deploys. Every
+  required check must be green.
 - `--allow-red` ships anyway and prints a warning. It is for an emergency,
   and only mz decides to use it.
 - A resume from an existing tag skips the check. The tag was cut after the
@@ -177,13 +182,13 @@ Rules for the script:
 ## 9. Checklist for a new app
 
 - `VERSION` at the root, `0.1.0` or the version mz names.
-- `scripts/version-env.sh` with `--print`, `--check` and the outputs the
-  platforms need. It refuses a shallow clone.
+- `node ~/Dev/factory/tools/sync.mjs .` for `vendor/factory/version.mjs`;
+  build scripts call it.
 - Gitignored generated version files. `Info.plist` and Gradle read the
   generated values.
 - `changelog/config.json` with `"version": "stamped"`.
 - A pre-commit hook that refuses a change to `VERSION` outside the cut.
-- `scripts/check-release-green.mjs` with the app's required checks.
+- `release.json` with the app's `requiredChecks`.
 - `scripts/cut-release.sh` with `--dry-run`, preflight, the steps in §5 and
   the rules in §6.
 - CI checkouts with `fetch-depth: 0`.
