@@ -6,9 +6,9 @@
   "minimax-m4": {
     "provider": "minimax",
     "model": "MiniMax-M4",
-    "env": { "ANTHROPIC_BASE_URL": "https://UNVERIFIED.minimax.example/anthropic" },
+    "env": { "ANTHROPIC_BASE_URL": "https://api.minimax.io/anthropic" },
     "keyFrom": { "env": "MINIMAX_API_KEY", "keychain": "minimax-api-key" },
     "keyEnv": "ANTHROPIC_AUTH_TOKEN",
-    "note": "Unverified. The base URL is a placeholder: set MiniMax's Anthropic-compatible endpoint from mz's subscription before the first run."
+    "note": "Verified 2026-12-03: model MiniMax-M4 answers on the Anthropic-compatible endpoint (MiniMax-M2 is retired). Key: Keychain minimax-api-key on the laptop; ~/.factory/secrets/minimax.env (0600) on mz-mini, where the login Keychain is locked over SSH. Public cases only unless --allow-private."
   }
 }
