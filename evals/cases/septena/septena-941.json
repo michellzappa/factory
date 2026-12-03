@@ -3,6 +3,7 @@
   "kind": "build",
   "target": "septena",
   "repo": "septena/septena",
+  "public": true,
   "issue": 941,
   "title": "Changelog: accept web, Android, Windows and Linux in an update's platforms",
   "tier": "small",

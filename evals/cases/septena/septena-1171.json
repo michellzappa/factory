@@ -3,6 +3,7 @@
   "kind": "build",
   "target": "septena",
   "repo": "septena/septena",
+  "public": true,
   "issue": 1171,
   "title": "Backend scale S2: move avatars out of the global AccountStore",
   "tier": "deep",

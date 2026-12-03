@@ -1,0 +1,14 @@
+{
+  "_note": "Model profiles for tools/evals.mjs run --profile <name>. Never put a key here: keyFrom names the env var or the Keychain item (service name) that holds it. The runner reads the key at run time and passes it to claude in keyEnv.",
+  "haiku": { "provider": "anthropic", "model": "haiku" },
+  "sonnet": { "provider": "anthropic", "model": "sonnet" },
+  "opus": { "provider": "anthropic", "model": "opus" },
+  "minimax-m4": {
+    "provider": "minimax",
+    "model": "MiniMax-M4",
+    "env": { "ANTHROPIC_BASE_URL": "https://UNVERIFIED.minimax.example/anthropic" },
+    "keyFrom": { "env": "MINIMAX_API_KEY", "keychain": "minimax-api-key" },
+    "keyEnv": "ANTHROPIC_AUTH_TOKEN",
+    "note": "Unverified. The base URL is a placeholder: set MiniMax's Anthropic-compatible endpoint from mz's subscription before the first run."
+  }
+}

@@ -3,6 +3,7 @@
   "kind": "build",
   "target": "septena",
   "repo": "septena/septena",
+  "public": true,
   "issue": 848,
   "title": "Mac: after a new task's editor collapses, the title editor is squeezed to one line",
   "tier": "standard",

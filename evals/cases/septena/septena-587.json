@@ -3,6 +3,7 @@
   "kind": "build",
   "target": "septena",
   "repo": "septena/septena",
+  "public": true,
   "issue": 587,
   "title": "Mac: no Stop on a task an agent claimed but that is not assigned to Claude",
   "tier": "small",

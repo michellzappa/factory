@@ -3,6 +3,7 @@
   "kind": "build",
   "target": "septena",
   "repo": "septena/septena",
+  "public": true,
   "issue": 1145,
   "title": "Android: Move submenu has no Suggested list for tasks outside the Inbox",
   "tier": "standard",

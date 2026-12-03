@@ -3,6 +3,7 @@
   "kind": "build",
   "target": "septena",
   "repo": "septena/septena",
+  "public": true,
   "issue": 1129,
   "title": "WV1 follow-up: reopen of a repeating task leaves the spawned copy; widget route ignores assignment",
   "tier": "standard",

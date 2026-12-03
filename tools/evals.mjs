@@ -6,10 +6,14 @@
 //       Build a case from a closed issue and its merged PR. A public repo's
 //       case goes to evals/cases/<target>/, a private repo's case to
 //       ~/.factory/evals/cases/<target>/ (on mz-mini), never into this repo.
-//   node tools/evals.mjs run --model <haiku|sonnet|opus|id> --cases <glob> [--parallel 2] [--dry-run]
+//   node tools/evals.mjs run --profile <name> --cases <glob> [--parallel 2] [--dry-run] [--allow-private]
 //       For each case: a worktree at the base commit, the §8 build step
-//       headless (`claude -p --model <m>`, no push, no merge), then grading.
-//       Real runs cost money and run on mz-mini only. --dry-run prints the plan.
+//       headless (`claude -p` with the profile's model and env, no push, no
+//       merge), then grading. Profiles are in evals/profiles.json (haiku,
+//       sonnet, opus, minimax-m4). --model <m> is a raw Anthropic model id.
+//       A profile that is not Anthropic refuses a case with public !== true
+//       unless --allow-private. Real runs cost money and run on mz-mini
+//       only. --dry-run prints the plan.
 //   node tools/evals.mjs report [--results <dir>] [--json]
 //       Pass rate, tokens and cost per case, by model and tier.
 // Node built-ins only.
@@ -66,7 +70,7 @@ export function guessTier(files, labels = []) {
 }
 
 /** One case from the GraphQL answer about an issue and its PRs. Pure. */
-export function buildCase({ repo, issue, diff, kind = 'build', target, tier }) {
+export function buildCase({ repo, issue, diff, kind = 'build', target, tier, isPrivate = true }) {
   const prs = issue.closedByPullRequestsReferences.nodes.filter((p) => p.merged);
   if (!prs.length) throw new Error(`${repo}#${issue.number} has no merged PR`);
   const pr = prs.sort((a, b) => a.mergedAt.localeCompare(b.mergedAt)).at(-1);
@@ -84,6 +88,7 @@ export function buildCase({ repo, issue, diff, kind = 'build', target, tier }) {
     kind,
     target: target?.name ?? null,
     repo,
+    public: !isPrivate,
     issue: issue.number,
     title: issue.title,
     tier: tier ?? guessTier(files, labels),
@@ -129,7 +134,7 @@ function harvest(repo, n, opts) {
   if (!merged) throw new Error(`${repo}#${n} has no merged PR`);
   const diff = execFileSync('gh', ['pr', 'diff', String(merged.number), '-R', repo], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const target = targetFor(repo);
-  const c = buildCase({ repo, issue: r.issue, diff, kind: opts.kind, target, tier: opts.tier });
+  const c = buildCase({ repo, issue: r.issue, diff, kind: opts.kind, target, tier: opts.tier, isPrivate: r.isPrivate });
   const out = opts.out ?? (r.isPrivate ? join(HOME(), 'evals', 'cases', c.target ?? owner) : join(ROOT, 'evals', 'cases', c.target ?? owner));
   mkdirSync(out, { recursive: true });
   const file = join(out, `${c.id}${c.kind === 'triage' ? '-triage' : ''}.json`);
@@ -233,22 +238,91 @@ export function score({ gate, hidden, rules, judge }) {
   return { core, rules: rulesOk, judge: judge?.pass ?? null, pass: core && rulesOk && judge?.pass !== false };
 }
 
+// ---------- profiles ----------
+
+/** The profiles in evals/profiles.json, without the `_note` key. */
+export function loadProfiles(file = join(ROOT, 'evals', 'profiles.json')) {
+  const all = JSON.parse(readFileSync(file, 'utf8'));
+  return Object.fromEntries(Object.entries(all).filter(([k]) => !k.startsWith('_')).map(([name, p]) => [name, { name, env: {}, ...p }]));
+}
+
+/** The problems of one profile; [] when it is valid. A profile never holds a key. */
+export function profileProblems(p) {
+  const out = [];
+  if (!p.provider || !p.model) out.push(`${p.name}: needs provider and model`);
+  if (p.provider !== 'anthropic' && (!p.keyFrom || !p.keyEnv)) out.push(`${p.name}: a non-Anthropic profile needs keyFrom and keyEnv`);
+  for (const [k, v] of Object.entries(p.env ?? {})) {
+    if (/key|token|secret/i.test(k)) out.push(`${p.name}: env ${k} looks like a key; name it in keyFrom instead`);
+    if (typeof v !== 'string') out.push(`${p.name}: env ${k} must be a string`);
+  }
+  return out;
+}
+
+/** --profile <name>, or --model <id> as a raw Anthropic profile. */
+export function resolveProfile({ profile, model }, profiles = loadProfiles()) {
+  if (profile) {
+    const p = profiles[profile];
+    if (!p) throw new Error(`evals: no profile ${profile} in evals/profiles.json (${Object.keys(profiles).join(', ')})`);
+    const problems = profileProblems(p);
+    if (problems.length) throw new Error(`evals: ${problems.join('; ')}`);
+    return p;
+  }
+  if (model) return profiles[model] ?? { name: model, provider: 'anthropic', model, env: {} };
+  throw new Error('evals: give --profile <name> (or --model <id>)');
+}
+
+/**
+ * The cases a profile may run. A profile that is not Anthropic sends the
+ * spec and the code to another provider, so it runs only on cases with
+ * `public: true`, unless allowPrivate.
+ */
+export function privacyRefusals(cases, profile, allowPrivate = false) {
+  if (profile.provider === 'anthropic' || allowPrivate) return [];
+  return cases.filter((c) => c.public !== true).map((c) => c.id);
+}
+
+/** The env for claude: the profile's overrides and its key, read at run time. Never logged. */
+export function profileEnv(p, env = process.env, keychain = readKeychain) {
+  const out = { ...env, ...p.env };
+  if (p.keyFrom) {
+    const key = (p.keyFrom.env && env[p.keyFrom.env]) || (p.keyFrom.keychain && keychain(p.keyFrom.keychain));
+    if (!key) throw new Error(`evals: profile ${p.name} has no key: set ${p.keyFrom.env ?? '(no env)'} or the Keychain item ${p.keyFrom.keychain ?? '(none)'}`);
+    out[p.keyEnv] = key;
+  }
+  return out;
+}
+
+function readKeychain(service) {
+  try {
+    return execFileSync('security', ['find-generic-password', '-s', service, '-w'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return '';
+  }
+}
+
+const JUDGE = { name: 'opus', provider: 'anthropic', model: 'opus', env: {} };
+const TRIAGE_BUILDER = { name: 'haiku', provider: 'anthropic', model: 'haiku', env: {} };
+
 // ---------- run ----------
 
 const cli = (model) => ['-p', '--model', model, '--output-format', 'json', '--permission-mode', 'acceptEdits', '--allowedTools', 'Bash,Read,Edit,Write,Glob,Grep'];
 
 /** The steps one case takes, as data: --dry-run prints them, run executes them. */
-export function planCase(c, { model, work, repos }) {
-  const wt = join(work, `${c.id}-${model}`);
+export function planCase(c, { profile, work, repos }) {
+  const model = profile.model;
+  const keyFrom = profile.keyFrom ? [profile.keyFrom.env, profile.keyFrom.keychain && `Keychain ${profile.keyFrom.keychain}`].filter(Boolean).join(' or ') : '';
+  const envParts = [...Object.entries(profile.env ?? {}).map(([k, v]) => `${k}=${v}`), ...(profile.keyEnv ? [`${profile.keyEnv}=<${keyFrom}>`] : [])];
+  const envText = envParts.length ? `${envParts.join(' ')} ` : '';
+  const wt = join(work, `${c.id}-${profile.name}`);
   const mirror = join(repos, c.repo);
   const steps = [];
   steps.push({ step: 'mirror', cmd: `[ -d ${mirror} ] || gh repo clone ${c.repo} ${mirror} -- --filter=blob:none; git -C ${mirror} fetch -q origin ${c.base} ${c.merge}` });
   steps.push({ step: 'worktree', cmd: `git -C ${mirror} worktree add --detach ${wt} ${c.base}` });
   if (c.kind === 'triage') {
-    steps.push({ step: 'triage', cmd: `claude ${cli(model).join(' ')} <triage prompt: raw issue ${c.repo}#${c.issue}>` });
+    steps.push({ step: 'triage', cmd: `${envText}claude ${cli(model).join(' ')} <triage prompt: raw issue ${c.repo}#${c.issue}>` });
     steps.push({ step: 'build', cmd: `claude ${cli('haiku').join(' ')} <build prompt: the new spec>`, note: 'spec quality: a Haiku build of the new spec' });
   } else {
-    steps.push({ step: 'build', cmd: `claude ${cli(model).join(' ')} <build prompt: ${c.repo}#${c.issue}, ${c.spec.length} chars, no reference>` });
+    steps.push({ step: 'build', cmd: `${envText}claude ${cli(model).join(' ')} <build prompt: ${c.repo}#${c.issue}, ${c.spec.length} chars, no reference>` });
   }
   for (const g of c.gate) steps.push({ step: 'gate', cmd: g });
   if (c.hidden.length) steps.push({ step: 'hidden', cmd: `git checkout ${c.merge} -- ${c.hidden.join(' ')} && ${c.test.join(' && ') || '(no test command for these paths)'}` });
@@ -256,7 +330,7 @@ export function planCase(c, { model, work, repos }) {
   steps.push({ step: 'judge', cmd: `claude -p --model opus <evals/rubric.md + spec + reference + candidate diff>` });
   steps.push({ step: 'record', cmd: `${join(HOME(), 'evals', 'results')}/<run>.jsonl and ledger.mjs (source eval)` });
   steps.push({ step: 'clean', cmd: `git -C ${mirror} worktree remove --force ${wt}` });
-  return { case: c.id, tier: c.tier, mergedAt: c.mergedAt, worktree: wt, steps };
+  return { case: c.id, tier: c.tier, mergedAt: c.mergedAt, public: c.public === true, worktree: wt, steps };
 }
 
 const sh = (cmd, cwd) => new Promise((done) => {
@@ -267,8 +341,8 @@ const sh = (cmd, cwd) => new Promise((done) => {
   p.on('close', (code) => done({ code, out }));
 });
 
-const claude = (model, prompt, cwd) => new Promise((done) => {
-  const p = spawn('claude', cli(model), { cwd, stdio: ['pipe', 'pipe', 'pipe'] });
+const claude = (profile, prompt, cwd) => new Promise((done) => {
+  const p = spawn('claude', cli(profile.model), { cwd, env: profileEnv(profile), stdio: ['pipe', 'pipe', 'pipe'] });
   let out = '';
   p.stdout.on('data', (d) => { out += d; });
   p.stderr.on('data', () => {});
@@ -285,8 +359,9 @@ const usage = (r) => ({
   costUsd: r?.total_cost_usd ?? 0,
 });
 
-async function runCase(c, { model, work, repos, runId }) {
-  const plan = planCase(c, { model, work, repos });
+async function runCase(c, { profile, work, repos, runId }) {
+  const model = profile.name;
+  const plan = planCase(c, { profile, work, repos });
   const started = Date.now();
   const at = (name) => plan.steps.find((s) => s.step === name);
   const mirror = join(repos, c.repo);
@@ -299,11 +374,11 @@ async function runCase(c, { model, work, repos, runId }) {
   const spent = { tokensIn: 0, tokensOut: 0, turns: 0, costUsd: 0 };
   const add = (u) => { for (const k of Object.keys(spent)) spent[k] += u[k]; };
   if (c.kind === 'triage') {
-    const t = await claude(model, triagePrompt(c), wt);
+    const t = await claude(profile, triagePrompt(c), wt);
     add(usage(t));
-    build = await claude('haiku', buildPrompt({ ...c, spec: t.result ?? '' }), wt);
+    build = await claude(TRIAGE_BUILDER, buildPrompt({ ...c, spec: t.result ?? '' }), wt);
   } else {
-    build = await claude(model, buildPrompt(c), wt);
+    build = await claude(profile, buildPrompt(c), wt);
   }
   add(usage(build));
   const commits = Number((await sh(`git rev-list --count ${c.base}..HEAD`, wt)).out.trim()) || 0;
@@ -313,7 +388,7 @@ async function runCase(c, { model, work, repos, runId }) {
   let hidden = null;
   if (c.hidden.length && c.test.length) hidden = (await sh(at('hidden').cmd, wt)).code === 0;
   const rules = ruleChecks(c, { diff, commits });
-  const j = await claude('opus', judgePrompt(c, diff), wt);
+  const j = await claude(JUDGE, judgePrompt(c, diff), wt);
   const judge = parseJudge(j.result);
   const judgeCost = usage(j).costUsd;
   await sh(`git -C ${mirror} worktree remove --force ${wt}`, ROOT);
@@ -384,19 +459,23 @@ async function main(argv) {
     return;
   }
   if (cmd === 'run') {
-    const model = opt('--model');
     const pattern = opt('--cases');
-    if (!model || !pattern) throw new Error('usage: evals.mjs run --model <m> --cases <glob> [--parallel n] [--dry-run]');
+    if (!pattern) throw new Error('usage: evals.mjs run --profile <name> --cases <glob> [--parallel n] [--dry-run] [--allow-private]');
+    const profile = resolveProfile({ profile: opt('--profile'), model: opt('--model') });
+    const model = profile.name;
     const cases = readCases(pattern);
     if (!cases.length) throw new Error(`evals: no case matches ${pattern}`);
+    const refused = privacyRefusals(cases, profile, rest.includes('--allow-private'));
+    if (refused.length) throw new Error(`evals: profile ${profile.name} (${profile.provider}) would send private or unmarked cases to another provider: ${refused.join(', ')}. Pass --allow-private only with mz's yes.`);
     const work = opt('--work', join(HOME(), 'evals', 'work'));
     const repos = opt('--repos', join(HOME(), 'evals', 'repos'));
     const parallel = Number(opt('--parallel', '2'));
     if (rest.includes('--dry-run')) {
-      console.log(`evals: dry run, model ${model}, ${cases.length} cases, ${parallel} in parallel. Nothing runs.`);
+      console.log(`evals: dry run, profile ${profile.name} (${profile.provider} ${profile.model}), ${cases.length} cases, ${parallel} in parallel. Nothing runs.`);
+      if (profile.note) console.log(`note: ${profile.note}`);
       for (const c of cases) {
-        const p = planCase(c, { model, work, repos });
-        console.log(`\n${p.case} (${c.kind}, tier ${p.tier}, merged ${p.mergedAt.slice(0, 10)})`);
+        const p = planCase(c, { profile, work, repos });
+        console.log(`\n${p.case} (${c.kind}, tier ${p.tier}, ${p.public ? 'public' : 'private'}, merged ${p.mergedAt.slice(0, 10)})`);
         for (const s of p.steps) console.log(`  ${s.step.padEnd(9)} ${s.cmd}${s.note ? `  (${s.note})` : ''}`);
       }
       return;
@@ -407,7 +486,7 @@ async function main(argv) {
     mkdirSync(resultsDir, { recursive: true });
     mkdirSync(work, { recursive: true });
     const results = await pool(cases, parallel, async (c) => {
-      const r = await runCase(c, { model, work, repos, runId });
+      const r = await runCase(c, { profile, work, repos, runId });
       appendFileSync(join(resultsDir, `${runId}.jsonl`), `${JSON.stringify(r)}\n`);
       if (!r.error) ledgerAppend(ledgerLine(r, new Date().toISOString().slice(0, 10)));
       console.log(`${r.case}: ${r.error ? `error ${r.error}` : `${r.pass ? 'pass' : 'fail'} (core ${r.core}, rules ${r.rules}, judge ${r.judge})`}`);

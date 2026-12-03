@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import {
   buildCase, buildPrompt, gatesFor, guessTier, isTestFile, judgePrompt, ledgerLine, parseDiff, parseJudge,
   planCase, readCases, renderSummary, ruleChecks, score, specPaths, summarizeResults, targetFor, loadTargets,
+  loadProfiles, privacyRefusals, profileEnv, profileProblems, resolveProfile,
 } from '../tools/evals.mjs';
 
 const SPEC = 'Repeat stops.\n\n## Where\n\n`backend/src/tasks.ts:120` and `backend/test/`.\n\n## What to do\n\n1. Fix the spawn in `backend/src/tasks.ts`.\n2. Update docs/BACKEND.md.\n\n## Done when\n\nIt repeats.';
@@ -31,6 +32,8 @@ test('buildCase: merged PR, base commit, spec at merge, hidden tests, gates', ()
   assert.deepEqual(c.gate, ['tsc']);
   assert.deepEqual(c.test, ['node --test']);
   assert.equal(c.tier, 'standard');
+  assert.equal(c.public, false, 'a case is private unless the repo is public');
+  assert.equal(buildCase({ repo: 'o/app', issue, diff: 'REF', target, isPrivate: false }).public, true);
   const t = buildCase({ repo: 'o/app', issue, diff: 'REF', target, kind: 'triage' });
   assert.equal(t.raw, 'repeat broke');
   assert.throws(() => buildCase({ repo: 'o/app', issue: { ...issue, closedByPullRequestsReferences: { nodes: [] } }, diff: '' }), /no merged PR/);
@@ -93,7 +96,7 @@ test('the build prompt never holds the reference diff; the judge prompt does', (
 
 test('planCase: worktree at base, claude -p with the model, gate, hidden, judge on opus', () => {
   const c = buildCase({ repo: 'o/app', issue, diff: 'REF', target });
-  const p = planCase(c, { model: 'haiku', work: '/w', repos: '/r' });
+  const p = planCase(c, { profile: resolveProfile({ profile: 'haiku' }), work: '/w', repos: '/r' });
   const cmd = (s) => p.steps.find((x) => x.step === s).cmd;
   assert.match(cmd('worktree'), /worktree add --detach \/w\/app-7-haiku b{40}/);
   assert.match(cmd('build'), /^claude -p --model haiku --output-format json/);
@@ -114,8 +117,46 @@ test('harvested Septena cases load, and the dry run prints a plan and runs nothi
   const cases = readCases('evals/cases/septena/*.json');
   assert.ok(cases.length >= 10);
   for (const c of cases) assert.ok(c.base && c.merge && c.spec && c.reference && c.mergedAt, c.id);
-  const r = spawnSync(process.execPath, ['tools/evals.mjs', 'run', '--model', 'haiku', '--cases', 'evals/cases/septena/septena-11*.json', '--dry-run'], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, ['tools/evals.mjs', 'run', '--profile', 'haiku', '--cases', 'evals/cases/septena/septena-11*.json', '--dry-run'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /dry run, model haiku/);
+  assert.match(r.stdout, /dry run, profile haiku/);
   assert.match(r.stdout, /claude -p --model haiku/);
+});
+
+test('profiles: defaults, minimax with no key in the file, raw --model', () => {
+  const profiles = loadProfiles();
+  for (const n of ['haiku', 'sonnet', 'opus', 'minimax-m4']) assert.ok(profiles[n], n);
+  for (const p of Object.values(profiles)) assert.deepEqual(profileProblems(p), [], p.name);
+  const m = profiles['minimax-m4'];
+  assert.equal(m.provider, 'minimax');
+  assert.match(m.note, /unverified/i);
+  assert.ok(!JSON.stringify(m).match(/sk-|eyJ/), 'no key in the profile');
+  assert.deepEqual(resolveProfile({ model: 'claude-x-1' }), { name: 'claude-x-1', provider: 'anthropic', model: 'claude-x-1', env: {} });
+  assert.throws(() => resolveProfile({ profile: 'nope' }), /no profile nope/);
+  assert.match(profileProblems({ name: 'bad', provider: 'x', model: 'm', env: { API_KEY: 'k' } }).join(), /keyFrom.*looks like a key/s);
+});
+
+test('profileEnv reads the key from env or Keychain at run time', () => {
+  const m = loadProfiles()['minimax-m4'];
+  const fromEnv = profileEnv(m, { MINIMAX_API_KEY: 'k1' }, () => '');
+  assert.equal(fromEnv.ANTHROPIC_AUTH_TOKEN, 'k1');
+  assert.match(fromEnv.ANTHROPIC_BASE_URL, /^https:/);
+  assert.equal(profileEnv(m, {}, (svc) => (svc === 'minimax-api-key' ? 'k2' : '')).ANTHROPIC_AUTH_TOKEN, 'k2');
+  assert.throws(() => profileEnv(m, {}, () => ''), /has no key/);
+  assert.equal(profileEnv(resolveProfile({ profile: 'opus' }), { A: '1' }).A, '1');
+});
+
+test('a non-Anthropic profile refuses private or unmarked cases unless allowed', () => {
+  const profiles = loadProfiles();
+  const cases = [{ id: 'pub', public: true }, { id: 'priv', public: false }, { id: 'old' }];
+  assert.deepEqual(privacyRefusals(cases, profiles['minimax-m4']), ['priv', 'old']);
+  assert.deepEqual(privacyRefusals(cases, profiles['minimax-m4'], true), []);
+  assert.deepEqual(privacyRefusals(cases, profiles.sonnet), []);
+  const r = spawnSync(process.execPath, ['tools/evals.mjs', 'run', '--profile', 'minimax-m4', '--cases', 'tests/fixtures/evals-private-case.json', '--dry-run'], { encoding: 'utf8' });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /would send private or unmarked cases/);
+});
+
+test('every harvested case says whether it is public', () => {
+  for (const c of readCases('evals/cases/*/*.json')) assert.equal(typeof c.public, 'boolean', c.id);
 });
