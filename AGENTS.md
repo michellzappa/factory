@@ -14,5 +14,8 @@ that enforce them. Read [README.md](README.md) first.
   docs/shared-code.md before you write a helper.
 - After a tool change merges, run `node tools/sync.mjs <app repo>` for each
   app repo and open one PR per repo. App repos never edit `vendor/factory/`.
+- After you file or close an "Adopt the factory <name> standard" issue, or
+  add a standard, run `node tools/adoption.mjs --write` and commit
+  `docs/adoption.md`.
 - Run `node --test tests/*.test.mjs` and `npx -p typescript@5.9 tsc -p
   tsconfig.json` before you push.
