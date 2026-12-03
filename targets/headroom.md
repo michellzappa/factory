@@ -153,6 +153,10 @@ telemetry Worker. Its D1 holds only telemetry, so the inventory may mark it
 "not recoverable" and skip the backup. Not migrated: manual `wrangler
 deploy`; no `/health`; no uptime row. See the adoption issue.
 
+## Privacy
+
+[The privacy standard](../standards/privacy.md). No accounts: no deletion or export. Not migrated: the policy is a GitHub blob URL with no controller; no `PrivacyInfo.xcprivacy`; no register (zero items is fine, but the file and the page must say so). See the adoption issue.
+
 ## Questions
 
 Starlings HQ `ask_decision`. Headroom has no workspace of its own.

@@ -38,6 +38,7 @@ which app does it best, and the order we turn them into standards.
 | [feedback](standards/feedback.md) | Support from inside the app: one door, diagnostics off by default, the app backend, the Starlings inbox, replies and fix notices. |
 | [telemetry](standards/telemetry.md) | Usage, site analytics and crash diagnostics: server events first, one event registry, no third-party SDK, retention enforced. |
 | [operations](standards/operations.md) | Backups with a restore test, the outside uptime check, the deploy check, cost watch, runbook, DNS file. |
+| [privacy](standards/privacy.md) | The data register, policy and terms, deletion and export, data requests, store privacy answers, the controller per brand. |
 
 ## Targets
 

@@ -180,6 +180,10 @@ identities have no second holder; `auto-deploy.sh` sends no alert; the cost
 and uptime scripts mail on their own instead of a digest; the cost job runs
 on the laptop. See the adoption issue.
 
+## Privacy
+
+[The privacy standard](../standards/privacy.md). Bipe's register (`bipe-shared/product/data.json`) is the reference. **Open decision:** the controller until the ADR 0302 entities exist. Not migrated: no `## Data Safety`; `encarregado` is null; no response time; `data.json` date and meta text differ. See the adoption issue.
+
 ## Questions
 
 Workspace: Starlings **bipe**. Set `default_by` on each `ask_decision`.

@@ -143,6 +143,10 @@ outside uptime check; `SPEND_ALERT_DAILY_TOKENS` unset, so the cost watch
 does not run; KV `CALENDAR_TOKENS` and R2 `meet-attachments` have no backup;
 no restore test on a schedule; no `dns.md`. See the adoption issue.
 
+## Privacy
+
+[The privacy standard](../standards/privacy.md). Not migrated: no register (`registry/data.json`), the sub-processor and retention tables are typed by hand in `docs/PRIVACY.md` and the page; no in-app account deletion or workspace export; no response time; `DATA_REQUESTS.md` names `contact@envisioning.com`, the pages `contact@starlingshq.com`; no store answers file. See the adoption issue.
+
 ## Questions
 
 Workspace: Starlings HQ (`hq.starlings.work`).
