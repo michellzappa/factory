@@ -2,7 +2,7 @@
 
 A factory run is one unattended pass of agent work on one target app. It
 triages issues, builds ready issues, merges them, runs the milestone review
-when a milestone is empty, and leaves one morning report. Runs start at 06:00
+when a milestone is empty, and leaves one morning report. Runs start at night
 on a schedule, or when mz asks ("run the factory", "work the queue").
 
 This file is the house rule. Each target has a playbook in
@@ -510,9 +510,22 @@ overhead"):
    Septena tasks do not take factory questions.
 3. **Defaults expire** after 7 days without an overrule (§2). Real questions
    never expire.
-4. **The schedule** lives on the mini: `~/.claude/scheduled-tasks/factory-day`
-   (Starlings, 06:00) and `factory-septena` (Septena, 05:30). Each prompt only
-   names the target; the rules come from this repo.
+4. **The schedule** lives on the mini, as Claude desktop scheduled tasks
+   (`~/.claude/scheduled-tasks/<id>/SKILL.md`, registered in the app's
+   `scheduled-tasks.json`). Each prompt only names the target; the rules
+   come from this repo.
+
+   | Task | Target | Local time | Ends starting work (budget) |
+   | --- | --- | --- | --- |
+   | `factory-headroom` | Headroom | 21:00 | 00:00 |
+   | `factory-bipe` | Bipe | 01:00 | 04:00 |
+   | `factory-septena` | Septena | 05:30 | 07:30 |
+   | `factory-day` | Starlings | 06:00 | 09:00. Disabled in the app (seen 2026-12-03). |
+
+   A new run starts at least 1 hour after the budget of the run before it
+   ends, so two runs never share the mini. The Headroom run uses a clone at
+   `~/Dev/Headroom` on the mini, not the host's checkout in
+   `~/Dev/House/headroom`.
 
 ## 14. Evals
 
