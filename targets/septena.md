@@ -149,22 +149,22 @@ differences:
 ## Feedback
 
 [The feedback standard](../standards/feedback.md). Septena is the reference.
-Not migrated: `Get help` on error notices (#677); dead
-`community-worker/src/support.ts`; superseded `docs/feedback.md`; no §7 loop.
+Not migrated: `Get help` on error notices (#677); no §7 loop.
 See the adoption issue.
 
 ## Telemetry
 
 [The telemetry standard](../standards/telemetry.md). The apps send no usage
 batch (retired 2026-11). Not migrated: the site loads `plausible.io`
-directly; event names are inline and `CTA_GOALS` is a hand copy; dead
-`community-worker/src/telemetry.ts` with a stable `install_hash`; no
-`/api/diagnostics`. See the adoption issue.
+directly; event names are inline and `CTA_GOALS` is a hand copy; no
+`/api/diagnostics`. The retired telemetry routes are gone (septena#1199); the
+tables stay until mz decides. See the adoption issue.
 
 ## Operations
 
-[The operations standard](../standards/operations.md). Not migrated: no
-backup of Durable Objects, KV or R2 (D1 has only Time Travel); `/health` has
+[The operations standard](../standards/operations.md). Backups run daily to `septena-backups` (ENAM) with a passed restore test
+(septena#1200, #1202). Not migrated: backups are not encrypted and sit in the
+same account; D1 has only Time Travel; `/health` has
 no commit; no deploy check after deploy; no operator digest, no cost watch,
 no runbook, no `dns.md`. See the adoption issue.
 
