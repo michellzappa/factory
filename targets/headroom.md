@@ -146,6 +146,13 @@ the reference for §5 and stays on by default. Not migrated: no prune cron in
 `telemetry/wrangler.toml`; allowlists kept by hand in `worker.js`; the
 Community Pulse shows groups of 1. See the adoption issue.
 
+## Operations
+
+[The operations standard](../standards/operations.md). One service: the
+telemetry Worker. Its D1 holds only telemetry, so the inventory may mark it
+"not recoverable" and skip the backup. Not migrated: manual `wrangler
+deploy`; no `/health`; no uptime row. See the adoption issue.
+
 ## Questions
 
 Starlings HQ `ask_decision`. Headroom has no workspace of its own.

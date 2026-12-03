@@ -8,7 +8,11 @@ that enforce them. Read [README.md](README.md) first.
   the same thing.
 - State a rule once, here. A target playbook (`targets/`) holds only what is
   different for that app. Never copy a rule from `standards/` into a target.
-- Tools use Node built-ins only. No dependencies.
+- Tools use Node built-ins only. No dependencies. `lib/*.ts` uses Web Crypto
+  and `fetch` only, no imports, no Zod (docs/shared-code.md §3).
+- Logic that two apps need lives once: here or in HouseKit. Read
+  docs/shared-code.md before you write a helper.
 - After a tool change merges, run `node tools/sync.mjs <app repo>` for each
   app repo and open one PR per repo. App repos never edit `vendor/factory/`.
-- Run `node --test tests/*.test.mjs` before you push.
+- Run `node --test tests/*.test.mjs` and `npx -p typescript@5.9 tsc -p
+  tsconfig.json` before you push.

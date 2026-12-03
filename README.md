@@ -30,6 +30,7 @@ which app does it best, and the order we turn them into standards.
 | [site](standards/site.md) | The marketing site: static build, Cloudflare, app data at build, checks, twins and `llms.txt`, help. |
 | [feedback](standards/feedback.md) | Support from inside the app: one door, diagnostics off by default, the app backend, the Starlings inbox, replies and fix notices. |
 | [telemetry](standards/telemetry.md) | Usage, site analytics and crash diagnostics: server events first, one event registry, no third-party SDK, retention enforced. |
+| [operations](standards/operations.md) | Backups with a restore test, the outside uptime check, the deploy check, cost watch, runbook, DNS file. |
 
 ## Targets
 
@@ -47,10 +48,19 @@ different for that app.
 
 - `tools/changelog.mjs`: check, gate, list and release the changelog. See
   [standards/changelog.md](standards/changelog.md).
-- `tools/sync.mjs <app repo>`: copy the tools into `vendor/factory/` of an app
-  repo. `--check` says whether the copy is current.
+- `tools/sync.mjs <app repo> [--lib <dir>]`: copy the tools into
+  `vendor/factory/` of an app repo, and with `--lib` the runtime library
+  `lib/*.ts` into `<dir>`. `--check` says whether the copy is current.
+- `lib/app-intake.ts`: the Starlings app channel (sign, verify, validate) for
+  app backends. See [standards/feedback.md](standards/feedback.md) §4.
 
-Node built-ins only. Run the tests with `node --test tests/*.test.mjs`.
+[docs/shared-code.md](docs/shared-code.md) says which logic the apps share,
+where it lives (this repo's `lib/` and `tools/`, or the HouseKit Swift
+package), and the backlog.
+
+Tools use Node built-ins only; `lib/` uses Web Crypto and `fetch` only. Run
+the tests with `node --test tests/*.test.mjs` and the typecheck with
+`npx -p typescript@5.9 tsc -p tsconfig.json`.
 
 ## Change a standard
 

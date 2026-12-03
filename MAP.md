@@ -125,12 +125,12 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 
 | Practice | Seen in | Best today | Status |
 |---|---|---|---|
-| Backups with a restore test that runs, and an inventory of what can be recovered | Bi (`bipe-infra/docs/backups.md`, `backup-restore-test.sh`), St (`OPERATIONS.md` §Backups) | Bi | candidate |
-| Outside uptime check: from another host, two failures count as down, a recovered mail | Bi (`bipe-infra/scripts/uptime-check.sh`), St (`/healthz`), Se (backend health route) | Bi | candidate |
-| Deploy from `main`, then check that the live commit matches `main` | St (`write-build-info.mjs`, hourly deploy check), Bi (`check-deploy-source.sh`), Se (`backend.yml`, `site.yml`) | St | candidate |
-| Cost watch: burn, runway, a budget gate that cron runs | Bi (`magalu-cost.sh`), St (`model_spend` alert) | Bi | candidate |
-| Runbook: one section per alert kind and its fix | St (`docs/OPERATIONS.md`), He (`docs/troubleshooting.md`), Bi (`bipe-infra` Checks sections) | St | candidate |
-| DNS records as a file in the repo | Bi (`bipe-infra/dns.md`) | Bi | candidate |
+| Backups with a restore test that runs, and an inventory of what can be recovered | Bi (`bipe-infra/docs/backups.md`, `backup-restore-test.sh`), St (`OPERATIONS.md` §Backups) | Bi | **standard** ([operations](standards/operations.md) §3) |
+| Outside uptime check: from another host, two failures count as down, a recovered mail | Bi (`bipe-infra/scripts/uptime-check.sh`), St (`/healthz`), Se (backend health route) | Bi | **standard** ([operations](standards/operations.md) §4) |
+| Deploy from `main`, then check that the live commit matches `main` | St (`write-build-info.mjs`, hourly deploy check), Bi (`check-deploy-source.sh`), Se (`backend.yml`, `site.yml`) | St | **standard** ([operations](standards/operations.md) §5) |
+| Cost watch: burn, runway, a budget gate that cron runs | Bi (`magalu-cost.sh`), St (`model_spend` alert) | Bi | **standard** ([operations](standards/operations.md) §6) |
+| Runbook: one section per alert kind and its fix | St (`docs/OPERATIONS.md`), He (`docs/troubleshooting.md`), Bi (`bipe-infra` Checks sections) | St | **standard** ([operations](standards/operations.md) §7) |
+| DNS records as a file in the repo | Bi (`bipe-infra/dns.md`) | Bi | **standard** ([operations](standards/operations.md) §8) |
 
 Not seen in any app (2026-12-03): dependency update bots, CODEOWNERS, issue
 templates, commit conventions, rating prompts, a status page, feature flags.
@@ -147,5 +147,6 @@ Only Septena has a PR template.
    Product shots: one studio shared by all apps.
 7. Marketing site, site checks, agent access and help center (done).
 8. Feedback and support; telemetry, analytics and crash diagnostics (done).
-9. The rest, one standard at a time. Operations (section 9) next: backups,
-   uptime and the deploy check share one alert path.
+9. Operations: backups, uptime, deploy check, cost, runbook, DNS (done).
+10. Shared code: see [docs/shared-code.md](docs/shared-code.md).
+11. The rest, one standard at a time.

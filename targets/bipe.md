@@ -170,6 +170,16 @@ no usage statistics while the backend derives growth events; the iOS privacy
 manifest declares ProductInteraction; ADR 0199 is not built; no
 `/api/diagnostics`. See the adoption issue.
 
+## Operations
+
+[The operations standard](../standards/operations.md). **Host exception:**
+backups go to Magalu `br-ne1`, not R2, because data stays in Brazil. Bipe is
+the reference for the inventory, the restore test, the uptime check and the
+DNS file. Not migrated: no scheduled restore test (bipe#218); the `age`
+identities have no second holder; `auto-deploy.sh` sends no alert; the cost
+and uptime scripts mail on their own instead of a digest; the cost job runs
+on the laptop. See the adoption issue.
+
 ## Questions
 
 Workspace: Starlings **bipe**. Set `default_by` on each `ask_decision`.
