@@ -35,7 +35,7 @@ Open issue = not adopted yet. A dash = the standard does not apply.
 | telemetry | [#1437](https://github.com/envisioning/starlings/issues/1437) | [#1191](https://github.com/septena/septena/issues/1191) | [#1633](https://github.com/bipe-chat/bipe/issues/1633) | [#50](https://github.com/michellzappa/headroom/issues/50) |
 | operations | [#1439](https://github.com/envisioning/starlings/issues/1439) | [#1193](https://github.com/septena/septena/issues/1193) | [#1635](https://github.com/bipe-chat/bipe/issues/1635) | [#51](https://github.com/michellzappa/headroom/issues/51) |
 | shared code | [#1438](https://github.com/envisioning/starlings/issues/1438) | [#1192](https://github.com/septena/septena/issues/1192) | [#1634](https://github.com/bipe-chat/bipe/issues/1634) | HouseKit [#8](https://github.com/michellzappa/housekit/issues/8) |
-| minis | done | done | done | — |
+| minis | in use; shared tools: factory#5 | in use | in use | — |
 | alerts | done | no digest yet (operations) | partial (operations) | — |
 
 Security and privacy holes found in the 2026-12-03 audits, each its own
