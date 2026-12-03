@@ -141,7 +141,7 @@ Every app with accounts, on every platform it ships:
 |---|---|
 | Starlings | Envisioning OÜ |
 | Septena, Headroom, Toda Palavra, client apps | Centaur Labs OÜ |
-| Bipe | The entity in ADR 0302 once founded. Until then mz decides (bipe-chat/bipe adoption issue). |
+| Bipe | Centaur Labs OÜ until the ADR 0302 entities are founded (mz, 2026-12-03). |
 
 A new app names its controller in its target file before its first release.
 
