@@ -4,8 +4,8 @@ Follow [../standards/factory.md](../standards/factory.md). This file holds
 only the slots and what is different for Headroom.
 
 **Status: ready to run.** Labels, milestones, `docs/MILESTONES.md` and
-`changelog/updates/` exist (2026-12-01). It has no scheduled run; it runs
-when mz asks.
+`changelog/updates/` exist (2026-12-01). Scheduled run on the mini at
+21:00 (standard §13, question 4).
 
 ## Trigger words
 

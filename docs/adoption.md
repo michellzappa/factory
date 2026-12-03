@@ -46,8 +46,8 @@ Open security issues (each target's security label):
 | App | Open | List |
 |---|---|---|
 | Starlings | 54 | [envisioning/starlings](https://github.com/envisioning/starlings/issues?q=is%3Aissue+is%3Aopen+label%3Aarea%3Asecurity) |
-| Septena | 0 | [septena/septena](https://github.com/septena/septena/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity), [septena/site](https://github.com/septena/site/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
-| Bipe | 180 | [bipe-chat/bipe](https://github.com/bipe-chat/bipe/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
+| Septena | 1 | [septena/septena](https://github.com/septena/septena/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity), [septena/site](https://github.com/septena/site/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
+| Bipe | 181 | [bipe-chat/bipe](https://github.com/bipe-chat/bipe/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
 | Headroom | 0 | [michellzappa/headroom](https://github.com/michellzappa/headroom/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
 <!-- adoption:end -->
 
