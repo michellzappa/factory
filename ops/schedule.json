@@ -1,6 +1,6 @@
 {
   "timezone": "Europe/Amsterdam",
-  "paused": false,
+  "paused": true,
   "gapMinutes": 60,
   "graceMinutes": 120,
   "runs": [
