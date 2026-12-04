@@ -78,9 +78,10 @@ different for that app.
 - `tools/evals.mjs harvest | run | report`: replay merged issues to test
   models and tiers. Public cases in `evals/cases/`, private ones on
   mz-mini. See [standards/factory.md](standards/factory.md) §14.
-- `tools/factory-cron.mjs [--status | --run <t> | --install | --pause |
-  --resume | --check]`: the scheduler of the factory runs on mz-mini. It
-  reads [ops/schedule.json](ops/schedule.json). See
+- `tools/factory-cron.mjs [--status | --run <t> | --dry-run [--harness
+  <h>|all] | --install | --pause | --resume | --check]`: the scheduler of the
+  factory runs on mz-mini. It reads [ops/schedule.json](ops/schedule.json)
+  and builds each command from [ops/harnesses.json](ops/harnesses.json). See
   [standards/factory.md](standards/factory.md) §13.
 - `lib/app-intake.ts`: the Starlings app channel (sign, verify, validate) for
   app backends. See [standards/feedback.md](standards/feedback.md) §4.

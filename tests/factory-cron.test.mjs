@@ -4,12 +4,12 @@ import { mkdtempSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  acquireLock, claudeArgs, decide, loadSchedule, localParts, lockHolder, nextSlot, outcome, overlaps,
+  acquireLock, decide, dryRun, findBin, harnessArgs, loadHarnesses, loadSchedule, localParts, lockHolder, nextSlot, outcome, overlaps,
   plist, prompt, releaseLock, startedSlots, statusRows, targetNames, validate,
 } from '../tools/factory-cron.mjs';
 
 const ALL = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-const run = (o) => ({ target: 'bipe', time: '01:00', days: ALL, budgetHours: 3, model: 'sonnet', cwd: '~/Dev/Bipe', enabled: true, ...o });
+const run = (o) => ({ target: 'bipe', time: '01:00', days: ALL, budgetHours: 3, harness: 'claude', cwd: '~/Dev/Bipe', enabled: true, ...o });
 const sched = (runs, o) => ({ timezone: 'Europe/Amsterdam', paused: false, gapMinutes: 60, graceMinutes: 120, runs, ...o });
 const TARGETS = ['bipe', 'headroom', 'septena', 'starlings'];
 // 2026-12-03 is a Thursday.
@@ -25,7 +25,8 @@ test('validate: each bad field, an unknown target, a repeated target', () => {
   assert.match(validate(sched([run(), run()]), TARGETS)[0], /listed twice/);
   assert.match(validate(sched([run({ time: '25:00' })]), TARGETS)[0], /HH:MM/);
   assert.match(validate(sched([run({ days: ['mon', 'mon'] })]), TARGETS)[0], /days/);
-  assert.match(validate(sched([run({ model: 'gpt' })]), TARGETS)[0], /model/);
+  assert.match(validate(sched([run({ harness: 'gpt' })]), TARGETS)[0], /harness must be one of/);
+  assert.match(validate(sched([run({ tier: 'huge' })]), TARGETS)[0], /tier/);
   assert.match(validate(sched([run({ budgetHours: 0 })]), TARGETS)[0], /budgetHours/);
   assert.match(validate(sched([run({ cwd: 'Dev/Bipe' })]), TARGETS)[0], /cwd/);
   assert.match(validate(sched([run({ extra: 1 })]), TARGETS)[0], /unknown field extra/);
@@ -124,10 +125,11 @@ test('outcome: exit code and the stream-json result line', () => {
 });
 
 test('prompt, claude arguments and plist', () => {
-  assert.match(prompt('bipe'), /factory-day.*target `bipe`.*never use AskUserQuestion/s);
+  assert.match(prompt('bipe'), /target `bipe`.*RUN\.md.*never ask a question/s);
+  assert.doesNotMatch(prompt('bipe'), /AskUserQuestion|factory-day/);
   assert.doesNotMatch(prompt('bipe'), /Failed or skipped/);
   assert.match(prompt('bipe', [{ target: 'headroom', kind: 'missed', detail: 'x', slot: '2026-12-02 21:00' }]), /- headroom: missed \(x\), slot 2026-12-02 21:00/);
-  const a = claudeArgs(run({ model: 'sonnet' }), 'hi');
+  const a = harnessArgs(run(), loadHarnesses(), 'hi');
   assert.deepEqual(a.slice(0, 6), ['-p', 'hi', '--model', 'sonnet', '--permission-mode', 'auto']);
   assert.ok(!a.includes('bypassPermissions') && !a.includes('--dangerously-skip-permissions'));
   const p = plist({ node: '/n', script: '/s', path: '/p', logFile: '/l' });
@@ -141,4 +143,57 @@ test('statusRows: next due only for enabled runs when not paused', () => {
   assert.equal(rows[0].next, '2026-12-04 01:00');
   assert.equal(rows[0].outcome, 'ok (9 turns)');
   assert.equal(rows[1].next, '-');
+});
+
+test('harnesses.json: every harness has three tiers, a {prompt} and a {model} slot', () => {
+  const h = loadHarnesses();
+  for (const [name, x] of Object.entries(h)) {
+    if (name.startsWith('_')) continue;
+    assert.deepEqual(Object.keys(x.tiers).sort(), ['deep', 'small', 'standard'], name);
+    assert.ok(x.args.includes('{prompt}') && x.args.some((a) => a.includes('{model}')), name);
+    assert.equal(typeof x.verified, 'boolean', name);
+    assert.ok(Array.isArray(x.bin) && x.bin.length, name);
+  }
+  assert.equal(h.claude.verified, true);
+  assert.equal(h.pi.verified, true);
+});
+
+test('harness args: pi tiers and the prompt after --', () => {
+  const h = loadHarnesses();
+  const a = harnessArgs(run({ harness: 'pi', tier: 'deep' }), h, 'go');
+  assert.deepEqual(a, ['-p', '--no-session', '--no-approve', '--mode', 'json', '--model', 'minimax/MiniMax-M4:high', '--', 'go']);
+  assert.equal(harnessArgs(run({ harness: 'pi' }), h, 'go')[6], 'minimax/MiniMax-M4');
+});
+
+test('validate: a private target on a non-Anthropic harness needs allowPrivate; an unverified harness never runs', () => {
+  const h = loadHarnesses();
+  assert.match(validate(sched([run({ harness: 'pi' })]), TARGETS, h, () => false)[0], /only mz sets allowPrivate/);
+  assert.deepEqual(validate(sched([run({ harness: 'pi' })]), TARGETS, h, () => true), []);
+  assert.deepEqual(validate(sched([run({ harness: 'pi', allowPrivate: true })]), TARGETS, h, () => false), []);
+  assert.deepEqual(validate(sched([run({ harness: 'pi', enabled: false })]), TARGETS, h, () => false), []);
+  assert.match(validate(sched([run({ harness: 'codex', enabled: true })]), TARGETS, h, () => true)[0], /not verified/);
+});
+
+test('dryRun: one header and one command per run and harness; nothing runs', () => {
+  const h = loadHarnesses();
+  const lines = dryRun(sched([run(), run({ target: 'headroom', time: '21:00' })]), h, { harness: 'all', exists: () => true, isPublic: (t) => t === 'headroom' });
+  assert.equal(lines.length, 2 * 2 * Object.keys(h).filter((k) => !k.startsWith('_')).length);
+  assert.ok(lines.some((l) => /^bipe \[pi, tier standard = minimax\/MiniMax-M4\].*private target, minimax not allowed/.test(l)));
+  assert.ok(lines.some((l) => /^headroom \[pi.*\((alternative), enabled, verified\)$/.test(l)));
+  assert.ok(lines.some((l) => l.startsWith('  cd ~/Dev/Bipe && ') && l.includes("--model sonnet")));
+  assert.ok(lines.some((l) => /codex.*NOT verified/.test(l)));
+});
+
+test('findBin: a path entry that exists, else the PATH, else not found', () => {
+  assert.deepEqual(findBin({ bin: ['/x/pi', 'pi'] }, (p) => p === '/x/pi'), { path: '/x/pi', found: true });
+  assert.equal(findBin({ bin: ['/x/pi'] }, () => false).found, false);
+});
+
+test('outcome: pi json ends with agent_settled', () => {
+  const ok = '{"type":"message_end","message":{"role":"assistant","stopReason":"stop"}}\n{"type":"agent_settled","aborted":false}\n';
+  assert.deepEqual(outcome({ code: 0, tail: ok }, 'pi-json'), { outcome: 'ok', detail: 'stop stop' });
+  assert.equal(outcome({ code: 0, tail: '{"type":"agent_settled","aborted":true}' }, 'pi-json').detail, 'aborted');
+  assert.equal(outcome({ code: 0, tail: '{"type":"message_end","message":{"role":"assistant","stopReason":"error","errorMessage":"429"}}\n{"type":"agent_settled","aborted":false}' }, 'pi-json').outcome, 'failed');
+  assert.equal(outcome({ code: 0, tail: '' }, 'pi-json').detail, 'exit 0 but no agent_settled line');
+  assert.equal(outcome({ code: 0, tail: '' }, 'exit-code').outcome, 'ok');
 });

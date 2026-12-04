@@ -17,6 +17,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
 
 ```json factory-target
 {
+  "public": false,
   "tracker": "envisioning/starlings",
   "issueRepos": ["envisioning/starlings"],
   "codeRepos": [],

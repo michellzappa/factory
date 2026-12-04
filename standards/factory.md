@@ -532,9 +532,16 @@ overhead"):
 
    - **The file.** One entry per target: `target` (a name in `targets/`),
      `time` (local, the file's `timezone`, Europe/Amsterdam), `days`,
-     `budgetHours`, `model` (the orchestrator, §8), `cwd`, `enabled`, and an
-     optional `note`. The top level has `paused`, `gapMinutes` and
-     `graceMinutes`.
+     `budgetHours`, `harness` (a name in
+     [`ops/harnesses.json`](../ops/harnesses.json)), `tier` (the
+     orchestrator's tier, default `standard`), `cwd`, `enabled`, and the
+     optional `allowPrivate` and `note`. The top level has `paused`,
+     `gapMinutes` and `graceMinutes`.
+   - **Harnesses.** `ops/harnesses.json` maps each harness to its headless
+     command and its model per tier. An enabled run needs a harness with
+     `verified: true`. A harness whose provider may not see private code
+     (`privateCode: false`) runs a target with a private repo only when the
+     run has `allowPrivate: true`. Only mz sets `allowPrivate`.
    - **No overlap.** An enabled run starts at least `gapMinutes` (1 hour)
      after the budget of the run before it ends, so two runs never share
      the mini. `tests/factory-cron.test.mjs` refuses an overlap and an
@@ -543,10 +550,12 @@ overhead"):
    - **The scheduler.** One LaunchAgent on the mini,
      `work.mz.factory-cron`, calls `tools/factory-cron.mjs` every 15
      minutes. It pulls `~/Dev/factory` (`--ff-only`), reads the file, and
-     starts the due run: `~/.local/bin/claude -p` in the run's `cwd`, with
-     the factory-day skill, the target, `--model` from the file and
-     `--permission-mode auto`. Auto is the mode the Claude app tasks used.
-     Never give a scheduled run a broader mode.
+     starts the due run: the harness's command in the run's `cwd`, with a
+     prompt that says "read RUN.md, target X". For `claude` that is
+     `claude -p` with `--permission-mode auto`, the mode the Claude app
+     tasks used. Never give a scheduled run a broader mode. `--dry-run`
+     prints the command of each run and starts nothing; `--dry-run
+     --harness all` prints it for every harness.
    - **One run at a time.** The run holds `~/.factory/cron/lock`. A due run
      waits for the lock until the next tick. The scheduler does not take
      the build lock; each heavy build inside the run takes it (mz's global
