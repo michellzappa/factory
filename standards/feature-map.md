@@ -47,6 +47,7 @@ far as this file says it ships.
 | `id` | Lower case kebab. Use the house platform names from [changelog.md](changelog.md) where they fit: `ios`, `ipad`, `mac`, `watch`, `tv`, `vision`, `web`, `android`, `windows`, `linux`, `firmware`. Add tool surfaces when the app has them, for example `cli` and `mcp`. |
 | `name` | The name a person reads. |
 | `job` | One sentence: what this surface is for. The job decides which features belong on it. |
+| `paths` | Optional. Path globs of the code of this surface, for the parity gate of [every-platform.md](every-platform.md) §5. `**` crosses folders, `*` does not. |
 
 **Features.** One entry per thing a person can do.
 

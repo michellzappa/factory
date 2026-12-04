@@ -37,6 +37,7 @@ which app does it best, and the order we turn them into standards.
 |---|---|
 | [changelog](standards/changelog.md) | One file per visible change, the gates, where people read it. |
 | [feature-map](standards/feature-map.md) | One file says what each surface does: `features.json`, the status per surface, the gap list, generated `FEATURES.md`. |
+| [every-platform](standards/every-platform.md) | A change ships on every surface in one pass: name the surfaces, one PR or linked PRs, shared logic once, the parity gate, a new-app checklist. |
 | [factory](standards/factory.md) | The factory run: issues, milestones, work, merge, report. |
 | [minis](standards/minis.md) | Interactive in-app mockups on the sites: data, script, checks, captures. |
 | [alerts](standards/alerts.md) | Which failures warn mz, how often, and what a warning says. |
@@ -66,8 +67,9 @@ different for that app.
 
 - `tools/changelog.mjs`: check, gate, list and release the changelog. See
   [standards/changelog.md](standards/changelog.md).
-- `tools/features.mjs`: check, render and list the gaps of the feature map. See
-  [standards/feature-map.md](standards/feature-map.md).
+- `tools/features.mjs`: check, render and list the gaps of the feature map, and
+  gate a PR on parity. See [standards/feature-map.md](standards/feature-map.md)
+  and [standards/every-platform.md](standards/every-platform.md).
 - `tools/version.mjs`: version, build number, the odometer, xcconfig and
   Gradle output, release green. See
   [standards/versioning.md](standards/versioning.md).

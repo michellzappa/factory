@@ -28,6 +28,7 @@ Generated 2026-12-04 by `node tools/adoption.mjs --write`. A link is an open ado
 |---|---|---|---|---|
 | alerts | — | — | — | — |
 | changelog | — | — | — | — |
+| every-platform | [#1454](https://github.com/envisioning/starlings/issues/1454) | [#1290](https://github.com/septena/septena/issues/1290) | [#1655](https://github.com/bipe-chat/bipe/issues/1655) | [#68](https://github.com/michellzappa/headroom/issues/68) |
 | factory | — | — | — | — |
 | feature-map | [#1453](https://github.com/envisioning/starlings/issues/1453) | [#1289](https://github.com/septena/septena/issues/1289) | [#1654](https://github.com/bipe-chat/bipe/issues/1654) | [#67](https://github.com/michellzappa/headroom/issues/67) |
 | feedback | [#1436](https://github.com/envisioning/starlings/issues/1436) | [#1190](https://github.com/septena/septena/issues/1190) | [#1632](https://github.com/bipe-chat/bipe/issues/1632) | [#49](https://github.com/michellzappa/headroom/issues/49) |
@@ -40,7 +41,7 @@ Generated 2026-12-04 by `node tools/adoption.mjs --write`. A link is an open ado
 | store | [#1434](https://github.com/envisioning/starlings/issues/1434) | [#1143](https://github.com/septena/septena/issues/1143) | [#1630](https://github.com/bipe-chat/bipe/issues/1630) | [#47](https://github.com/michellzappa/headroom/issues/47) |
 | telemetry | [#1437](https://github.com/envisioning/starlings/issues/1437) | [#1191](https://github.com/septena/septena/issues/1191) | [#1633](https://github.com/bipe-chat/bipe/issues/1633) | [#50](https://github.com/michellzappa/headroom/issues/50) |
 | versioning | — | [#1142](https://github.com/septena/septena/issues/1142) | [#1628](https://github.com/bipe-chat/bipe/issues/1628) | [#45](https://github.com/michellzappa/headroom/issues/45) |
-| **open gaps** | 9 | 11 | 10 | 10 |
+| **open gaps** | 10 | 12 | 11 | 11 |
 
 Open security issues (each target's security label):
 

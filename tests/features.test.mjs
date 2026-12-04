@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { checkRepo, gaps, mapProblems, render, writeRepo } from '../tools/features.mjs';
+import { checkRepo, gaps, globToRegExp, mapProblems, prCheck, render, writeRepo } from '../tools/features.mjs';
 
 const good = () => ({
   surfaces: [
@@ -105,4 +105,44 @@ test('a config file moves the input and output names', () => {
   writeFileSync(join(root, 'features.config.json'), JSON.stringify({ file: 'features.json', output: 'docs/F.md' }));
   assert.match(checkRepo(root)[0], /docs\/F\.md: missing/);
   assert.equal(readFileSync(join(root, 'features.json'), 'utf8').length > 0, true);
+});
+
+const withPaths = () => {
+  const map = good();
+  map.surfaces[0].paths = ['Sources/Mac/**'];
+  map.surfaces[1].paths = ['Sources/Cli/**', 'cli/*.swift'];
+  return map;
+};
+const config = { file: 'features.json', output: 'FEATURES.md' };
+
+test('globs: ** crosses folders, * does not', () => {
+  assert.ok(globToRegExp('Sources/Mac/**').test('Sources/Mac/a/b.swift'));
+  assert.ok(globToRegExp('Sources/**/x.swift').test('Sources/x.swift'));
+  assert.ok(globToRegExp('cli/*.swift').test('cli/a.swift'));
+  assert.ok(!globToRegExp('cli/*.swift').test('cli/a/b.swift'));
+  assert.ok(!globToRegExp('a.b').test('axb'));
+});
+
+test('paths must be a non-empty list of text', () => {
+  const map = good();
+  map.surfaces[0].paths = [];
+  assert.match(mapProblems(map).join('\n'), /paths is a non-empty list/);
+  assert.deepEqual(mapProblems(withPaths()), []);
+});
+
+test('pr gate: a surface change with no map change fails', () => {
+  const r = prCheck(withPaths(), config, ['Sources/Mac/A.swift'], 'Fix a thing');
+  assert.equal(r.problems.length, 2);
+  assert.deepEqual(r.touched, ['mac']);
+  assert.deepEqual(r.untouched, ['cli']);
+});
+
+test('pr gate: a map change, or Parity: none, passes', () => {
+  assert.deepEqual(prCheck(withPaths(), config, ['Sources/Mac/A.swift', 'features.json'], '').problems, []);
+  assert.deepEqual(prCheck(withPaths(), config, ['Sources/Mac/A.swift'], 'Text\n\nParity: none\n').problems, []);
+  assert.deepEqual(prCheck(withPaths(), config, ['README.md'], '').problems, []);
+});
+
+test('pr gate: a map with no paths never fails', () => {
+  assert.deepEqual(prCheck(good(), config, ['Sources/Mac/A.swift'], '').problems, []);
 });
