@@ -21,19 +21,68 @@ The block below is the machine-readable part of this section. `tools/factory-sta
 {
   "public": false,
   "tracker": "septena/septena",
-  "issueRepos": ["septena/septena", "septena/site"],
+  "issueRepos": [
+    "septena/septena",
+    "septena/site"
+  ],
   "codeRepos": [],
   "milestonesDoc": "docs/ROADMAP.md",
-  "labels": { "security": "security" },
+  "labels": {
+    "needs-decision": "needs-decision",
+    "ready-for-human": "ready-for-human",
+    "security": "security",
+    "workflow": []
+  },
+  "first": [],
   "branchPrefix": "wt/factory-",
-  "evals": {
-    "gates": [
-      { "match": "^backend/", "gate": "cd backend && pnpm install --frozen-lockfile --silent && ./node_modules/.bin/tsc --noEmit", "test": "cd backend && pnpm test" },
-      { "match": "^web/", "gate": "cd web && pnpm install --frozen-lockfile --silent && pnpm build" },
-      { "match": "^(Septask|Septena|SeptenaCore|SeptenaCoreTests|SeptaskWidgets)/|^project\\.yml$", "gate": "scripts/build.sh SeptaskMac 'platform=macOS'" },
-      { "match": "^android/", "gate": "cd android && JAVA_HOME=$HOME/opt/jdk-21 ./gradlew -q assembleDebug", "test": "cd android && JAVA_HOME=$HOME/opt/jdk-21 ./gradlew -q testDebugUnitTest" },
-      { "match": "^changelog/", "gate": "node vendor/factory/changelog.mjs --check" }
-    ]
+  "shipPath": "pr",
+  "mergeMethod": "squash",
+  "worktrees": {
+    "septena/septena": "~/Dev/septena/worktrees/septena-factory",
+    "septena/site": "~/Dev/septena/worktrees/site-factory"
+  },
+  "gates": [
+    {
+      "match": "^backend/",
+      "gate": "cd backend && pnpm install --frozen-lockfile --silent && ./node_modules/.bin/tsc --noEmit",
+      "test": "cd backend && pnpm test"
+    },
+    {
+      "match": "^web/",
+      "gate": "cd web && pnpm install --frozen-lockfile --silent && pnpm build"
+    },
+    {
+      "match": "^(Septask|Septena|SeptenaCore|SeptenaCoreTests|SeptaskWidgets)/|^project\\.yml$",
+      "gate": "scripts/build.sh SeptaskMac 'platform=macOS'"
+    },
+    {
+      "match": "^android/",
+      "gate": "cd android && JAVA_HOME=$HOME/opt/jdk-21 ./gradlew -q assembleDebug",
+      "test": "cd android && JAVA_HOME=$HOME/opt/jdk-21 ./gradlew -q testDebugUnitTest"
+    },
+    {
+      "match": "^changelog/",
+      "gate": "node vendor/factory/changelog.mjs --check"
+    },
+    {
+      "repo": "septena/site",
+      "match": ".",
+      "gate": "npm run build"
+    }
+  ],
+  "workspace": "septena",
+  "report": {
+    "channel": "workspace",
+    "fallback": "~/Dev/factory-reports/<target>-<YYYY-MM-DD>.md"
+  },
+  "modelFloor": {
+    "code": "standard",
+    "docs": "small"
+  },
+  "budget": {
+    "issues": 5,
+    "hours": 2,
+    "tracks": 1
   }
 }
 ```
@@ -199,14 +248,13 @@ no runbook, no `dns.md`. See the adoption issue.
 
 ## Questions
 
-Workspace: open question (standard §13, question 2). Until mz answers:
-Starlings HQ `ask_decision`.
+Workspace `septena` (septena.starlings.work). Default chosen 2026-12-04 (factory#106): Septena's own
+workspace, as standard §13 says for each target; it replaces the interim
+Starlings HQ. mz can overrule.
 
 ## Report
 
-Open question (standard §13, question 1). The HQ DM did not exist on
-2026-11-22. Until mz answers: the Starlings **Septena** workspace if it has a
-mz-only thread, else the fallback file.
+Workspace `septena`. Fallback: the file in the block (standard §13).
 
 ## Budget
 
@@ -222,19 +270,20 @@ mz-only thread, else the fallback file.
 
 ## Intake
 
-Septena tasks in area `septena`, through the `septena-tasks` MCP when it is
-connected. Up to 5 per run, besides the issues.
+Septena tasks in area `septena`, up to 5 per run besides the issues. Intake
+needs the septena-tasks connector (api.septena.app). A harness without it
+skips intake and says so in the report.
 
 - **Answered thread** with no linked issue: open the build ticket with mz's
-  choice, attach it (`tasks_set_artifact`, `kind: "github-issue"`), set
-  `endState = "decomposed"`, note `Tracked in <url>`.
-- **Untriaged task:** shipped already, set `needs_verify` with what to check;
-  tracked already, attach the issue; clear, open a ticket in the right
-  milestone and attach it; needs a product call, append one question turn
-  with 2 to 4 options.
+  choice, attach the issue to the task as a GitHub-issue artifact, set the
+  end state `decomposed`, note `Tracked in <url>`.
+- **Untriaged task:** shipped already, set the end state `needs_verify` with
+  what to check; tracked already, attach the issue; clear, open a ticket in
+  the right milestone and attach it; needs a product call, append one
+  question turn with 2 to 4 options.
 - **Linked issue closed** (`decomposed`): set `needs_verify` with how it
   closed. Do not claim it. Not counted in the 5.
-- Never `tasks_complete`. mz closes tasks.
+- Never complete a task. mz closes tasks.
 
 ## Never
 

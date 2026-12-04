@@ -18,7 +18,7 @@ const issue = {
       files: { nodes: [{ path: 'backend/src/tasks.ts' }, { path: 'backend/test/tasks.test.mjs' }, { path: 'changelog/updates/2026-12-01-a.md' }, { path: 'docs/BACKEND.md' }] } },
   ] },
 };
-const target = { name: 'o', evals: { gates: [{ match: '^backend/', gate: 'tsc', test: 'node --test' }, { match: '^android/', gate: 'gradle' }] } };
+const target = { name: 'o', gates: [{ match: '^backend/', gate: 'tsc', test: 'node --test' }, { match: '^android/', gate: 'gradle' }] };
 const diff = (files, added = 'x') => files.map((f) => `diff --git a/${f} b/${f}\n--- a/${f}\n+++ b/${f}\n@@ -1 +1 @@\n+${added}`).join('\n');
 
 test('buildCase: merged PR, base commit, spec at merge, hidden tests, gates', () => {
@@ -46,13 +46,13 @@ test('guessTier, isTestFile, gatesFor', () => {
   assert.equal(guessTier(['web/x.ts'], ['model:small']), 'small');
   for (const f of ['backend/test/a.test.mjs', 'SeptenaCoreTests/AThing.swift', 'web/src/a.spec.tsx', 'host/test_x.py']) assert.ok(isTestFile(f), f);
   assert.ok(!isTestFile('backend/src/testing-utils.ts'));
-  assert.deepEqual(gatesFor(['android/app/x.kt', 'backend/y.ts'], target.evals.gates).gate, ['tsc', 'gradle']);
+  assert.deepEqual(gatesFor(['android/app/x.kt', 'backend/y.ts'], target.gates).gate, ['tsc', 'gradle']);
 });
 
 test('the Septena target has eval gates and its repos resolve', () => {
   const t = targetFor('septena/site', loadTargets());
   assert.equal(t.name, 'septena');
-  assert.ok(t.evals.gates.length >= 4);
+  assert.ok(t.gates.length >= 4);
 });
 
 test('specPaths and parseDiff', () => {

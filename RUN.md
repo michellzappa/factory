@@ -1,0 +1,253 @@
+# RUN.md: how to do a factory run
+
+This file is the procedure of one factory run on one target. Any harness can
+do it: Claude Code, pi, Codex, a cloud agent. You need a shell, `git`, `gh`
+(signed in), `node` 20 or later, and this repo at `~/Dev/factory`. You need
+no skill, no connector and no second session.
+
+The rules are in [standards/factory.md](standards/factory.md) (the standard)
+and `targets/<target>.md` (the playbook). This file says the order of the
+work and the commands. Where this file and the standard disagree, the
+standard wins; file an issue on this repo.
+
+Write issues, comments, commits and the report in ASD-STE100 technical
+English: active voice, one idea per sentence, no time estimates.
+
+## 0. Inputs
+
+- **Target:** `starlings`, `bipe`, `septena` or `headroom` (a file in
+  `targets/`). The prompt names it. If it does not, use the working folder:
+  `~/Dev/Starlings` starlings, `~/Dev/Bipe` bipe, `~/Dev/septena` septena,
+  `~/Dev/Headroom` headroom. If none matches, stop and write one line: the
+  target is unknown. Never guess: the targets push to different repos.
+- **Harness:** the prompt names it (`claude`, `pi`, `codex`). If it does
+  not, use `claude` when you are Claude Code, else the name of your program.
+  Read its entry in [ops/harnesses.json](ops/harnesses.json):
+  - `tiers`: the model of each tier (`small`, `standard`, `deep`).
+  - `separateSessions`: whether you can start a separate session with its
+    own model for one step.
+  - `connectors`: whether you have the Starlings workspace connector.
+  If you are not sure that you have a capability, act as if you do not.
+- **Scope:** "milestone review" in the prompt runs only step 5.
+
+## 1. Get the rules
+
+```sh
+git -C ~/Dev/factory pull --ff-only
+```
+
+If `~/Dev/factory` does not exist:
+`git clone https://github.com/michellzappa/factory ~/Dev/factory`.
+
+Read all of `standards/factory.md`. Read all of `targets/<target>.md`. Read
+`standards/changelog.md` before you write a changelog update. The playbook's
+`json factory-target` block holds the repos, labels, worktrees, gates,
+workspace, report fallback, model floor and budget. The sections below it
+hold the differences in words.
+
+## 2. Check that the run may start
+
+Stop, and write one line that says why, when one of these is true:
+
+- `ops/schedule.json` has `"paused": true` and mz did not start this run by
+  hand in this session. A scheduled run never starts while paused.
+- The playbook says it is not ready to run.
+- The harness is `verified: false` in `ops/harnesses.json`.
+- The harness has `privateCode: false`, the target has `"public": false`,
+  and the target's run in `ops/schedule.json` does not have
+  `"allowPrivate": true`.
+
+Note the start time. The budget (step 10) counts from it.
+
+## 3. Your tier
+
+The run itself (the orchestrator) runs on the `standard` tier. Triage and
+the milestone review need `deep`. Each issue needs the tier of its
+`model:*` label, raised to the playbook's `modelFloor` (`code` for code,
+`docs` for docs only) and to the cases in its Model floor section.
+
+- `separateSessions: true`: run each step that needs another tier in a
+  separate session on that tier's model (standard §8). Give it the issue
+  body, the playbook's Worktrees and Gate sections, and standard §8. It
+  builds, runs the gate and commits. You push, open the PR and merge.
+- `separateSessions: false`: do every step yourself, one after the other.
+  Finish one issue (merged or stopped) before you start the next. If your
+  model is not the tier's model, do the step anyway and write the tier it
+  needed and the model you are in the ledger line (step 8.9).
+
+## 4. Load state
+
+1. Fetch every repo of the target: `git -C <checkout> fetch -q origin` for
+   each checkout in the playbook's Repos section. Never edit the shared
+   checkout.
+2. Read `AGENTS.md` of each repo that the run touches, the milestones
+   document (`milestonesDoc`), and the files the playbook says to read.
+3. Run `node ~/Dev/factory/tools/factory-state.mjs <target>`. Its JSON is the
+   state: `active` milestone, `candidates` in work order, `recent`,
+   `triage`, `mzList`, `carryOver`. Do not repeat these queries with `gh`.
+4. Run the playbook's queue command, if the Queue section names one. When it
+   disagrees with `factory-state.mjs`, the queue command wins. File an issue
+   on `michellzappa/factory` that says what differed.
+5. For each repo: `git -C <checkout> log origin/main --since=24.hours --oneline`.
+   Do not redo what landed.
+6. In each app repo with a changelog: `node vendor/factory/changelog.mjs --behind`.
+7. Start the report:
+   `node ~/Dev/factory/tools/factory-state.mjs <target> --report-skeleton > /tmp/factory-report-<target>.md`.
+   Add each result to it as you go.
+
+## 5. Milestone review (when one is due)
+
+A milestone review is due when a milestone that is not `Later` or gated has
+no open issues (`milestones` in the state, `open: 0`). Do standard §4,
+"Milestone review", steps 1 to 8, on the `deep` tier. It comes before
+carry-over and new work. If the prompt asked only for the review, go to
+step 11 after it.
+
+## 6. Carry-over
+
+Do standard §5 step 5 before new work:
+
+- Each open factory PR (`carryOver.factoryPRs`): red CI, fix it on the same
+  branch; review comments from mz, answer them on the same branch; green,
+  merge it (step 8.7).
+- `carryOver.review` issues whose PRs all merged: close each with the merge
+  commits in a comment.
+- `carryOver.staleBuilding`: remove `agent:building`, comment the state of
+  the branch.
+- An issue with `needs-decision` where mz answered (a comment from
+  `michellzappa`, or the workspace when you have the connector): write the
+  answer into the body, swap `needs-decision` for `ready-for-agent`.
+
+## 7. Triage
+
+Take the issues in `triage` with `take: true` (at most 5). Do standard §6
+for each, on the `deep` tier: close as fixed, rewrite as a ready spec with
+one `model:*` label, queue a question (step 9), or label `ready-for-human`.
+Give each one a milestone with the comment
+`Default chosen: <milestone>, because <reason>. mz can overrule.`
+
+## 8. Work the issues
+
+Take `candidates` from the top. For each issue, until the budget stops you
+(step 10):
+
+1. **Claim.** `gh issue edit <N> -R <repo> --add-label agent:building`.
+2. **Worktree.** Use the path in `worktrees` for the repo. Make it once,
+   then reuse it. For a PR target:
+
+   ```sh
+   W=<worktree path>; B=<branchPrefix><N>-<slug>
+   [ -d "$W" ] || git -C <checkout> worktree add --detach "$W" origin/main
+   git -C "$W" fetch -q origin
+   git -C "$W" status --short --branch
+   git -C "$W" checkout -q -B "$B" origin/main && git -C "$W" clean -qfd
+   ```
+
+   Check `git status` first: no rebase or merge in progress. The playbook's
+   Worktrees section adds setup commands. A land-queue target (Starlings)
+   uses its own commands in Worktrees.
+3. **Check the body.** Re-locate each file and line on `origin/main`. If
+   `git log` shows it fixed, close it with the commit.
+4. **Build.** Do the numbered steps of the issue on every platform the
+   target ships, or say in the PR why a platform has none. Add a changelog
+   update file per visible change (`standards/changelog.md`). Update the docs
+   the change makes stale. Human-facing copy follows the humanizer rules in
+   `~/.claude/skills/humanizer/SKILL.md` (a plain file; read it with your
+   file tool). If that file is missing, do not ship the copy: queue a
+   question (step 9).
+5. **Gate.** For each changed path, run the `gate` of each rule in `gates`
+   whose `match` hits it (in the worktree; a rule with `repo` only in that
+   repo). `gate: null` means CI is the only gate. Heavy builds go through
+   `remote-build '<command>'` or CI, never on mz's laptop. A gate that fails
+   twice: stop the issue and escalate (standard §8). Never commit around a
+   red gate.
+6. **Commit and push.** Stage by path (`git add <paths>`), never `-a` or
+   `.`. One commit per issue per repo, in the style of the repo's
+   `git log`. The body names the issue, lists defaults chosen, and ends with
+   the attribution trailer of your harness. Then:
+   - `shipPath: "pr"`: `git push -u origin "$B"`, then
+     `gh pr create -R <repo> --head "$B" --title "<the change, as a person sees it>" --body-file <file>`.
+     The body: what changed for a person; `Fixes <tracker>#<N>` (the last PR
+     of the issue) or `Part of <tracker>#<N>`; the gates that ran; defaults
+     chosen; the merge order for a change across repos.
+   - `shipPath: "land-queue"`: the playbook's Ship path section.
+7. **Wait and merge.** Wait in one shell call:
+   `gh pr checks <PR> -R <repo> --watch --fail-fast`. If it says that no
+   checks are reported yet, run `sleep 30` and the command again. Red: fix it on the same
+   branch and push again, before any other issue. Green:
+   `gh pr merge <PR> -R <repo> --<mergeMethod> --delete-branch`. Never
+   `--auto` unless the playbook allows it. Merge sibling PRs in the order the
+   playbook gives, each after the one before it is on `main`. A PR you
+   cannot make green: leave it open, label the issue `agent:failed`, comment
+   the PR link and the exact error.
+8. **Labels.** Merged: remove `agent:building` (the merge closes the issue).
+   PRs still open: swap to `agent:review`. Only a hand test left: swap to
+   `ready-for-human` with the exact step.
+9. **Ledger.** Append one line per attempt (standard §8, Ledger):
+
+   ```sh
+   echo '{"date":"<YYYY-MM-DD>","target":"<target>","repo":"<repo>","issue":<N>,"tier":"<tier>","harness":"<harness>","model":"<model id>","outcome":"merged","gateAttempts":1}' \
+     | ssh mz-mini /opt/homebrew/bin/node Dev/factory/tools/ledger.mjs append -
+   ```
+
+   On mz-mini itself, pipe it to `node ~/Dev/factory/tools/ledger.mjs append -`.
+   Add `tokens`, `turns` and `wallSeconds` only when your harness reports
+   them. Never put a title or body in the line. If the append fails, say so
+   in the report.
+10. **Deploy.** For what deploys from `main` (playbook, Deploy and release),
+    check the deploy job and that the live service answers.
+
+## 9. Questions
+
+Ask nothing in the session. For a choice that only mz can make (standard
+§2), queue it on the issue:
+
+```sh
+gh issue edit <N> -R <repo> --add-label needs-decision --remove-label agent:building
+gh issue comment <N> -R <repo> --body-file <file>
+```
+
+The comment starts `Question for mz:`, then the question, 2 to 4 options,
+your recommendation and why. Push nothing half-done. One open question per
+issue. When `connectors` is true and you have the target `workspace`'s
+connector, also queue it there with the issue link. Put the count and the
+topics in the report.
+
+For a reversible choice, decide it yourself and write
+`Default chosen: <choice>, because <reason>. mz can overrule.` in the PR
+body and an issue comment.
+
+## 10. Budget
+
+Stop starting new issues when you reach `budget.issues` or `budget.hours`
+from the start (step 2). Finish, ship and merge what is in flight. A run
+started by the scheduler is also stopped at `budget.hours` plus one hour.
+
+## 11. Report
+
+Fill the skeleton from step 4.7 in the order of standard §10. Failures and
+skipped steps come first. Name the harness and the model of the session in
+the first line. Write in words, not issue numbers; a link may follow a line.
+
+- `connectors` true and the workspace connector works: post it to the
+  target `workspace` as one message to mz.
+- Else: write it to `report.fallback`, with `<target>` and the date filled
+  in (`mkdir -p ~/Dev/factory-reports` first). Its first line says that it
+  did not reach the workspace, and why.
+- If `~/Dev` does not exist (a cloud agent), the report is the last message
+  of the session.
+
+## 12. Clean up
+
+- Park each factory worktree detached on `origin/main`:
+  `git -C "$W" checkout -q --detach origin/main`.
+- Remove any other worktree the run made: `git worktree remove <path>`, no
+  force.
+- Leave no factory PR red. Leave no issue with `agent:building` that nobody
+  works on.
+
+## Change the rules
+
+A rule that is wrong or missing is a PR on `michellzappa/factory`. Put the
+proposed change in the report. Never change a rule in a harness's own files
+(a skill, a scheduled task, a prompt).

@@ -11,6 +11,14 @@ apps with agents can see how it works and take what fits. The background is in
 [The code was the easy part](https://www.michellzappa.com/blog/app-factory-2026).
 Most of the text is written for agents, in plain technical English.
 
+## Run the factory
+
+[RUN.md](RUN.md) is the procedure of a factory run, step by step, for any
+harness. [standards/factory.md](standards/factory.md) holds the rules.
+[ops/harnesses.json](ops/harnesses.json) maps the tiers to the models of
+each harness. [ops/schedule.json](ops/schedule.json) says when each run
+starts.
+
 ## The end state
 
 The standards describe the end state for every app the house builds. Each
@@ -78,6 +86,11 @@ different for that app.
 - `tools/evals.mjs harvest | run | report`: replay merged issues to test
   models and tiers. Public cases in `evals/cases/`, private ones on
   mz-mini. See [standards/factory.md](standards/factory.md) §14.
+- `tools/targets-lint.mjs [--live]`: check that every target playbook has
+  the same sections and `factory-target` fields, and that the standard and
+  RUN.md name no harness-only tool. `--live` also checks the labels of each
+  tracker and that each issue repo's `AGENTS.md` points at the factory and its
+  playbook. CI runs the offline part.
 - `tools/factory-cron.mjs [--status | --run <t> | --dry-run [--harness
   <h>|all] | --install | --pause | --resume | --check]`: the scheduler of the
   factory runs on mz-mini. It reads [ops/schedule.json](ops/schedule.json)

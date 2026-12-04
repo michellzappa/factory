@@ -1,0 +1,45 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { agentsPointer, banned, lintTarget, requiredLabels, scheduleProblems, SECTIONS } from '../tools/targets-lint.mjs';
+
+const md = (name) => readFileSync(new URL(`../targets/${name}.md`, import.meta.url), 'utf8');
+const names = readdirSync(new URL('../targets/', import.meta.url)).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
+
+test('every target playbook passes the lint', () => {
+  for (const n of names) assert.deepEqual(lintTarget(n, md(n)), [], n);
+});
+
+test('lintTarget: a missing section, a missing field, a bad field', () => {
+  const good = md('headroom');
+  assert.match(lintTarget('headroom', good.replace('## Queue\n', '## Kue\n')).join('\n'), /missing: Queue.*extra: Kue/s);
+  assert.match(lintTarget('headroom', good.replace('"shipPath": "pr"', '"shipPath": "push"')).join('\n'), /shipPath/);
+  assert.match(lintTarget('headroom', good.replace(/"budget": \{[^}]*\}/, '"budget": {}')).join('\n'), /budget/);
+  assert.match(lintTarget('headroom', good.replace('"public": true,', '')).join('\n'), /missing public/);
+  assert.match(lintTarget('headroom', good.replace('"public": true,', '"public": true, "extra": 1,')).join('\n'), /unknown field extra/);
+});
+
+test('banned: harness-only names, not ordinary words', () => {
+  assert.equal(banned('Never use AskUserQuestion.').length, 1);
+  assert.equal(banned('Build it on Sonnet in a subagent.').length, 2);
+  assert.equal(banned('Queue it with ask_decision.').length, 1);
+  assert.deepEqual(banned('Build it on the standard tier in a separate session.'), []);
+  assert.deepEqual(banned(readFileSync(new URL('../RUN.md', import.meta.url), 'utf8')), []);
+  assert.deepEqual(banned(readFileSync(new URL('../standards/factory.md', import.meta.url), 'utf8')), []);
+});
+
+test('scheduleProblems: budget hours must match the target', () => {
+  assert.deepEqual(scheduleProblems({ runs: [{ target: 'a', budgetHours: 3 }] }, { a: { budget: { hours: 3 } } }), []);
+  assert.equal(scheduleProblems({ runs: [{ target: 'a', budgetHours: 2 }] }, { a: { budget: { hours: 3 } } }).length, 1);
+});
+
+test('requiredLabels and agentsPointer', () => {
+  const l = requiredLabels({ labels: { 'needs-decision': 'needs-decision', 'ready-for-human': 'ready-for-human', security: 'area:security', workflow: ['needs-info'] }, first: ['own-client'] });
+  assert.ok(l.includes('area:security') && l.includes('own-client') && l.includes('model:deep'));
+  assert.deepEqual(agentsPointer('See https://github.com/michellzappa/factory/blob/main/targets/bipe.md', 'bipe'), { factory: true, playbook: true });
+  assert.deepEqual(agentsPointer('nothing', 'bipe'), { factory: false, playbook: false });
+});
+
+test('SECTIONS has no repeats', () => {
+  assert.equal(new Set(SECTIONS).size, SECTIONS.length);
+});

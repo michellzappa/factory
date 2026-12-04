@@ -27,11 +27,59 @@ The block below is the machine-readable part of this section. `tools/factory-sta
 {
   "public": false,
   "tracker": "bipe-chat/bipe",
-  "issueRepos": ["bipe-chat/bipe"],
-  "codeRepos": ["bipe-chat/bipe-shared", "bipe-chat/bipe-app", "bipe-chat/bipe-web", "bipe-chat/bipe-api", "bipe-chat/bipe-business"],
+  "issueRepos": [
+    "bipe-chat/bipe"
+  ],
+  "codeRepos": [
+    "bipe-chat/bipe-shared",
+    "bipe-chat/bipe-app",
+    "bipe-chat/bipe-web",
+    "bipe-chat/bipe-api",
+    "bipe-chat/bipe-business"
+  ],
   "milestonesDoc": "docs/MILESTONES.md",
-  "labels": { "security": "security" },
-  "first": ["own-client"]
+  "labels": {
+    "needs-decision": "needs-decision",
+    "ready-for-human": "ready-for-human",
+    "security": "security",
+    "workflow": []
+  },
+  "first": [
+    "own-client"
+  ],
+  "branchPrefix": "factory/",
+  "shipPath": "pr",
+  "mergeMethod": "squash",
+  "worktrees": {
+    "bipe-chat/bipe": "~/Dev/Bipe/.factory/bipe",
+    "bipe-chat/bipe-shared": "~/Dev/Bipe/.factory/bipe-shared",
+    "bipe-chat/bipe-app": "~/Dev/Bipe/.factory/bipe-app",
+    "bipe-chat/bipe-web": "~/Dev/Bipe/.factory/bipe-web",
+    "bipe-chat/bipe-api": "~/Dev/Bipe/.factory/bipe-api",
+    "bipe-chat/bipe-business": "~/Dev/Bipe/.factory/bipe-business",
+    "bipe-chat/bipe-infra": "~/Dev/Bipe/.factory/bipe-infra"
+  },
+  "gates": [
+    {
+      "match": ".",
+      "gate": null,
+      "ci": "CI on the PR is the only gate"
+    }
+  ],
+  "workspace": "bipe",
+  "report": {
+    "channel": "workspace",
+    "fallback": "~/Dev/factory-reports/<target>-<YYYY-MM-DD>.md"
+  },
+  "modelFloor": {
+    "code": "standard",
+    "docs": "small"
+  },
+  "budget": {
+    "issues": 6,
+    "hours": 3,
+    "tracks": 1
+  }
 }
 ```
 
@@ -203,16 +251,17 @@ on the laptop. See the adoption issue.
 
 ## Questions
 
-Workspace: Starlings **bipe**. Set `default_by` on each `ask_decision`.
-Extra question cases: money movement or identity proof (Pix, CPF, CNPJ,
+Workspace: `bipe` (bipe.starlings.work). When the run mirrors a question
+to the workspace, it sets `default_by`. Extra question cases: money movement or identity proof (Pix, CPF, CNPJ,
 attestation). A decided question becomes an ADR (claim the number as in
 `docs/adr/README.md`).
 
 ## Report
 
-Starlings bipe. Fallback: a comment on `bipe-chat/bipe` (private), for
-questions and the report both. Say so first in the report. Open question:
-which issue holds these comments (the old playbook did not name one).
+Workspace `bipe`. Fallback: the file in the block (standard §13). Questions
+stay on their issues in every case. Default chosen 2026-12-04 (factory#106): the file, not a comment on
+`bipe-chat/bipe`, because the old playbook named no issue for it. mz can
+overrule.
 
 ## Budget
 

@@ -32,7 +32,7 @@ const COUNT = ['tokensIn', 'tokensOut', 'tokens', 'turns', 'gateAttempts', 'wall
 export function lineProblems(e) {
   const p = [];
   if (typeof e !== 'object' || e === null || Array.isArray(e)) return ['not a JSON object'];
-  const known = new Set(['date', 'source', 'target', 'repo', 'issue', 'tier', 'model', 'outcome', 'case', ...COUNT]);
+  const known = new Set(['date', 'source', 'target', 'repo', 'issue', 'tier', 'harness', 'model', 'outcome', 'case', ...COUNT]);
   for (const k of Object.keys(e)) if (!known.has(k)) p.push(`unknown field ${k}`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date ?? '')) p.push('date must be YYYY-MM-DD');
   if (!SOURCES.includes(e.source ?? 'run')) p.push(`source must be one of ${SOURCES.join(', ')}`);
@@ -40,7 +40,8 @@ export function lineProblems(e) {
   if (e.repo != null && !/^[\w.-]+\/[\w.-]+$/.test(e.repo)) p.push('repo must be owner/name');
   if (!Number.isInteger(e.issue) || e.issue < 1) p.push('issue must be a number');
   if (!TIERS.includes(e.tier)) p.push(`tier must be one of ${TIERS.join(', ')}`);
-  if (e.model != null && !/^[\w.-]+$/.test(e.model)) p.push('model must be a model id');
+  if (e.harness != null && !/^[a-z0-9-]+$/.test(e.harness)) p.push('harness must be a name in ops/harnesses.json');
+  if (e.model != null && !/^[\w.:/-]+$/.test(e.model)) p.push('model must be a model id');
   if (!OUTCOMES.includes(e.outcome)) p.push(`outcome must be one of ${OUTCOMES.join(', ')}`);
   if (e.case != null && !/^[\w.-]+$/.test(e.case)) p.push('case must be a case id');
   for (const k of COUNT) if (e[k] != null && !(Number.isFinite(e[k]) && e[k] >= 0)) p.push(`${k} must be a number`);

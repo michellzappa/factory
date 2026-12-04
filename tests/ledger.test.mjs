@@ -61,3 +61,8 @@ test('the CLI appends and reports from FACTORY_LEDGER', () => {
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /\| small \| 1 \| 1 \| 100% \| 0% \| 10 \| 0 \|/);
 });
+
+test('lineProblems: harness and a provider/model:level id are valid', () => {
+  assert.deepEqual(lineProblems({ date: '2026-12-04', target: 'headroom', issue: 3, tier: 'deep', harness: 'pi', model: 'minimax/MiniMax-M4:high', outcome: 'merged' }), []);
+  assert.match(lineProblems({ date: '2026-12-04', target: 'headroom', issue: 3, tier: 'deep', harness: 'Pi X', outcome: 'merged' })[0], /harness/);
+});

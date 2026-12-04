@@ -23,9 +23,48 @@ The block below is the machine-readable part of this section. `tools/factory-sta
 {
   "public": true,
   "tracker": "michellzappa/headroom",
-  "issueRepos": ["michellzappa/headroom"],
+  "issueRepos": [
+    "michellzappa/headroom"
+  ],
+  "codeRepos": [],
   "milestonesDoc": "docs/MILESTONES.md",
-  "labels": { "security": "security" }
+  "labels": {
+    "needs-decision": "needs-decision",
+    "ready-for-human": "ready-for-human",
+    "security": "security",
+    "workflow": []
+  },
+  "first": [],
+  "branchPrefix": "factory/",
+  "shipPath": "pr",
+  "mergeMethod": "squash",
+  "worktrees": {
+    "michellzappa/headroom": "~/Dev/.factory/headroom"
+  },
+  "gates": [
+    {
+      "match": "^host/",
+      "gate": "cd host && T=$(mktemp -d) && HOME=\"$T\" python3 -m unittest discover -p \"test_*.py\""
+    },
+    {
+      "match": ".",
+      "gate": "./scripts/check-glossary-copy.sh"
+    }
+  ],
+  "workspace": "hq",
+  "report": {
+    "channel": "workspace",
+    "fallback": "~/Dev/factory-reports/<target>-<YYYY-MM-DD>.md"
+  },
+  "modelFloor": {
+    "code": "standard",
+    "docs": "small"
+  },
+  "budget": {
+    "issues": 6,
+    "hours": 3,
+    "tracks": 1
+  }
 }
 ```
 
@@ -173,7 +212,7 @@ deploy`; no `/health`; no uptime row. See the adoption issue.
 
 ## Questions
 
-Starlings HQ `ask_decision`. Headroom has no workspace of its own.
+Workspace `hq` (hq.starlings.work). Headroom has no workspace of its own.
 
 ## Report
 

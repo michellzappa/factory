@@ -1,0 +1,197 @@
+// Checks that every target playbook has the same shape (standards/factory.md
+// §11): the same `## ` sections in the same order, and a `json
+// factory-target` block with the same fields and types. It also refuses
+// harness-only tool names in the playbooks and the factory standard, and a
+// schedule budget that differs from the target's budget.
+//
+// Usage: node tools/targets-lint.mjs            the offline checks (CI runs these)
+//        node tools/targets-lint.mjs --live     also: the labels exist in each issue repo, and each
+//                                               issue repo's AGENTS.md points at the factory and its playbook (gh)
+//        node tools/targets-lint.mjs --json     the result as JSON
+// Exit 1 on a problem. Node built-ins only.
+
+import { execFileSync } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** The sections of a target playbook, in order (standards/factory.md §11). */
+export const SECTIONS = [
+  'Trigger words', 'Repos', 'Platforms', 'Labels', 'Milestones', 'Queue', 'Worktrees', 'Gate', 'Ship path',
+  'Deploy and release', 'Versioning', 'Store', 'Site', 'Changelog', 'Feedback', 'Telemetry', 'Operations',
+  'Privacy', 'House documents', 'Questions', 'Report', 'Budget', 'Model floor', 'Intake', 'Never',
+];
+
+const TIERS = ['small', 'standard', 'deep'];
+const ROLES = ['needs-decision', 'ready-for-human', 'security', 'workflow'];
+const REPO = /^[\w.-]+\/[\w.-]+$/;
+const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isStrList = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string');
+
+/** The fields of a factory-target block: name -> check that returns a problem or null. */
+export const FIELDS = {
+  public: (v) => (typeof v === 'boolean' ? null : 'must be true or false (true only when every repo is public)'),
+  tracker: (v) => (typeof v === 'string' && REPO.test(v) ? null : 'must be owner/repo'),
+  issueRepos: (v, t) => (isStrList(v) && v.every((r) => REPO.test(r)) && v[0] === t.tracker ? null : 'must list owner/repo, the tracker first'),
+  codeRepos: (v) => (isStrList(v) && v.every((r) => REPO.test(r)) ? null : 'must list owner/repo (can be empty)'),
+  milestonesDoc: (v) => (typeof v === 'string' && v.endsWith('.md') ? null : 'must be the path of a .md file'),
+  labels: (v) => {
+    if (!isObj(v)) return 'must be an object';
+    const keys = Object.keys(v).sort().join(',');
+    if (keys !== [...ROLES].sort().join(',')) return `must have exactly ${ROLES.join(', ')}`;
+    if (!isStrList(v.workflow)) return 'workflow must be a list of labels';
+    return ['needs-decision', 'ready-for-human', 'security'].every((k) => typeof v[k] === 'string' && v[k]) ? null : 'each role needs a label';
+  },
+  first: (v) => (isStrList(v) ? null : 'must be a list of labels (can be empty)'),
+  branchPrefix: (v) => (typeof v === 'string' && /[/-]$/.test(v) ? null : 'must end with / or -'),
+  shipPath: (v) => (['pr', 'land-queue'].includes(v) ? null : 'must be pr or land-queue'),
+  mergeMethod: (v, t) => {
+    if (t.shipPath === 'land-queue') return v === 'land-queue' ? null : 'must be land-queue for a land queue';
+    return ['squash', 'merge', 'rebase'].includes(v) ? null : 'must be squash, merge or rebase';
+  },
+  worktrees: (v, t) => {
+    if (!isObj(v)) return 'must map owner/repo to a path';
+    for (const [r, p] of Object.entries(v)) if (!REPO.test(r) || typeof p !== 'string' || !/^(~\/|\/)/.test(p)) return `${r}: must be owner/repo to an absolute or ~/ path`;
+    const missing = [...t.issueRepos ?? [], ...t.codeRepos ?? []].filter((r) => !(r in v));
+    return missing.length ? `no worktree for ${missing.join(', ')}` : null;
+  },
+  gates: (v) => {
+    if (!Array.isArray(v) || !v.length) return 'must list at least one gate rule';
+    for (const [i, g] of v.entries()) {
+      if (!isObj(g) || typeof g.match !== 'string') return `[${i}]: needs match`;
+      try { new RegExp(g.match); } catch { return `[${i}]: match is not a regular expression`; }
+      if (g.gate !== null && typeof g.gate !== 'string') return `[${i}]: gate must be a command or null (CI only)`;
+      if (g.gate === null && typeof g.ci !== 'string') return `[${i}]: a null gate needs ci (what CI checks)`;
+    }
+    return null;
+  },
+  workspace: (v) => (typeof v === 'string' && /^[a-z0-9-]+$/.test(v) ? null : 'must be a Starlings workspace slug (<slug>.starlings.work)'),
+  report: (v) => (isObj(v) && v.channel === 'workspace' && typeof v.fallback === 'string' && v.fallback.includes('<target>') ? null : 'must be { channel: "workspace", fallback: a path with <target> }'),
+  modelFloor: (v) => (isObj(v) && TIERS.includes(v.code) && TIERS.includes(v.docs) && Object.keys(v).length === 2 ? null : `must be { code, docs }, each one of ${TIERS.join(', ')}`),
+  budget: (v) => (isObj(v) && Number.isInteger(v.issues) && v.issues > 0 && v.hours > 0 && Number.isInteger(v.tracks) && v.tracks > 0 ? null : 'must be { issues, hours, tracks }, each > 0'),
+};
+const OPTIONAL = new Set(['toolchains', 'skipMilestones']);
+
+/** Names that only one harness has. RUN.md and the standard speak of capabilities, not these. */
+export const BANNED = [
+  [/AskUserQuestion/, 'AskUserQuestion (a Claude Code tool)'],
+  [/\bAgent tool\b/, 'the Agent tool (Claude Code)'],
+  [/\bsubagents?\b/i, 'subagent (say "a separate session" or "the build step")'],
+  [/\b(haiku|sonnet|opus)\b/i, 'a Claude model name (say the tier: small, standard, deep)'],
+  [/\bask_decision\b/, 'ask_decision (a connector tool; say "queue the question", RUN.md says how)'],
+  [/\btasks_[a-z_]+\b/, 'a septena-tasks connector tool name'],
+  [/factory-day/, 'the factory-day Claude skill (RUN.md is the procedure)'],
+];
+
+const sections = (md) => [...md.matchAll(/^## (.+)$/gm)].map((m) => m[1].trim());
+const block = (md) => /```json factory-target\n([\s\S]*?)\n```/.exec(md)?.[1];
+
+/** The problems of one playbook. Pure. */
+export function lintTarget(name, md) {
+  const p = [];
+  const s = sections(md);
+  if (s.join('|') !== SECTIONS.join('|')) {
+    const missing = SECTIONS.filter((x) => !s.includes(x));
+    const extra = s.filter((x) => !SECTIONS.includes(x));
+    p.push(`sections differ from the skeleton${missing.length ? `; missing: ${missing.join(', ')}` : ''}${extra.length ? `; extra: ${extra.join(', ')}` : ''}${!missing.length && !extra.length ? '; wrong order' : ''}`);
+  }
+  if (!md.startsWith(`# Target: `)) p.push('first line must be "# Target: <Name>"');
+  const raw = block(md);
+  if (!raw) return [...p, 'no ```json factory-target block'];
+  let t;
+  try { t = JSON.parse(raw); } catch (e) { return [...p, `factory-target is not JSON: ${e.message}`]; }
+  for (const [k, check] of Object.entries(FIELDS)) {
+    if (!(k in t)) { p.push(`factory-target: missing ${k}`); continue; }
+    const e = check(t[k], t);
+    if (e) p.push(`factory-target.${k}: ${e}`);
+  }
+  for (const k of Object.keys(t)) if (!(k in FIELDS) && !OPTIONAL.has(k)) p.push(`factory-target: unknown field ${k}`);
+  p.push(...banned(md));
+  return p;
+}
+
+/** One line per harness-only name in a text. */
+export function banned(text) {
+  const out = [];
+  text.split('\n').forEach((line, i) => {
+    for (const [re, what] of BANNED) if (re.test(line)) out.push(`line ${i + 1}: ${what}`);
+  });
+  return out;
+}
+
+/** Schedule budget hours must equal the target's budget hours. */
+export function scheduleProblems(schedule, targets) {
+  const p = [];
+  for (const r of schedule.runs) {
+    const t = targets[r.target];
+    if (t?.budget && r.budgetHours !== t.budget.hours) p.push(`ops/schedule.json ${r.target}: budgetHours ${r.budgetHours} differs from targets/${r.target}.md budget.hours ${t.budget.hours}`);
+  }
+  return p;
+}
+
+// ---------- live checks ----------
+
+/** The labels every issue repo needs (standards/factory.md §3). */
+export function requiredLabels(t) {
+  return [
+    'ready-for-agent', t.labels['needs-decision'], t.labels['ready-for-human'], 'blocked', 'wontfix',
+    'agent:building', 'agent:review', 'agent:failed', 'model:small', 'model:standard', 'model:deep',
+    'priority:p1', 'priority:p2', 'priority:p3', t.labels.security, ...t.labels.workflow, ...t.first,
+  ];
+}
+
+/** Whether an AGENTS.md points at the factory and at this target's playbook. */
+export function agentsPointer(text, name) {
+  const factory = /michellzappa\/factory|~\/Dev\/factory/.test(text);
+  const playbook = new RegExp(`targets/${name}\\.md`).test(text);
+  return { factory, playbook };
+}
+
+const gh = (args) => execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
+
+function live(name, t) {
+  const p = [];
+  for (const repo of t.issueRepos) {
+    let have;
+    try { have = new Set(gh(['label', 'list', '-R', repo, '--limit', '500', '--json', 'name', '-q', '.[].name']).split('\n').filter(Boolean)); }
+    catch (e) { p.push(`${repo}: cannot list labels (${String(e.stderr || e.message).trim().split('\n')[0]})`); continue; }
+    const missing = requiredLabels(t).filter((l) => !have.has(l));
+    if (missing.length) p.push(`${repo}: missing labels ${missing.join(', ')}`);
+  }
+  // The issue repos only: an agent starts a run there. Code repos are read during the work.
+  for (const repo of t.issueRepos) {
+    let text = '';
+    try { text = Buffer.from(gh(['api', `repos/${repo}/contents/AGENTS.md`, '-q', '.content']), 'base64').toString('utf8'); }
+    catch { p.push(`${repo}: no AGENTS.md`); continue; }
+    const a = agentsPointer(text, name);
+    if (!a.factory || !a.playbook) p.push(`${repo}: AGENTS.md does not point at ${[!a.factory && 'the factory repo', !a.playbook && `targets/${name}.md`].filter(Boolean).join(' or ')}`);
+  }
+  return p;
+}
+
+function main(argv) {
+  const files = readdirSync(join(ROOT, 'targets')).filter((f) => f.endsWith('.md')).sort();
+  const result = {};
+  const blocks = {};
+  for (const f of files) {
+    const name = f.slice(0, -3);
+    const md = readFileSync(join(ROOT, 'targets', f), 'utf8');
+    result[name] = lintTarget(name, md);
+    try { blocks[name] = JSON.parse(block(md)); } catch { /* reported */ }
+  }
+  const std = banned(readFileSync(join(ROOT, 'standards', 'factory.md'), 'utf8')).map((l) => `standards/factory.md ${l}`);
+  const run = banned(readFileSync(join(ROOT, 'RUN.md'), 'utf8')).map((l) => `RUN.md ${l}`);
+  const sched = scheduleProblems(JSON.parse(readFileSync(join(ROOT, 'ops', 'schedule.json'), 'utf8')), blocks);
+  if (argv.includes('--live')) for (const [name, t] of Object.entries(blocks)) if (!result[name].length) result[name].push(...live(name, t));
+  const general = [...std, ...run, ...sched];
+  if (argv.includes('--json')) console.log(JSON.stringify({ targets: result, general }, null, 2));
+  else {
+    for (const [name, p] of Object.entries(result)) console.log(p.length ? `${name}: FAIL\n${p.map((x) => `  - ${x}`).join('\n')}` : `${name}: ok`);
+    console.log(general.length ? `general: FAIL\n${general.map((x) => `  - ${x}`).join('\n')}` : 'general: ok');
+  }
+  if (general.length || Object.values(result).some((p) => p.length)) process.exitCode = 1;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2));
