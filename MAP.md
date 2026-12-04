@@ -20,7 +20,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Milestones and the milestone review | St, Bi, He, Se (`docs/ROADMAP.md`) | St (`docs/MILESTONES.md`) | next (factory) |
 | Decisions: ADRs for hard-to-undo choices, specs for features | Bi (numbered ADRs), Se (`*_SPEC.md`), St (`docs/`) | Bi | candidate |
 | Questions to mz queue as Starlings decisions, not chat | St, Bi, Se | | next (factory) |
-| Feature map and platform parity matrix | St, Se, Bi | Bi (`platform-parity.md`, generated feature map) | candidate |
+| Feature map and platform parity matrix | St, Se, Bi | Bi (`platform-parity.md`, generated feature map) | **standard** ([feature-map](standards/feature-map.md)) |
 | Glossary and retired terms, checked in CI | He, St, Se | He (`check-glossary-copy.sh`) | candidate |
 
 ## 2. Agent operations

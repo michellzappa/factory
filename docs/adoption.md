@@ -22,13 +22,14 @@ Not every standard fits every app. The tier says which ones apply.
 ## 2. Service apps (targets today)
 
 <!-- adoption:start -->
-Generated 2026-12-03 by `node tools/adoption.mjs --write`. A link is an open adoption issue: the gap. "done" means the adoption issue is closed. "—" means no adoption issue: the app follows the standard, or the standard does not apply.
+Generated 2026-12-04 by `node tools/adoption.mjs --write`. A link is an open adoption issue: the gap. "done" means the adoption issue is closed. "—" means no adoption issue: the app follows the standard, or the standard does not apply.
 
 | Standard | Starlings | Septena | Bipe | Headroom |
 |---|---|---|---|---|
 | alerts | — | — | — | — |
 | changelog | — | — | — | — |
 | factory | — | — | — | — |
+| feature-map | — | — | — | — |
 | feedback | [#1436](https://github.com/envisioning/starlings/issues/1436) | [#1190](https://github.com/septena/septena/issues/1190) | [#1632](https://github.com/bipe-chat/bipe/issues/1632) | [#49](https://github.com/michellzappa/headroom/issues/49) |
 | gates | [#1435](https://github.com/envisioning/starlings/issues/1435) | [#1144](https://github.com/septena/septena/issues/1144), [site#227](https://github.com/septena/site/issues/227) | [#1631](https://github.com/bipe-chat/bipe/issues/1631) | [#48](https://github.com/michellzappa/headroom/issues/48) |
 | house | [#1442](https://github.com/envisioning/starlings/issues/1442) | [#1203](https://github.com/septena/septena/issues/1203) | [#1639](https://github.com/bipe-chat/bipe/issues/1639) | [#57](https://github.com/michellzappa/headroom/issues/57) |
@@ -47,7 +48,7 @@ Open security issues (each target's security label):
 |---|---|---|
 | Starlings | 54 | [envisioning/starlings](https://github.com/envisioning/starlings/issues?q=is%3Aissue+is%3Aopen+label%3Aarea%3Asecurity) |
 | Septena | 1 | [septena/septena](https://github.com/septena/septena/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity), [septena/site](https://github.com/septena/site/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
-| Bipe | 181 | [bipe-chat/bipe](https://github.com/bipe-chat/bipe/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
+| Bipe | 180 | [bipe-chat/bipe](https://github.com/bipe-chat/bipe/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
 | Headroom | 0 | [michellzappa/headroom](https://github.com/michellzappa/headroom/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
 <!-- adoption:end -->
 

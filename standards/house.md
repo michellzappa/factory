@@ -74,8 +74,9 @@ In the repo, by the other standards: the store listing file
 ([store.md](store.md)), the changelog ([changelog.md](changelog.md)), the
 data register ([privacy.md](privacy.md)), and:
 
-- A product facts file with the status of each feature
-  (`ships`, `partial`, `planned`). [B] (`parity.json`, `product.json`) [Se]
+- A product facts file with the status of each feature on each surface
+  (`ships`, `partial`, `planned`, `no`): the feature map, `features.json`
+  ([feature-map.md](feature-map.md)). [B] (`parity.json`, `product.json`) [Se]
   (feature map)
 - A glossary or UI string source with a copy check. [He]
   (`check-glossary-copy.sh`) [St] (`check-copy.mjs`)

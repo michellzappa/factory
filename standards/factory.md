@@ -157,17 +157,20 @@ has no open issues. It comes before any other work in the run.
    that says why.
 3. Read the gates. For each closed gate, check whether its evidence exists.
    If it does, ask mz in the report to open it.
-4. Revise the next two milestones and `Later` against current code: close
+4. If the target has a feature map, run `node vendor/factory/features.mjs
+   --gaps` ([feature-map.md](feature-map.md)). Check that each `partial` and
+   `planned` ref is an open issue with a milestone.
+5. Revise the next two milestones and `Later` against current code: close
    what is done, move what is not a dependency of an exit test to `Later`,
    pull launch work out of `Later`, rewrite an exit test that no longer
    matches the product (in the document and the GitHub description).
-5. Read the run ledger: `node ~/Dev/factory/tools/ledger.mjs report
+6. Read the run ledger: `node ~/Dev/factory/tools/ledger.mjs report
    <target> --since <last review date>` (§8, ledger). When a tier merges
    first try less than half the time, or a lower tier merges as well as the
    one above it, propose a move of the tier boundaries (§3) as a PR on the
    factory repo. Put the table in the report.
-6. Run the target's extra review steps (§11).
-7. Put the result in the report: what closed, what moved, which exit test
+7. Run the target's extra review steps (§11).
+8. Put the result in the report: what closed, what moved, which exit test
    changed, which gate has evidence, the new active milestone and its open
    count, and the ledger table.
 
@@ -252,6 +255,11 @@ Order:
 
 `--report-skeleton` prints the §10 report headings with the counts filled
 in. Start the report from it.
+
+If the target has a feature map, run `node vendor/factory/features.mjs --gaps`
+([feature-map.md](feature-map.md)) once per run. A `partial` or `planned`
+row names the issue that closes it. Use the list to check the issues you
+pick.
 
 ## 8. Work an issue
 
