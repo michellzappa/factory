@@ -278,8 +278,10 @@ pick.
 1. Add `agent:building`.
 2. Re-locate every file and line against current `origin/main`. Bodies go
    stale. Check `git log` in case it is fixed already.
-3. Build it on every platform the target ships (parity), or say in the PR
-   why a platform has none.
+3. Build it on every platform the target ships (parity), as
+   [every-platform.md](every-platform.md) says: update the feature rows, and
+   set a surface that cannot follow to `partial` or `planned` with an issue.
+   Add `Parity: none` to the PR body when no feature changes.
 4. Add one changelog update file per visible change
    ([changelog.md](changelog.md) §1). A change nobody sees gets
    `Changelog: none` in the PR body.

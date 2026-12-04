@@ -45,7 +45,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Registries: one source, generated per platform | Se (`registry/`), Bi (`bipe-shared` generators), St (`gen-swift-registries`) | Se | candidate |
 | Shared wire contracts and compat checks across clients | St (`packages/contracts`, `check-wire-compat`), Bi (`bipe-shared/api`, test vectors) | St | candidate |
 | Design tokens and design lint | Se (`registry/tokens.json`, `lint-design`), Bi (`bipe-shared/design`) | Se | candidate |
-| A change ships on every platform (Mac, iPhone, iPad, Android, web, Windows) | all | Bi | candidate |
+| A change ships on every platform (Mac, iPhone, iPad, Android, web, Windows) | all | Bi | **standard** ([every-platform](standards/every-platform.md)) |
 | Localization with parity checks | St (`check-l10n-literals`), Se (`registry/l10n`, site `check-l10n-parity`), Bi (pt-BR first) | Se | candidate |
 | Accessibility checks | Bi (`bipe-app/tools/a11y.mjs`), Se (`lint-row-tap-targets`) | Bi | candidate |
 | Zero or few dependencies; XcodeGen for Apple; pnpm for web | all | | candidate |
