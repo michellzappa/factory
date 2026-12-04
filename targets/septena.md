@@ -19,6 +19,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
 
 ```json factory-target
 {
+  "public": false,
   "tracker": "septena/septena",
   "issueRepos": ["septena/septena", "septena/site"],
   "codeRepos": [],

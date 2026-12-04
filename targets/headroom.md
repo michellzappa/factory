@@ -21,6 +21,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
 
 ```json factory-target
 {
+  "public": true,
   "tracker": "michellzappa/headroom",
   "issueRepos": ["michellzappa/headroom"],
   "milestonesDoc": "docs/MILESTONES.md",

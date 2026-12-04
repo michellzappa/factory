@@ -1,12 +1,14 @@
 // The factory scheduler (standards/factory.md §12.20, §13.4). One LaunchAgent
 // on mz-mini (`work.mz.factory-cron`) calls this file every 15 minutes. It
 // pulls ~/Dev/factory, reads ops/schedule.json, and starts the run that is
-// due: `claude -p` headless with the factory-day skill and the target.
+// due: the run's harness (ops/harnesses.json) headless, with a prompt that
+// says "read RUN.md, target X".
 //
 // Usage: node tools/factory-cron.mjs              one tick: start the due run, if any, and wait for it
 //        node tools/factory-cron.mjs --status     each run: schedule, last start, last outcome, next due
 //        node tools/factory-cron.mjs --check      validate ops/schedule.json (exit 1 on a problem)
 //        node tools/factory-cron.mjs --run <t>    start target <t> now (takes the lock, ignores the clock)
+//        node tools/factory-cron.mjs --dry-run [--harness <h>|all]   print the command of each run; start nothing
 //        node tools/factory-cron.mjs --install    write the LaunchAgent plist and load it (idempotent)
 //        node tools/factory-cron.mjs --pause      stop starting runs on this machine (a local flag)
 //        node tools/factory-cron.mjs --resume     remove the local flag
@@ -34,13 +36,14 @@ import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSyn
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readTarget } from './factory-state.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const LABEL = 'work.mz.factory-cron';
 export const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-export const MODELS = ['haiku', 'sonnet', 'opus'];
+export const TIERS = ['small', 'standard', 'deep'];
 const WEEK = 7 * 1440;
-const RUN_KEYS = new Set(['target', 'time', 'days', 'budgetHours', 'model', 'cwd', 'enabled', 'note']);
+const RUN_KEYS = new Set(['target', 'time', 'days', 'budgetHours', 'harness', 'tier', 'allowPrivate', 'cwd', 'enabled', 'note']);
 const TOP_KEYS = new Set(['timezone', 'paused', 'gapMinutes', 'graceMinutes', 'runs']);
 
 export const home = () => process.env.FACTORY_CRON_HOME || join(homedir(), '.factory', 'cron');
@@ -51,8 +54,12 @@ const hhmm = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
 
 // ---------- schedule ----------
 
-/** The problems of a schedule; [] when it is valid. `targets` lists the names in targets/. */
-export function validate(s, targets) {
+/**
+ * The problems of a schedule; [] when it is valid. `targets` lists the names
+ * in targets/. `harnesses` is ops/harnesses.json. `isPublic(target)` says
+ * whether every repo of the target is public.
+ */
+export function validate(s, targets, harnesses = loadHarnesses(), isPublic = () => false) {
   const p = [];
   if (typeof s !== 'object' || s === null || Array.isArray(s)) return ['schedule is not a JSON object'];
   for (const k of Object.keys(s)) if (!TOP_KEYS.has(k)) p.push(`unknown field ${k}`);
@@ -77,7 +84,15 @@ export function validate(s, targets) {
     if (!Array.isArray(r.days) || r.days.length === 0 || r.days.some((d) => !DAYS.includes(d)) || new Set(r.days).size !== r.days.length)
       p.push(`${at}: days must be a list of ${DAYS.join(', ')} without repeats`);
     if (typeof r.budgetHours !== 'number' || !(r.budgetHours > 0) || r.budgetHours > 12) p.push(`${at}: budgetHours must be > 0 and <= 12`);
-    if (!MODELS.includes(r.model)) p.push(`${at}: model must be one of ${MODELS.join(', ')}`);
+    const h = harnesses[r.harness];
+    if (!h || r.harness.startsWith('_')) p.push(`${at}: harness must be one of ${harnessNames(harnesses).join(', ')} (ops/harnesses.json)`);
+    if (r.tier != null && !TIERS.includes(r.tier)) p.push(`${at}: tier must be one of ${TIERS.join(', ')}`);
+    if (r.allowPrivate != null && typeof r.allowPrivate !== 'boolean') p.push(`${at}: allowPrivate must be true or false`);
+    if (h && r.enabled === true) {
+      if (!h.verified) p.push(`${at}: harness ${r.harness} is not verified (ops/harnesses.json); an enabled run needs a verified harness`);
+      if (h.privateCode === false && !isPublic(r.target) && r.allowPrivate !== true)
+        p.push(`${at}: harness ${r.harness} sends code to ${h.provider}, and ${r.target} has private repos; only mz sets allowPrivate`);
+    }
     if (typeof r.cwd !== 'string' || !/^(~\/|\/)/.test(r.cwd)) p.push(`${at}: cwd must be an absolute or ~/ path`);
     if (typeof r.enabled !== 'boolean') p.push(`${at}: enabled must be true or false`);
     if (r.note != null && typeof r.note !== 'string') p.push(`${at}: note must be text`);
@@ -115,6 +130,20 @@ export function loadSchedule(root = ROOT) {
 
 export function targetNames(root = ROOT) {
   return readdirSync(join(root, 'targets')).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
+}
+
+export function loadHarnesses(root = ROOT) {
+  return JSON.parse(readFileSync(join(root, 'ops', 'harnesses.json'), 'utf8'));
+}
+export const harnessNames = (h) => Object.keys(h).filter((k) => !k.startsWith('_'));
+
+/** Whether every repo of a target is public: `public` in its factory-target block. */
+export function targetIsPublic(name, root = ROOT) {
+  try {
+    return readTarget(readFileSync(join(root, 'targets', `${name}.md`), 'utf8'), name).public === true;
+  } catch {
+    return false;
+  }
 }
 
 // ---------- clock ----------
@@ -234,10 +263,10 @@ export function releaseLock(dir, pid = process.pid) {
 
 // ---------- the run ----------
 
-/** The prompt of a run. Same words as the old Claude app tasks, plus unreported events. */
-export function prompt(target, events = []) {
+/** The prompt of a run: the same for every harness, plus unreported events. */
+export function prompt(target, events = [], harness = 'claude') {
   const lines = [
-    `Run the \`factory-day\` skill with target \`${target}\`. Read ~/.claude/skills/factory-day/SKILL.md and follow it exactly: it pulls ~/Dev/factory and loads standards/factory.md and targets/${target}.md. Those files are the rules. Nobody is watching: never use AskUserQuestion. End with the morning report the standard describes.`,
+    `Factory run, target \`${target}\`, harness \`${harness}\`. Run \`git -C ~/Dev/factory pull --ff-only\`, then read ~/Dev/factory/RUN.md and do every step in it for target \`${target}\`. RUN.md and the files it names are the rules. Nobody is watching: never ask a question in this session; queue it on the issue as RUN.md says. End with the morning report.`,
     '',
     'tools/factory-cron.mjs started this run (standards/factory.md §13).',
   ];
@@ -248,14 +277,67 @@ export function prompt(target, events = []) {
   return lines.join('\n');
 }
 
-/** The claude arguments of a run. permission-mode auto is what the Claude app tasks used. */
-export function claudeArgs(run, text) {
-  return ['-p', text, '--model', run.model, '--permission-mode', 'auto', '--output-format', 'stream-json', '--verbose'];
+/** The model id of a run: the harness's model for the run's tier (default standard). */
+export function modelOf(run, harnesses) {
+  return harnesses[run.harness].tiers[run.tier ?? 'standard'];
 }
 
-/** The outcome of a finished run: 'ok', 'failed' or 'timeout', and a detail. */
-export function outcome({ code, signal, timedOut, tail }) {
+/** The argument list of a run, from the harness's args template. */
+export function harnessArgs(run, harnesses, text) {
+  const model = modelOf(run, harnesses);
+  return harnesses[run.harness].args.map((a) => (a === '{prompt}' ? text : a.replaceAll('{model}', model)));
+}
+
+/** The binary of a harness on this machine: the first `bin` entry that exists. */
+export function findBin(h, exists = existsSync) {
+  const env = process.env[`FACTORY_${String(h.name ?? '').toUpperCase()}`];
+  if (env) return { path: env, found: exists(env) };
+  for (const b of h.bin) {
+    if (b.includes('/')) {
+      const p = expand(b);
+      if (exists(p)) return { path: p, found: true };
+      continue;
+    }
+    for (const dir of (process.env.PATH ?? '').split(':')) {
+      const p = join(dir, b);
+      if (dir && exists(p)) return { path: p, found: true };
+    }
+    return { path: b, found: false };
+  }
+  return { path: expand(h.bin[0]), found: false };
+}
+
+const shq = (a) => (/^[\w@%+=:,./~-]+$/.test(a) ? a : `'${a.replaceAll("'", "'\\''")}'`);
+
+/** One dry-run line per run and harness: what the scheduler would start, and where. */
+export function dryRun(schedule, harnesses, { harness = null, exists = existsSync, isPublic = () => false } = {}) {
+  const out = [];
+  for (const run of schedule.runs) {
+    const names = harness === 'all' ? harnessNames(harnesses) : [harness ?? run.harness];
+    for (const name of names) {
+      const h = harnesses[name];
+      if (!h) { out.push(`${run.target} [${name}]: unknown harness`); continue; }
+      const r = { ...run, harness: name };
+      const bin = findBin({ ...h, name }, exists);
+      const flags = [
+        name === run.harness ? 'scheduled' : 'alternative',
+        run.enabled && !schedule.paused ? 'enabled' : schedule.paused ? 'paused' : 'disabled',
+        h.verified ? 'verified' : 'NOT verified',
+        bin.found ? '' : 'binary not on this machine',
+        h.privateCode === false && !isPublic(run.target) && run.allowPrivate !== true ? `private target, ${h.provider} not allowed` : '',
+      ].filter(Boolean).join(', ');
+      out.push(`${run.target} [${name}, tier ${run.tier ?? 'standard'} = ${modelOf(r, harnesses)}] (${flags})`);
+      out.push(`  cd ${run.cwd} && ${[bin.path, ...harnessArgs(r, harnesses, '<prompt>')].map(shq).join(' ')}`);
+    }
+  }
+  return out;
+}
+
+/** The outcome of a finished run: 'ok', 'failed' or 'timeout', and a detail. `kind` is the harness's output. */
+export function outcome({ code, signal, timedOut, tail }, kind = 'claude-stream-json') {
   if (timedOut) return { outcome: 'timeout', detail: `stopped at the hard limit${signal ? ` (${signal})` : ''}` };
+  if (kind === 'pi-json') return piOutcome(code, signal, tail);
+  if (kind !== 'claude-stream-json') return code === 0 ? { outcome: 'ok', detail: 'exit 0' } : { outcome: 'failed', detail: `exit ${code ?? signal}` };
   let result = null;
   for (const line of String(tail).split('\n').reverse()) {
     if (!line.includes('"type":"result"')) continue;
@@ -265,6 +347,22 @@ export function outcome({ code, signal, timedOut, tail }) {
   if (!result) return { outcome: 'failed', detail: 'exit 0 but no result line' };
   if (result.is_error) return { outcome: 'failed', detail: `result ${result.subtype ?? 'error'}` };
   return { outcome: 'ok', detail: `${result.num_turns ?? '?'} turns, $${(result.total_cost_usd ?? 0).toFixed(2)}` };
+}
+
+/** pi --mode json: the run ends with agent_settled; the last assistant message_end says how. */
+function piOutcome(code, signal, tail) {
+  let settled = null;
+  let last = null;
+  for (const line of String(tail).split('\n').reverse()) {
+    if (!settled && line.includes('"type":"agent_settled"')) try { settled = JSON.parse(line); } catch { /* cut line */ }
+    if (!last && line.includes('"type":"message_end"') && line.includes('"role":"assistant"')) try { last = JSON.parse(line).message; } catch { /* cut line */ }
+    if (settled && last) break;
+  }
+  if (code !== 0) return { outcome: 'failed', detail: `exit ${code ?? signal}` };
+  if (!settled) return { outcome: 'failed', detail: 'exit 0 but no agent_settled line' };
+  if (settled.aborted) return { outcome: 'failed', detail: 'aborted' };
+  if (last?.stopReason === 'error') return { outcome: 'failed', detail: `stop error${last.errorMessage ? `: ${String(last.errorMessage).slice(0, 80)}` : ''}` };
+  return { outcome: 'ok', detail: `stop ${last?.stopReason ?? '?'}` };
 }
 
 function readState(dir) {
@@ -306,14 +404,14 @@ function tail(file, bytes = 65536) {
   } catch { return ''; }
 }
 
-const CLAUDE = () => process.env.FACTORY_CLAUDE || join(homedir(), '.local', 'bin', 'claude');
-
-async function startRun(dir, state, schedule, run, slot) {
+async function startRun(dir, state, schedule, run, slot, harnesses) {
   const now = localParts(new Date(), schedule.timezone);
   mkdirSync(join(dir, 'logs'), { recursive: true });
   const logFile = join(dir, 'logs', `${now.date}-${run.target}.log`);
   const events = state.events ?? [];
-  const text = prompt(run.target, events);
+  const text = prompt(run.target, events, run.harness);
+  const h = harnesses[run.harness];
+  const bin = findBin({ ...h, name: run.harness });
   const cwd = expand(run.cwd);
   if (!existsSync(cwd)) {
     record(state, run.target, { lastSlot: slot.endsWith(' manual') ? state.runs?.[run.target]?.lastSlot : slot, lastStart: new Date().toISOString(), lastOutcome: 'failed', lastDetail: `no folder ${run.cwd}` });
@@ -325,11 +423,11 @@ async function startRun(dir, state, schedule, run, slot) {
   record(state, run.target, { lastSlot, lastStart: new Date().toISOString(), lastOutcome: 'running', lastDetail: '', log: logFile });
   state.events = [];
   writeState(dir, state);
-  log(`${run.target}: start slot ${slot}, model ${run.model}, log ${logFile}`);
+  log(`${run.target}: start slot ${slot}, harness ${run.harness}, model ${modelOf(run, harnesses)}, log ${logFile}`);
 
   const fd = openSync(logFile, 'a');
   const limitMs = (run.budgetHours * 60 + schedule.gapMinutes) * 60_000;
-  const child = spawn(CLAUDE(), claudeArgs(run, text), { cwd, stdio: ['ignore', fd, fd], env: process.env });
+  const child = spawn(bin.path, harnessArgs(run, harnesses, text), { cwd, stdio: ['ignore', fd, fd], env: process.env });
   let timedOut = false;
   const timer = setTimeout(() => {
     timedOut = true;
@@ -342,7 +440,7 @@ async function startRun(dir, state, schedule, run, slot) {
   });
   clearTimeout(timer);
   closeSync(fd);
-  const o = outcome({ code, signal, timedOut, tail: tail(logFile) });
+  const o = outcome({ code, signal, timedOut, tail: tail(logFile) }, h.output);
   const after = readState(dir);
   record(after, run.target, { lastEnd: new Date().toISOString(), lastOutcome: o.outcome, lastDetail: o.detail });
   if (o.outcome !== 'ok') event(after, { target: run.target, kind: o.outcome, detail: o.detail, slot });
@@ -357,7 +455,7 @@ function pull() {
 
 function checkedSchedule() {
   const s = loadSchedule();
-  const p = validate(s, targetNames());
+  const p = validate(s, targetNames(), loadHarnesses(), (t) => targetIsPublic(t));
   if (p.length) throw new Error(`ops/schedule.json is invalid:\n- ${p.join('\n- ')}`);
   return s;
 }
@@ -395,7 +493,7 @@ async function tick(manualTarget) {
     return;
   }
   try {
-    await startRun(dir, readState(dir), schedule, start.run, start.slot);
+    await startRun(dir, readState(dir), schedule, start.run, start.slot, loadHarnesses());
   } finally {
     releaseLock(lockDir);
   }
@@ -412,7 +510,7 @@ export function statusRows(schedule, state, now) {
       time: r.time,
       days: r.days.length === 7 ? 'daily' : r.days.join(','),
       budget: `${r.budgetHours}h`,
-      model: r.model,
+      harness: `${r.harness}/${r.tier ?? 'standard'}`,
       lastStart: s.lastStart ? s.lastStart.slice(0, 16).replace('T', ' ') + 'Z' : '-',
       outcome: s.lastOutcome ? `${s.lastOutcome}${s.lastDetail ? ` (${s.lastDetail})` : ''}` : '-',
       next: r.enabled && !schedule.paused ? nextSlot(r, now) ?? '-' : '-',
@@ -423,7 +521,7 @@ export function statusRows(schedule, state, now) {
 function status() {
   const dir = home();
   const schedule = loadSchedule();
-  const problems = validate(schedule, targetNames());
+  const problems = validate(schedule, targetNames(), loadHarnesses(), (t) => targetIsPublic(t));
   const now = localParts(new Date(), schedule.timezone);
   const state = readState(dir);
   const localPause = existsSync(join(dir, 'paused'));
@@ -434,7 +532,7 @@ function status() {
   const loaded = spawnSync('launchctl', ['print', `gui/${process.getuid?.()}/${LABEL}`], { encoding: 'utf8' }).status === 0;
   console.log(`launchd ${LABEL}: ${loaded ? 'loaded' : 'NOT loaded (--install)'}`);
   const rows = statusRows(schedule, state, now);
-  const cols = ['target', 'on', 'time', 'days', 'budget', 'model', 'lastStart', 'outcome', 'next'];
+  const cols = ['target', 'on', 'time', 'days', 'budget', 'harness', 'lastStart', 'outcome', 'next'];
   const w = cols.map((c) => Math.max(c.length, ...rows.map((r) => String(r[c]).length)));
   console.log(cols.map((c, i) => c.padEnd(w[i])).join('  '));
   for (const r of rows) console.log(cols.map((c, i) => String(r[c]).padEnd(w[i])).join('  '));
@@ -489,8 +587,17 @@ function install() {
 async function main(args) {
   const [cmd, arg] = args;
   if (cmd === '--status') return status();
+  if (cmd === '--dry-run') {
+    const schedule = loadSchedule();
+    const harnesses = loadHarnesses();
+    const p = validate(schedule, targetNames(), harnesses, (t) => targetIsPublic(t));
+    const h = args[1] === '--harness' ? args[2] : null;
+    console.log(`dry run: starts nothing. schedule ${schedule.paused ? 'PAUSED in git' : 'active'}; ${p.length ? `INVALID: ${p.join('; ')}` : 'valid'}`);
+    for (const line of dryRun(schedule, harnesses, { harness: h, isPublic: (t) => targetIsPublic(t) })) console.log(line);
+    return;
+  }
   if (cmd === '--check') {
-    const p = validate(loadSchedule(), targetNames());
+    const p = validate(loadSchedule(), targetNames(), loadHarnesses(), (t) => targetIsPublic(t));
     if (p.length) { console.error(p.join('\n')); process.exit(1); }
     return console.log('ops/schedule.json: valid');
   }

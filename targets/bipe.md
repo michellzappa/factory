@@ -25,6 +25,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
 
 ```json factory-target
 {
+  "public": false,
   "tracker": "bipe-chat/bipe",
   "issueRepos": ["bipe-chat/bipe"],
   "codeRepos": ["bipe-chat/bipe-shared", "bipe-chat/bipe-app", "bipe-chat/bipe-web", "bipe-chat/bipe-api", "bipe-chat/bipe-business"],

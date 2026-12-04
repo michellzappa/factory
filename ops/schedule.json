@@ -9,7 +9,7 @@
       "time": "21:00",
       "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
       "budgetHours": 3,
-      "model": "sonnet",
+      "harness": "claude",
       "cwd": "~/Dev/Headroom",
       "enabled": true
     },
@@ -18,7 +18,7 @@
       "time": "01:00",
       "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
       "budgetHours": 3,
-      "model": "sonnet",
+      "harness": "claude",
       "cwd": "~/Dev/Bipe",
       "enabled": true
     },
@@ -27,7 +27,7 @@
       "time": "05:30",
       "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
       "budgetHours": 2,
-      "model": "sonnet",
+      "harness": "claude",
       "cwd": "~/Dev/septena",
       "enabled": false,
       "note": "Off until mz disables the Claude app task factory-septena (05:30), so Septena never runs twice. Then set true."
@@ -37,7 +37,7 @@
       "time": "06:00",
       "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
       "budgetHours": 3,
-      "model": "sonnet",
+      "harness": "claude",
       "cwd": "~/Dev/Starlings",
       "enabled": false,
       "note": "Off: mz has not said whether the Starlings run comes back. 06:00 overlaps Septena (05:30 + 2 h + 1 h gap); move it to a free slot before you enable it. The test refuses an overlap."
