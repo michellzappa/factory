@@ -8,7 +8,7 @@
     "tiers": { "small": "haiku", "standard": "sonnet", "deep": "opus" },
     "args": ["-p", "{prompt}", "--model", "{model}", "--permission-mode", "auto", "--output-format", "stream-json", "--verbose"],
     "output": "claude-stream-json",
-    "subagents": true,
+    "separateSessions": true,
     "connectors": true,
     "contextFiles": "CLAUDE.md in the working folder and its parents; each target repo's CLAUDE.md is @AGENTS.md.",
     "note": "permission-mode auto is the mode the Claude app tasks used. Never give a scheduled run a broader mode."
@@ -21,7 +21,7 @@
     "tiers": { "small": "minimax/MiniMax-M3.1-Flash", "standard": "minimax/MiniMax-M4", "deep": "minimax/MiniMax-M4:high" },
     "args": ["-p", "--no-session", "--no-approve", "--mode", "json", "--model", "{model}", "--", "{prompt}"],
     "output": "pi-json",
-    "subagents": false,
+    "separateSessions": false,
     "connectors": false,
     "contextFiles": "AGENTS.md and CLAUDE.md in the working folder and its parents, and ~/.pi/agent/AGENTS.md. Project trust does not gate them.",
     "note": "pi 1.8.0 (earendil-works/pi). Flags from its docs/cli.md and docs/json.md. -p runs once and exits; --mode json writes JSONL events, the last is agent_settled. --no-approve skips project .pi resources (a headless run cannot answer the trust prompt). pi asks no tool approval: the run has the full rights of the user. MiniMax-M4 answers (2026-12-03); MiniMax-M3.1-Flash is in pi --list-models but no factory work has run on it. Key: ~/.pi/agent/models.json reads it from the Keychain. Not installed on mz-mini (2026-12-04). MiniMax is not Anthropic: a private target needs allowPrivate in ops/schedule.json, which only mz sets."
@@ -34,7 +34,7 @@
     "tiers": { "small": "TODO", "standard": "TODO", "deep": "TODO" },
     "args": ["exec", "--json", "--ephemeral", "-s", "workspace-write", "-c", "sandbox_workspace_write.network_access=true", "-m", "{model}", "{prompt}"],
     "output": "exit-code",
-    "subagents": false,
+    "separateSessions": false,
     "connectors": false,
     "contextFiles": "AGENTS.md in the working folder and its parents.",
     "todo": "Flags from codex exec --help (codex-cli 0.172.0). Not run: the tier models, whether the workspace-write sandbox lets git push, gh and remote-build work with network_access, and the shape of the --json events are unknown. Not installed on mz-mini. Run one headless test before verified becomes true."

@@ -32,7 +32,7 @@ export const MODELS = { haiku: 'small', sonnet: 'standard', opus: 'deep' };
 
 // ---------- targets and gates ----------
 
-/** The targets with their eval gates, from targets/*.md. */
+/** The targets with their gates, from targets/*.md. */
 export function loadTargets(dir = join(ROOT, 'targets')) {
   return readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => readTarget(readFileSync(join(dir, f), 'utf8'), f.slice(0, -3)));
 }
@@ -43,10 +43,12 @@ export function targetFor(repo, targets = loadTargets()) {
 
 /**
  * The gate and hidden-test commands for a set of changed files: every rule
- * of the target's `evals.gates` whose `match` hits a file, in rule order.
+ * of the target's `gates` whose `match` hits a file, in rule order. A rule
+ * with `repo` applies only to that repo. A rule with `gate: null` means CI
+ * is the only gate.
  */
-export function gatesFor(files, rules = []) {
-  const hit = rules.filter((r) => files.some((f) => new RegExp(r.match).test(f)));
+export function gatesFor(files, rules = [], repo = null) {
+  const hit = rules.filter((r) => (!r.repo || !repo || r.repo === repo) && files.some((f) => new RegExp(r.match).test(f)));
   return {
     gate: hit.map((r) => r.gate).filter(Boolean),
     test: hit.map((r) => r.test).filter(Boolean),
@@ -82,7 +84,7 @@ export function buildCase({ repo, issue, diff, kind = 'build', target, tier, isP
   const raw = edits.length ? edits.at(-1).diff ?? issue.body : null;
   const base = pr.mergeCommit.parents.nodes[0]?.oid;
   if (!base) throw new Error(`${repo}#${issue.number}: merge commit has no parent`);
-  const gates = gatesFor(files, target?.evals?.gates);
+  const gates = gatesFor(files, target?.gates, repo);
   const c = {
     id: `${repo.split('/')[1]}-${issue.number}`,
     kind,

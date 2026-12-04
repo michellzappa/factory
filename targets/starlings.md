@@ -19,11 +19,46 @@ The block below is the machine-readable part of this section. `tools/factory-sta
 {
   "public": false,
   "tracker": "envisioning/starlings",
-  "issueRepos": ["envisioning/starlings"],
+  "issueRepos": [
+    "envisioning/starlings"
+  ],
   "codeRepos": [],
   "milestonesDoc": "docs/MILESTONES.md",
-  "labels": { "security": "area:security", "workflow": ["needs-info"] },
-  "branchPrefix": "ship/factory-"
+  "labels": {
+    "needs-decision": "needs-decision",
+    "ready-for-human": "ready-for-human",
+    "security": "area:security",
+    "workflow": [
+      "needs-info"
+    ]
+  },
+  "first": [],
+  "branchPrefix": "ship/factory-",
+  "shipPath": "land-queue",
+  "mergeMethod": "land-queue",
+  "worktrees": {
+    "envisioning/starlings": "~/Dev/Starlings/starlings/.claude/worktrees/factory"
+  },
+  "gates": [
+    {
+      "match": ".",
+      "gate": "pnpm verify:changed"
+    }
+  ],
+  "workspace": "hq",
+  "report": {
+    "channel": "workspace",
+    "fallback": "~/Dev/factory-reports/<target>-<YYYY-MM-DD>.md"
+  },
+  "modelFloor": {
+    "code": "standard",
+    "docs": "small"
+  },
+  "budget": {
+    "issues": 8,
+    "hours": 3,
+    "tracks": 2
+  }
 }
 ```
 

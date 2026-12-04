@@ -3,6 +3,10 @@
 This repo holds the house standards for the software factory and the tools
 that enforce them. Read [README.md](README.md) first.
 
+**To do a factory run, read [RUN.md](RUN.md) and do its steps.** It works for
+any harness (Claude Code, pi, Codex, a cloud agent) with only a shell, git
+and `gh`.
+
 - Standards are rules for agents. Write them in ASD-STE100 Simplified
   Technical English: active voice, one idea per sentence, the same word for
   the same thing.
@@ -17,5 +21,8 @@ that enforce them. Read [README.md](README.md) first.
 - After you file or close an "Adopt the factory <name> standard" issue, or
   add a standard, run `node tools/adoption.mjs --write` and commit
   `docs/adoption.md`.
-- Run `node --test tests/*.test.mjs` and `npx -p typescript@5.9 tsc -p
-  tsconfig.json` before you push.
+- Run `node --test tests/*.test.mjs`, `node tools/targets-lint.mjs` and
+  `npx -p typescript@5.9 tsc -p tsconfig.json` before you push.
+- In `standards/factory.md`, `RUN.md` and `targets/`, name tiers (`small`,
+  `standard`, `deep`) and capabilities, never one harness's tool or model.
+  `tools/targets-lint.mjs` refuses those names.
