@@ -82,7 +82,7 @@ export const FIELDS = {
     }
     return null;
   },
-  budget: (v) => (isObj(v) && Number.isInteger(v.issues) && v.issues > 0 && v.hours > 0 && Number.isInteger(v.tracks) && v.tracks > 0 ? null : 'must be { issues, hours, tracks }, each > 0'),
+  budget: (v) => (isObj(v) && Number.isInteger(v.issues) && v.issues > 0 && v.hours > 0 && Number.isInteger(v.tracks) && v.tracks > 0 && Number.isInteger(v.tokens) && v.tokens > 0 ? null : 'must be { issues, hours, tracks, tokens }, each > 0'),
 };
 const OPTIONAL = new Set(['toolchains', 'skipMilestones']);
 
@@ -133,12 +133,36 @@ export function banned(text) {
   return out;
 }
 
-/** Schedule budget hours must equal the target's budget hours. */
+/** Schedule budget hours and tokens must equal the target's budget. */
 export function scheduleProblems(schedule, targets) {
   const p = [];
   for (const r of schedule.runs) {
     const t = targets[r.target];
     if (t?.budget && r.budgetHours !== t.budget.hours) p.push(`ops/schedule.json ${r.target}: budgetHours ${r.budgetHours} differs from targets/${r.target}.md budget.hours ${t.budget.hours}`);
+    if (t?.budget && r.budgetTokens !== t.budget.tokens) p.push(`ops/schedule.json ${r.target}: budgetTokens ${r.budgetTokens} differs from targets/${r.target}.md budget.tokens ${t.budget.tokens}`);
+  }
+  return p;
+}
+
+/**
+ * Every harness in ops/harnesses.json declares its guardrails
+ * (standards/factory.md §10): `limits` with `turns` and `tokens` per issue
+ * for each tier, and the `privateCode` and `provider` that decide where
+ * private code may go.
+ */
+export function harnessProblems(harnesses) {
+  const p = [];
+  for (const [name, h] of Object.entries(harnesses)) {
+    if (name.startsWith('_')) continue;
+    const at = `ops/harnesses.json ${name}`;
+    if (typeof h.privateCode !== 'boolean') p.push(`${at}: privateCode must be true or false`);
+    if (typeof h.provider !== 'string' || !h.provider) p.push(`${at}: provider must be named`);
+    if (h.privateCode === true && h.provider !== 'anthropic') p.push(`${at}: only an anthropic provider may have privateCode true`);
+    if (!isObj(h.limits)) { p.push(`${at}: limits must give turns and tokens per tier (${TIERS.join(', ')})`); continue; }
+    for (const tier of TIERS) {
+      const l = h.limits[tier];
+      if (!isObj(l) || !Number.isInteger(l.turns) || l.turns <= 0 || !Number.isInteger(l.tokens) || l.tokens <= 0) p.push(`${at}: limits.${tier} must be { turns, tokens }, each a whole number > 0`);
+    }
   }
   return p;
 }
@@ -196,8 +220,9 @@ function main(argv) {
   const std = banned(readFileSync(join(ROOT, 'standards', 'factory.md'), 'utf8')).map((l) => `standards/factory.md ${l}`);
   const run = banned(readFileSync(join(ROOT, 'RUN.md'), 'utf8')).map((l) => `RUN.md ${l}`);
   const sched = scheduleProblems(JSON.parse(readFileSync(join(ROOT, 'ops', 'schedule.json'), 'utf8')), blocks);
+  const harn = harnessProblems(JSON.parse(readFileSync(join(ROOT, 'ops', 'harnesses.json'), 'utf8')));
   if (argv.includes('--live')) for (const [name, t] of Object.entries(blocks)) if (!result[name].length) result[name].push(...live(name, t));
-  const general = [...std, ...run, ...sched];
+  const general = [...std, ...run, ...sched, ...harn];
   if (argv.includes('--json')) console.log(JSON.stringify({ targets: result, general }, null, 2));
   else {
     for (const [name, p] of Object.entries(result)) console.log(p.length ? `${name}: FAIL\n${p.map((x) => `  - ${x}`).join('\n')}` : `${name}: ok`);

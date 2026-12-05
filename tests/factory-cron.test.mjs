@@ -9,7 +9,7 @@ import {
 } from '../tools/factory-cron.mjs';
 
 const ALL = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-const run = (o) => ({ target: 'bipe', time: '01:00', days: ALL, budgetHours: 3, harness: 'claude', cwd: '~/Dev/Bipe', enabled: true, ...o });
+const run = (o) => ({ target: 'bipe', time: '01:00', days: ALL, budgetHours: 3, budgetTokens: 40000000, harness: 'claude', cwd: '~/Dev/Bipe', enabled: true, ...o });
 const sched = (runs, o) => ({ timezone: 'Europe/Amsterdam', paused: false, gapMinutes: 60, graceMinutes: 120, runs, ...o });
 const TARGETS = ['bipe', 'headroom', 'septena', 'starlings'];
 // 2026-12-03 is a Thursday.
@@ -165,11 +165,12 @@ test('harness args: pi tiers and the prompt after --', () => {
   assert.equal(harnessArgs(run({ harness: 'pi' }), h, 'go')[6], 'minimax/MiniMax-M4');
 });
 
-test('validate: a private target on a non-Anthropic harness needs allowPrivate; an unverified harness never runs', () => {
+test('validate: a private target never runs on a non-Anthropic harness; an unverified harness never runs', () => {
   const h = loadHarnesses();
-  assert.match(validate(sched([run({ harness: 'pi' })]), TARGETS, h, () => false)[0], /only mz sets allowPrivate/);
+  assert.match(validate(sched([run({ harness: 'pi' })]), TARGETS, h, () => false)[0], /public: true/);
   assert.deepEqual(validate(sched([run({ harness: 'pi' })]), TARGETS, h, () => true), []);
-  assert.deepEqual(validate(sched([run({ harness: 'pi', allowPrivate: true })]), TARGETS, h, () => false), []);
+  assert.match(validate(sched([run({ harness: 'pi', allowPrivate: true })]), TARGETS, h, () => false).join(), /allowPrivate is removed/);
+  assert.match(validate(sched([run({ budgetTokens: 0 })]), TARGETS, h, () => true)[0], /budgetTokens/);
   assert.deepEqual(validate(sched([run({ harness: 'pi', enabled: false })]), TARGETS, h, () => false), []);
   assert.match(validate(sched([run({ harness: 'codex', enabled: true })]), TARGETS, h, () => true)[0], /not verified/);
 });

@@ -9,6 +9,7 @@
       "time": "21:00",
       "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
       "budgetHours": 3,
+      "budgetTokens": 40000000,
       "harness": "claude",
       "cwd": "~/Dev/Headroom",
       "enabled": true
@@ -18,6 +19,7 @@
       "time": "01:00",
       "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
       "budgetHours": 3,
+      "budgetTokens": 40000000,
       "harness": "claude",
       "cwd": "~/Dev/Bipe",
       "enabled": true
@@ -27,6 +29,7 @@
       "time": "05:30",
       "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
       "budgetHours": 2,
+      "budgetTokens": 30000000,
       "harness": "claude",
       "cwd": "~/Dev/septena",
       "enabled": false,
@@ -37,6 +40,7 @@
       "time": "17:00",
       "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
       "budgetHours": 2,
+      "budgetTokens": 30000000,
       "harness": "claude",
       "cwd": "~/Dev/Envisioning",
       "enabled": true
@@ -47,6 +51,7 @@
       "time": "09:00",
       "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
       "budgetHours": 2,
+      "budgetTokens": 30000000,
       "harness": "claude",
       "cwd": "~/Dev/.factory/envisioning-core",
       "enabled": true,
@@ -54,19 +59,21 @@
     },
     {
       "target": "starlings",
-      "time": "06:00",
+      "time": "09:30",
       "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
       "budgetHours": 3,
+      "budgetTokens": 50000000,
       "harness": "claude",
       "cwd": "~/Dev/Starlings",
       "enabled": false,
-      "note": "Off: mz has not said whether the Starlings run comes back. 06:00 overlaps Septena (05:30 + 2 h + 1 h gap); move it to a free slot before you enable it. The test refuses an overlap."
+      "note": "Off: mz has not said whether the Starlings run comes back. mz set 09:30 (2026-12-06). It overlaps the Envisioning research loop (09:00 + 2 h + 1 h gap): move one of them before you enable it. The test refuses an overlap."
     },
     {
       "target": "cargo",
       "time": "13:00",
       "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
       "budgetHours": 3,
+      "budgetTokens": 40000000,
       "harness": "claude",
       "cwd": "~/Dev/House/cargo",
       "enabled": false,

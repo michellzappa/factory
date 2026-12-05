@@ -79,7 +79,8 @@ The block below is the machine-readable part of this section. `tools/factory-sta
   "budget": {
     "issues": 8,
     "hours": 3,
-    "tracks": 2
+    "tracks": 2,
+    "tokens": 50000000
   }
 }
 ```
