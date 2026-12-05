@@ -108,6 +108,9 @@ different for that app.
   [standards/factory.md](standards/factory.md) §13.
 - `lib/app-intake.ts`: the Starlings app channel (sign, verify, validate) for
   app backends. See [standards/feedback.md](standards/feedback.md) §4.
+- `lib/service-jwt.ts`: ES256 and RS256 service JWTs from a PEM key (App Store
+  Connect, APNs, Google service account). See
+  [docs/shared-code.md](docs/shared-code.md) §5.
 
 [docs/shared-code.md](docs/shared-code.md) says which logic the apps share,
 where it lives (this repo's `lib/` and `tools/`, or the HouseKit Swift
