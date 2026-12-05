@@ -197,3 +197,18 @@ test('outcome: pi json ends with agent_settled', () => {
   assert.equal(outcome({ code: 0, tail: '' }, 'pi-json').detail, 'exit 0 but no agent_settled line');
   assert.equal(outcome({ code: 0, tail: '' }, 'exit-code').outcome, 'ok');
 });
+
+test('job runs: a second run of a target with a job, its own id, state key and prompt', () => {
+  const job = run({ job: 'research-loop', time: '09:00', budgetHours: 2, cwd: '~/Dev/.factory/envisioning-core' });
+  assert.deepEqual(validate(sched([run(), job]), TARGETS), []);
+  assert.match(validate(sched([run(), job, { ...job, time: '13:00' }]), TARGETS)[0], /listed twice/);
+  assert.match(validate(sched([run({ job: 'nope' })]), TARGETS)[0], /job must be one of research-loop/);
+  assert.match(overlaps(sched([run(), { ...job, time: '02:00' }]))[0], /^bipe 01:00 .* overlaps bipe:research-loop 02:00/);
+  const now = at('2026-12-03', '09:10');
+  assert.equal(decide(sched([job]), { runs: { bipe: { lastSlot: '2026-12-03 09:00' } } }, now).start.slot, '2026-12-03 09:00');
+  assert.equal(decide(sched([job]), { runs: { 'bipe:research-loop': { lastSlot: '2026-12-03 09:00' } } }, now).start, null);
+  assert.equal(statusRows(sched([job]), {}, now)[0].target, 'bipe:research-loop');
+  const p = prompt('envisioning', [], 'claude', 'research-loop');
+  assert.match(p, /job `research-loop`.*docs\/research-loop\/LOOP\.md.*"The nightly run".*never ask a question/s);
+  assert.doesNotMatch(p, /RUN\.md/);
+});

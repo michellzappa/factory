@@ -7,7 +7,7 @@
 // Usage: node tools/factory-cron.mjs              one tick: start the due run, if any, and wait for it
 //        node tools/factory-cron.mjs --status     each run: schedule, last start, last outcome, next due
 //        node tools/factory-cron.mjs --check      validate ops/schedule.json (exit 1 on a problem)
-//        node tools/factory-cron.mjs --run <t>    start target <t> now (takes the lock, ignores the clock)
+//        node tools/factory-cron.mjs --run <id>   start run <id> now (takes the lock, ignores the clock)
 //        node tools/factory-cron.mjs --dry-run [--harness <h>|all]   print the command of each run; start nothing
 //        node tools/factory-cron.mjs --install    write the LaunchAgent plist and load it (idempotent)
 //        node tools/factory-cron.mjs --pause      stop starting runs on this machine (a local flag)
@@ -22,6 +22,11 @@
 // (~/Library/Caches/build-lock/heavy.lock): each heavy build inside the run
 // takes it, as mz's global rules say. A run that holds it for hours would
 // block every other build.
+//
+// A run is a factory run unless it names a `job` (JOBS below). A job run has
+// its own prompt and its id is `<target>:<job>`; the id keys the state, the
+// log and --run. Today the one job is `research-loop`: it reads
+// docs/research-loop/LOOP.md in the run's cwd.
 //
 // State, logs and alerts stay on the machine, not in this public repo:
 //   ~/.factory/cron/state.json        last slot, start, outcome per target; events not yet reported
@@ -43,7 +48,12 @@ export const LABEL = 'work.mz.factory-cron';
 export const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 export const TIERS = ['small', 'standard', 'deep'];
 const WEEK = 7 * 1440;
-const RUN_KEYS = new Set(['target', 'time', 'days', 'budgetHours', 'harness', 'tier', 'allowPrivate', 'cwd', 'enabled', 'note']);
+const RUN_KEYS = new Set(['target', 'job', 'time', 'days', 'budgetHours', 'harness', 'tier', 'allowPrivate', 'cwd', 'enabled', 'note']);
+/** Runs that are not a factory run. Each names the file in the run's cwd that holds its procedure. */
+export const JOBS = { 'research-loop': { procedure: 'docs/research-loop/LOOP.md', section: 'The nightly run' } };
+
+/** The id of a run: the target, or `<target>:<job>` for a job run. */
+export const runId = (r) => (r.job ? `${r.target}:${r.job}` : r.target);
 const TOP_KEYS = new Set(['timezone', 'paused', 'gapMinutes', 'graceMinutes', 'runs']);
 
 export const home = () => process.env.FACTORY_CRON_HOME || join(homedir(), '.factory', 'cron');
@@ -74,12 +84,13 @@ export function validate(s, targets, harnesses = loadHarnesses(), isPublic = () 
   if (!Array.isArray(s.runs) || s.runs.length === 0) return [...p, 'runs must be a list'];
   const seen = new Set();
   for (const [i, r] of s.runs.entries()) {
-    const at = `runs[${i}]${r?.target ? ` (${r.target})` : ''}`;
+    const at = `runs[${i}]${r?.target ? ` (${runId(r)})` : ''}`;
     if (typeof r !== 'object' || r === null) { p.push(`${at}: not an object`); continue; }
     for (const k of Object.keys(r)) if (!RUN_KEYS.has(k)) p.push(`${at}: unknown field ${k}`);
     if (!targets.includes(r.target)) p.push(`${at}: target must be one of ${targets.join(', ')} (targets/<name>.md)`);
-    if (seen.has(r.target)) p.push(`${at}: target listed twice`);
-    seen.add(r.target);
+    if (r.job != null && !Object.hasOwn(JOBS, r.job)) p.push(`${at}: job must be one of ${Object.keys(JOBS).join(', ')}`);
+    if (seen.has(runId(r))) p.push(`${at}: target listed twice`);
+    seen.add(runId(r));
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time ?? '')) p.push(`${at}: time must be HH:MM`);
     if (!Array.isArray(r.days) || r.days.length === 0 || r.days.some((d) => !DAYS.includes(d)) || new Set(r.days).size !== r.days.length)
       p.push(`${at}: days must be a list of ${DAYS.join(', ')} without repeats`);
@@ -119,7 +130,7 @@ export function overlaps(s) {
       const a = on[i], b = on[j];
       const hit = windows(a, s.gapMinutes).some(([a0, a1]) =>
         windows(b, s.gapMinutes).some(([b0, b1]) => [-WEEK, 0, WEEK].some((w) => a0 < b1 + w && b0 + w < a1)));
-      if (hit) out.push(`${a.target} ${a.time} (${a.budgetHours} h + ${s.gapMinutes} min gap) overlaps ${b.target} ${b.time}`);
+      if (hit) out.push(`${runId(a)} ${a.time} (${a.budgetHours} h + ${s.gapMinutes} min gap) overlaps ${runId(b)} ${b.time}`);
     }
   return out;
 }
@@ -201,11 +212,11 @@ export function decide(schedule, state, now, { localPause = false } = {}) {
   if (paused) return res;
   const due = [];
   for (const run of schedule.runs.filter((r) => r.enabled)) {
-    const last = state.runs?.[run.target]?.lastSlot ?? '';
+    const last = state.runs?.[runId(run)]?.lastSlot ?? '';
     for (const slot of startedSlots(run, now)) {
       if (slot.key <= last || (state.since && slot.key < state.since)) continue;
       if (slot.lateness <= schedule.graceMinutes) due.push({ run, slot: slot.key, lateness: slot.lateness });
-      else res.missed.push({ target: run.target, slot: slot.key, lateness: slot.lateness });
+      else res.missed.push({ target: runId(run), slot: slot.key, lateness: slot.lateness });
     }
   }
   due.sort((a, b) => b.lateness - a.lateness);
@@ -263,8 +274,9 @@ export function releaseLock(dir, pid = process.pid) {
 
 // ---------- the run ----------
 
-/** The prompt of a run: the same for every harness, plus unreported events. */
-export function prompt(target, events = [], harness = 'claude') {
+/** The prompt of a run: the same for every harness, plus unreported events. A job run gets its job's prompt. */
+export function prompt(target, events = [], harness = 'claude', job = null) {
+  if (job) return jobPrompt(target, job, events, harness);
   const lines = [
     `Factory run, target \`${target}\`, harness \`${harness}\`. Run \`git -C ~/Dev/factory pull --ff-only\`, then read ~/Dev/factory/RUN.md and do every step in it for target \`${target}\`. RUN.md and the files it names are the rules. Nobody is watching: never ask a question in this session; queue it on the issue as RUN.md says. End with the morning report.`,
     '',
@@ -272,6 +284,20 @@ export function prompt(target, events = [], harness = 'claude') {
   ];
   if (events.length) {
     lines.push('The scheduler recorded these problems since the last run. Put each one first in the report, under "Failed or skipped", in one line:');
+    for (const e of events) lines.push(`- ${e.target}: ${e.kind} (${e.detail}), slot ${e.slot}`);
+  }
+  return lines.join('\n');
+}
+
+function jobPrompt(target, job, events, harness) {
+  const j = JOBS[job];
+  const lines = [
+    `Scheduled job \`${job}\`, target \`${target}\`, harness \`${harness}\`. Read ${j.procedure} in the working folder and do every step of its section "${j.section}". That file is the rules. Nobody is watching: never ask a question in this session. End with the report that the section names.`,
+    '',
+    'tools/factory-cron.mjs in ~/Dev/factory started this run (standards/factory.md §13).',
+  ];
+  if (events.length) {
+    lines.push('The scheduler recorded these problems since the last run. Put each one first in the report, in one line:');
     for (const e of events) lines.push(`- ${e.target}: ${e.kind} (${e.detail}), slot ${e.slot}`);
   }
   return lines.join('\n');
@@ -316,7 +342,7 @@ export function dryRun(schedule, harnesses, { harness = null, exists = existsSyn
     const names = harness === 'all' ? harnessNames(harnesses) : [harness ?? run.harness];
     for (const name of names) {
       const h = harnesses[name];
-      if (!h) { out.push(`${run.target} [${name}]: unknown harness`); continue; }
+      if (!h) { out.push(`${runId(run)} [${name}]: unknown harness`); continue; }
       const r = { ...run, harness: name };
       const bin = findBin({ ...h, name }, exists);
       const flags = [
@@ -326,7 +352,7 @@ export function dryRun(schedule, harnesses, { harness = null, exists = existsSyn
         bin.found ? '' : 'binary not on this machine',
         h.privateCode === false && !isPublic(run.target) && run.allowPrivate !== true ? `private target, ${h.provider} not allowed` : '',
       ].filter(Boolean).join(', ');
-      out.push(`${run.target} [${name}, tier ${run.tier ?? 'standard'} = ${modelOf(r, harnesses)}] (${flags})`);
+      out.push(`${runId(run)} [${name}, tier ${run.tier ?? 'standard'} = ${modelOf(r, harnesses)}] (${flags})`);
       out.push(`  cd ${run.cwd} && ${[bin.path, ...harnessArgs(r, harnesses, '<prompt>')].map(shq).join(' ')}`);
     }
   }
@@ -407,23 +433,24 @@ function tail(file, bytes = 65536) {
 async function startRun(dir, state, schedule, run, slot, harnesses) {
   const now = localParts(new Date(), schedule.timezone);
   mkdirSync(join(dir, 'logs'), { recursive: true });
-  const logFile = join(dir, 'logs', `${now.date}-${run.target}.log`);
+  const id = runId(run);
+  const logFile = join(dir, 'logs', `${now.date}-${id.replace(':', '-')}.log`);
   const events = state.events ?? [];
-  const text = prompt(run.target, events, run.harness);
+  const text = prompt(run.target, events, run.harness, run.job ?? null);
   const h = harnesses[run.harness];
   const bin = findBin({ ...h, name: run.harness });
   const cwd = expand(run.cwd);
   if (!existsSync(cwd)) {
-    record(state, run.target, { lastSlot: slot.endsWith(' manual') ? state.runs?.[run.target]?.lastSlot : slot, lastStart: new Date().toISOString(), lastOutcome: 'failed', lastDetail: `no folder ${run.cwd}` });
-    event(state, { target: run.target, kind: 'failed', detail: `no folder ${run.cwd}`, slot });
+    record(state, id, { lastSlot: slot.endsWith(' manual') ? state.runs?.[id]?.lastSlot : slot, lastStart: new Date().toISOString(), lastOutcome: 'failed', lastDetail: `no folder ${run.cwd}` });
+    event(state, { target: id, kind: 'failed', detail: `no folder ${run.cwd}`, slot });
     return writeState(dir, state);
   }
   // A manual run (--run) does not use up the target's scheduled slot.
-  const lastSlot = slot.endsWith(' manual') ? state.runs?.[run.target]?.lastSlot : slot;
-  record(state, run.target, { lastSlot, lastStart: new Date().toISOString(), lastOutcome: 'running', lastDetail: '', log: logFile });
+  const lastSlot = slot.endsWith(' manual') ? state.runs?.[id]?.lastSlot : slot;
+  record(state, id, { lastSlot, lastStart: new Date().toISOString(), lastOutcome: 'running', lastDetail: '', log: logFile });
   state.events = [];
   writeState(dir, state);
-  log(`${run.target}: start slot ${slot}, harness ${run.harness}, model ${modelOf(run, harnesses)}, log ${logFile}`);
+  log(`${id}: start slot ${slot}, harness ${run.harness}, model ${modelOf(run, harnesses)}, log ${logFile}`);
 
   const fd = openSync(logFile, 'a');
   const limitMs = (run.budgetHours * 60 + schedule.gapMinutes) * 60_000;
@@ -442,10 +469,10 @@ async function startRun(dir, state, schedule, run, slot, harnesses) {
   closeSync(fd);
   const o = outcome({ code, signal, timedOut, tail: tail(logFile) }, h.output);
   const after = readState(dir);
-  record(after, run.target, { lastEnd: new Date().toISOString(), lastOutcome: o.outcome, lastDetail: o.detail });
-  if (o.outcome !== 'ok') event(after, { target: run.target, kind: o.outcome, detail: o.detail, slot });
+  record(after, id, { lastEnd: new Date().toISOString(), lastOutcome: o.outcome, lastDetail: o.detail });
+  if (o.outcome !== 'ok') event(after, { target: id, kind: o.outcome, detail: o.detail, slot });
   writeState(dir, after);
-  log(`${run.target}: ${o.outcome} (${o.detail})`);
+  log(`${id}: ${o.outcome} (${o.detail})`);
 }
 
 function pull() {
@@ -472,8 +499,8 @@ async function tick(manualTarget) {
 
   let start;
   if (manualTarget) {
-    const run = schedule.runs.find((r) => r.target === manualTarget);
-    if (!run) throw new Error(`no run for ${manualTarget} in ops/schedule.json`);
+    const run = schedule.runs.find((r) => runId(r) === manualTarget);
+    if (!run) throw new Error(`no run ${manualTarget} in ops/schedule.json (an id is the target, or <target>:<job>)`);
     start = { run, slot: `${now.key} manual` };
   } else {
     const d = decide(schedule, state, now, { localPause: existsSync(join(dir, 'paused')) });
@@ -485,10 +512,10 @@ async function tick(manualTarget) {
     if (d.paused || !d.start) return;
     start = d.start;
   }
-  const owner = { pid: process.pid, target: start.run.target, slot: start.slot, startedAt: new Date().toISOString() };
+  const owner = { pid: process.pid, target: runId(start.run), slot: start.slot, startedAt: new Date().toISOString() };
   if (!acquireLock(lockDir, owner)) {
     const h = lockHolder(lockDir);
-    log(`${start.run.target}: due, but the lock is held by ${h?.target ?? h?.what} (pid ${h?.pid}); next tick tries again`);
+    log(`${runId(start.run)}: due, but the lock is held by ${h?.target ?? h?.what} (pid ${h?.pid}); next tick tries again`);
     if (manualTarget) process.exitCode = 1;
     return;
   }
@@ -503,9 +530,9 @@ async function tick(manualTarget) {
 
 export function statusRows(schedule, state, now) {
   return schedule.runs.map((r) => {
-    const s = state.runs?.[r.target] ?? {};
+    const s = state.runs?.[runId(r)] ?? {};
     return {
-      target: r.target,
+      target: runId(r),
       on: r.enabled ? 'on' : 'off',
       time: r.time,
       days: r.days.length === 7 ? 'daily' : r.days.join(','),
@@ -536,7 +563,7 @@ function status() {
   const w = cols.map((c) => Math.max(c.length, ...rows.map((r) => String(r[c]).length)));
   console.log(cols.map((c, i) => c.padEnd(w[i])).join('  '));
   for (const r of rows) console.log(cols.map((c, i) => String(r[c]).padEnd(w[i])).join('  '));
-  for (const r of schedule.runs) if (r.note) console.log(`note ${r.target}: ${r.note}`);
+  for (const r of schedule.runs) if (r.note) console.log(`note ${runId(r)}: ${r.note}`);
   if (state.events?.length) console.log(`events waiting for the next report: ${state.events.length}`);
 }
 
@@ -612,7 +639,7 @@ async function main(args) {
     return console.log('resumed on this machine');
   }
   if (cmd === '--run') {
-    if (!arg) throw new Error('--run needs a target');
+    if (!arg) throw new Error('--run needs a run id (a target, or <target>:<job>)');
     return tick(arg);
   }
   if (cmd) throw new Error(`unknown option ${cmd}`);
