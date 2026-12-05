@@ -143,6 +143,14 @@ Keep the original text quoted at the bottom when you rewrite a body.
 
 ## 4. Milestones
 
+**Objectives come first.** The milestones document opens with a table of the
+target's objectives: the outcomes the work exists for, each with a measure
+mz can read (money, clients, a count) and its current value. mz sets and
+changes objectives; the agent proposes. Every milestone names the objective
+it serves, and its exit test moves that measure or unblocks a step toward it.
+A milestone that serves no objective goes to `Later`. When the objectives
+change, the next run re-ranks the milestones against them.
+
 - The target's milestones document (§11) holds each milestone's meaning,
   exit test and rank. GitHub milestones hold the issues. When the two
   disagree, the document wins, and the next milestone review fixes GitHub.
@@ -170,7 +178,9 @@ has no open issues. It comes before any other work in the run.
 4. If the target has a feature map, run `node vendor/factory/features.mjs
    --gaps` ([feature-map.md](feature-map.md)). Check that each `partial` and
    `planned` ref is an open issue with a milestone.
-5. Revise the next two milestones and `Later` against current code: close
+5. Revise the next two milestones and `Later` against current code and
+   the objectives (an objective with no milestone working on it is a gap
+   to report): close
    what is done, move what is not a dependency of an exit test to `Later`,
    pull launch work out of `Later`, rewrite an exit test that no longer
    matches the product (in the document and the GitHub description).
@@ -414,7 +424,8 @@ Write in words, not issue numbers. A link may follow a line. Put any failure
 or skipped step first.
 
 1. **Failed or skipped** (only when there is one): what, and why.
-2. **Milestone:** the active milestone, its open and closed counts, what
+2. **Objectives and milestone:** each objective's measure in one line (now,
+   and the change since the last report, when known). Then the active milestone, its open and closed counts, what
    changed in it today, mz's list (§4). If a review ran: its result (§4,
    step 6).
 3. **Shipped:** one line per issue, what changed for a person, the model
