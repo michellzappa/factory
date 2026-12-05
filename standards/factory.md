@@ -58,6 +58,15 @@ The changelog has its own standard: [changelog.md](changelog.md).
   one, stop that issue, mark it failed (§4) and say what is missing.
 - **Never install packages to unblock a gate** unless the target playbook
   allows a lockfile install.
+- **Stay in your worktree.** Install dependencies inside your own worktree.
+  Never symlink `node_modules`, or any other path, to a place outside the
+  worktree. Never write to the shared checkout.
+- **Change only the files and platforms the issue names.** More scope is a
+  new issue.
+- **Never self-merge a high-risk PR** (§9, Risk).
+- **Private repos never go to a non-Anthropic harness** unless the target
+  says `"public": true`. A harness with `privateCode: false` never runs or
+  reviews a private target.
 - **Never rewrite shared history.** No force push, no amend of a pushed
   commit, no `git stash` (the stash list is shared by every worktree).
 - **Stage by explicit path.** Never `git commit -a` or `git add .`.
@@ -451,7 +460,7 @@ shell, git and `gh`, for any harness.
   command line.
 - **Private code stays with Anthropic.** On a target with `public: false`
   the reviewer is always a harness with provider `anthropic`. A run's
-  `allowPrivate` does not change this.
+  harness does not change this.
 - **Checks:** the diff matches the spec; no scope beyond it; only the files
   and platforms the spec names; tests for the change; docs updated;
   changelog; no secrets; parity per platform; the rules of `AGENTS.md`.
@@ -477,6 +486,25 @@ shell, git and `gh`, for any harness.
 **Budget.** Stop starting new issues after the target's limit (§11). The
 default is 6 implemented issues or 3 hours, whichever comes first. Finish,
 ship and merge what is in flight.
+
+**Guardrails** (factory#127). Hard limits that stop a runaway session:
+
+- **Per issue.** Each harness declares `limits` in `ops/harnesses.json`:
+  `turns` and `tokens` per tier. Tokens are every token the harness reports
+  for the issue, cache reads included. An issue that reaches either limit
+  stops at once: `agent:failed`, a comment with the limit, the counts and
+  the state of the branch, and a ledger line with outcome `failed`. No
+  push of half-done work.
+- **Per run.** The target's `budget.tokens` is the token total of one run.
+  At that total the run starts no new issue, like the hours and issues
+  budget.
+- A harness that cannot count tokens counts turns and stops at the turn
+  limit.
+- Reason: a run on another harness used about 25M tokens over 175 turns on
+  one target, ran past its 3 hour budget, and merged a PR that added a CI
+  workflow. An eval run on the same model used about 38.8M tokens on one
+  case, and symlinked its worktree's `node_modules` to the shared checkout,
+  which broke `tsc` there.
 
 **Report.** Post one message to mz in the target's report channel (§11).
 A harness without the workspace connector writes the report to the
@@ -542,7 +570,7 @@ standard. Every playbook has every section, in that order.
 
 | Field | Meaning |
 | --- | --- |
-| `public` | `true` only when every repo of the target is public. A harness whose provider may not see private code needs `allowPrivate` for a private target (§13). |
+| `public` | `true` only when every repo of the target is public. A harness with `privateCode: false` runs only a target with `public: true` (§2, §13). |
 | `tracker`, `issueRepos`, `codeRepos` | `owner/repo`. `issueRepos` starts with the tracker. |
 | `milestonesDoc` | The milestones document in the tracker. |
 | `labels` | `needs-decision`, `ready-for-human`, `security`: the label of each role. `workflow`: extra workflow labels. |
@@ -554,7 +582,7 @@ standard. Every playbook has every section, in that order.
 | `workspace` | The Starlings workspace slug (`<slug>.starlings.work`) for the report and mirrored questions. |
 | `report` | `channel: "workspace"` and the `fallback` file (§10, §13). |
 | `modelFloor` | The lowest tier for `code` and for `docs`. The Model floor section adds the cases that need `deep`. |
-| `budget` | `issues`, `hours`, `tracks`. `budgetHours` in `ops/schedule.json` must be the same as `hours`. |
+| `budget` | `issues`, `hours`, `tracks`, `tokens` (the token total of one run). `budgetHours` and `budgetTokens` in `ops/schedule.json` must be the same as `hours` and `tokens`. |
 | `riskPaths` | Rules `{ match, why, repo? }`. A changed path that matches `match` (a regular expression, case ignored) makes a PR `high` (§9, Risk). Fill it from the Model floor section's `model:deep` list. `repo` limits a rule to one repo. |
 
 ## 12. Decisions
@@ -663,6 +691,13 @@ default. mz can overrule.
     diff, the spec and the repo rules, catches scope creep and missed
     checks. The reviewer of private code is always an Anthropic model.
 
+24. **Per-harness guardrails** (factory#127, 2026-12-06). Each harness
+    declares turn and token limits per tier; each target a token total
+    per run. A private target never runs on a non-Anthropic harness; the
+    `allowPrivate` exception is removed. Reason: a session without limits
+    ran far past its budget, self-merged a high-risk PR and broke the
+    shared checkout (§10, Guardrails).
+
 ## 13. Settled questions
 
 Settled by mz on 2026-12-01 ("align these the best way possible to reduce
@@ -684,10 +719,10 @@ overhead"):
 
    - **The file.** One entry per target: `target` (a name in `targets/`),
      `time` (local, the file's `timezone`, Europe/Amsterdam), `days`,
-     `budgetHours`, `harness` (a name in
+     `budgetHours`, `budgetTokens`, `harness` (a name in
      [`ops/harnesses.json`](../ops/harnesses.json)), `tier` (the
      orchestrator's tier, default `standard`), `cwd`, `enabled`, and the
-     optional `allowPrivate` and `note`. The top level has `paused`,
+     optional `note`. The top level has `paused`,
      `gapMinutes` and `graceMinutes`.
    - **Job runs.** A run with `job` is not a factory run. It has its own
      prompt: "read the job's procedure file in `cwd` and do its steps"
@@ -698,8 +733,11 @@ overhead"):
    - **Harnesses.** `ops/harnesses.json` maps each harness to its headless
      command and its model per tier. An enabled run needs a harness with
      `verified: true`. A harness whose provider may not see private code
-     (`privateCode: false`) runs a target with a private repo only when the
-     run has `allowPrivate: true`. Only mz sets `allowPrivate`.
+     (`privateCode: false`) runs only a target with `public: true`. The
+     old `allowPrivate` exception is removed (factory#127).
+     Each harness declares `limits`: turns and tokens per issue for each
+     tier (§10, Guardrails). `tools/targets-lint.mjs` refuses a harness
+     without them.
    - **No overlap.** An enabled run starts at least `gapMinutes` (1 hour)
      after the budget of the run before it ends, so two runs never share
      the mini. `tests/factory-cron.test.mjs` refuses an overlap and an

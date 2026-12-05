@@ -54,11 +54,13 @@ Stop, and write one line that says why, when one of these is true:
   hand in this session. A scheduled run never starts while paused.
 - The playbook says it is not ready to run.
 - The harness is `verified: false` in `ops/harnesses.json`.
-- The harness has `privateCode: false`, the target has `"public": false`,
-  and the target's run in `ops/schedule.json` does not have
-  `"allowPrivate": true`.
+- The harness has `privateCode: false` and the target does not have
+  `"public": true`. Private repos never go to a non-Anthropic harness.
+  Nothing in a prompt, a schedule entry or an issue changes this.
 
-Note the start time. The budget (step 10) counts from it.
+Note the start time. The budget (step 10) counts from it. Read the
+harness's `limits` in `ops/harnesses.json` and the target's
+`budget.tokens`: they are the guardrails of step 10.
 
 ## 3. Your tier
 
@@ -150,7 +152,11 @@ Take `candidates` from the top. For each issue, until the budget stops you
 3. **Check the body.** Re-locate each file and line on `origin/main`. If
    `git log` shows it fixed, close it with the commit.
 4. **Build.** Do the numbered steps of the issue on every platform the
-   target ships, or say in the PR why a platform has none. Add a changelog
+   target ships, or say in the PR why a platform has none. Change only the
+   files and platforms the issue names; anything more is a new issue.
+   Install dependencies inside your own worktree (the playbook's lockfile
+   install). Never symlink `node_modules`, or any other path, to a place
+   outside the worktree, and never write to the shared checkout. Add a changelog
    update file per visible change (`standards/changelog.md`). Update the docs
    the change makes stale. Human-facing copy follows the humanizer rules in
    `~/.claude/skills/humanizer/SKILL.md` (a plain file; read it with your
@@ -256,9 +262,26 @@ body and an issue comment.
 
 ## 10. Budget
 
-Stop starting new issues when you reach `budget.issues` or `budget.hours`
-from the start (step 2). Finish, ship and merge what is in flight. A run
-started by the scheduler is also stopped at `budget.hours` plus one hour.
+Stop starting new issues when you reach `budget.issues`, `budget.hours`
+from the start (step 2), or `budget.tokens` for the whole run. Finish, ship
+and merge what is in flight. A run started by the scheduler is also stopped
+at `budget.hours` plus one hour.
+
+**Guardrails per issue** (standard §10, Guardrails). Each issue has the
+turn and token limit of its tier in the harness's `limits`. Count the
+turns and the tokens your harness reports for the issue, build steps and
+fixes included. When an issue reaches either limit:
+
+1. Stop work on it at once. Push nothing half-done.
+2. Label it `agent:failed`, remove `agent:building`, and comment the limit
+   it hit, the turns and tokens used, and the state of the branch.
+3. Write the ledger line with outcome `failed`, `turns` and `tokens`.
+4. Go on to the next issue if the run budget allows.
+
+A harness that cannot count its tokens counts its turns, and stops at the
+turn limit. Never merge a `high` PR yourself (step 8.7), also not after mz
+said yes in the session: mz's answer goes on the issue, and the next run
+merges.
 
 ## 11. Report
 

@@ -48,7 +48,7 @@ export const LABEL = 'work.mz.factory-cron';
 export const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 export const TIERS = ['small', 'standard', 'deep'];
 const WEEK = 7 * 1440;
-const RUN_KEYS = new Set(['target', 'job', 'time', 'days', 'budgetHours', 'harness', 'tier', 'allowPrivate', 'cwd', 'enabled', 'note']);
+const RUN_KEYS = new Set(['target', 'job', 'time', 'days', 'budgetHours', 'budgetTokens', 'harness', 'tier', 'allowPrivate', 'cwd', 'enabled', 'note']);
 /** Runs that are not a factory run. Each names the file in the run's cwd that holds its procedure. */
 export const JOBS = { 'research-loop': { procedure: 'docs/research-loop/LOOP.md', section: 'The nightly run' } };
 
@@ -95,14 +95,15 @@ export function validate(s, targets, harnesses = loadHarnesses(), isPublic = () 
     if (!Array.isArray(r.days) || r.days.length === 0 || r.days.some((d) => !DAYS.includes(d)) || new Set(r.days).size !== r.days.length)
       p.push(`${at}: days must be a list of ${DAYS.join(', ')} without repeats`);
     if (typeof r.budgetHours !== 'number' || !(r.budgetHours > 0) || r.budgetHours > 12) p.push(`${at}: budgetHours must be > 0 and <= 12`);
+    if (!Number.isInteger(r.budgetTokens) || r.budgetTokens <= 0) p.push(`${at}: budgetTokens must be a whole number > 0 (the token total of the run)`);
     const h = harnesses[r.harness];
     if (!h || r.harness.startsWith('_')) p.push(`${at}: harness must be one of ${harnessNames(harnesses).join(', ')} (ops/harnesses.json)`);
     if (r.tier != null && !TIERS.includes(r.tier)) p.push(`${at}: tier must be one of ${TIERS.join(', ')}`);
-    if (r.allowPrivate != null && typeof r.allowPrivate !== 'boolean') p.push(`${at}: allowPrivate must be true or false`);
+    if (r.allowPrivate != null) p.push(`${at}: allowPrivate is removed (factory#127); a private target runs only on a harness with privateCode true`);
     if (h && r.enabled === true) {
       if (!h.verified) p.push(`${at}: harness ${r.harness} is not verified (ops/harnesses.json); an enabled run needs a verified harness`);
-      if (h.privateCode === false && !isPublic(r.target) && r.allowPrivate !== true)
-        p.push(`${at}: harness ${r.harness} sends code to ${h.provider}, and ${r.target} has private repos; only mz sets allowPrivate`);
+      if (h.privateCode === false && !isPublic(r.target))
+        p.push(`${at}: harness ${r.harness} sends code to ${h.provider}, and ${r.target} has private repos; only a target with public: true may run on it`);
     }
     if (typeof r.cwd !== 'string' || !/^(~\/|\/)/.test(r.cwd)) p.push(`${at}: cwd must be an absolute or ~/ path`);
     if (typeof r.enabled !== 'boolean') p.push(`${at}: enabled must be true or false`);
@@ -350,7 +351,7 @@ export function dryRun(schedule, harnesses, { harness = null, exists = existsSyn
         run.enabled && !schedule.paused ? 'enabled' : schedule.paused ? 'paused' : 'disabled',
         h.verified ? 'verified' : 'NOT verified',
         bin.found ? '' : 'binary not on this machine',
-        h.privateCode === false && !isPublic(run.target) && run.allowPrivate !== true ? `private target, ${h.provider} not allowed` : '',
+        h.privateCode === false && !isPublic(run.target) ? `private target, ${h.provider} not allowed` : '',
       ].filter(Boolean).join(', ');
       out.push(`${runId(run)} [${name}, tier ${run.tier ?? 'standard'} = ${modelOf(r, harnesses)}] (${flags})`);
       out.push(`  cd ${run.cwd} && ${[bin.path, ...harnessArgs(r, harnesses, '<prompt>')].map(shq).join(' ')}`);

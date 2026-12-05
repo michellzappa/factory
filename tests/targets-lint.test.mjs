@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { agentsPointer, banned, lintTarget, requiredLabels, scheduleProblems, SECTIONS } from '../tools/targets-lint.mjs';
+import { agentsPointer, banned, harnessProblems, lintTarget, requiredLabels, scheduleProblems, SECTIONS } from '../tools/targets-lint.mjs';
 
 const md = (name) => readFileSync(new URL(`../targets/${name}.md`, import.meta.url), 'utf8');
 const names = readdirSync(new URL('../targets/', import.meta.url)).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
@@ -30,9 +30,19 @@ test('banned: harness-only names, not ordinary words', () => {
   assert.deepEqual(banned(readFileSync(new URL('../standards/factory.md', import.meta.url), 'utf8')), []);
 });
 
-test('scheduleProblems: budget hours must match the target', () => {
-  assert.deepEqual(scheduleProblems({ runs: [{ target: 'a', budgetHours: 3 }] }, { a: { budget: { hours: 3 } } }), []);
-  assert.equal(scheduleProblems({ runs: [{ target: 'a', budgetHours: 2 }] }, { a: { budget: { hours: 3 } } }).length, 1);
+test('scheduleProblems: budget hours and tokens must match the target', () => {
+  assert.deepEqual(scheduleProblems({ runs: [{ target: 'a', budgetHours: 3, budgetTokens: 9 }] }, { a: { budget: { hours: 3, tokens: 9 } } }), []);
+  assert.equal(scheduleProblems({ runs: [{ target: 'a', budgetHours: 2, budgetTokens: 9 }] }, { a: { budget: { hours: 3, tokens: 9 } } }).length, 1);
+  assert.match(scheduleProblems({ runs: [{ target: 'a', budgetHours: 3, budgetTokens: 8 }] }, { a: { budget: { hours: 3, tokens: 9 } } })[0], /budgetTokens/);
+});
+
+test('harnessProblems: every harness declares limits per tier and its provider', () => {
+  const h = JSON.parse(readFileSync(new URL('../ops/harnesses.json', import.meta.url), 'utf8'));
+  assert.deepEqual(harnessProblems(h), []);
+  const limits = { small: { turns: 1, tokens: 1 }, standard: { turns: 1, tokens: 1 }, deep: { turns: 1, tokens: 1 } };
+  assert.match(harnessProblems({ x: { provider: 'anthropic', privateCode: true } }).join(), /limits must give/);
+  assert.match(harnessProblems({ x: { provider: 'anthropic', privateCode: true, limits: { ...limits, deep: { turns: 0, tokens: 1 } } } }).join(), /limits.deep/);
+  assert.match(harnessProblems({ x: { provider: 'minimax', privateCode: true, limits } }).join(), /only an anthropic provider/);
 });
 
 test('requiredLabels and agentsPointer', () => {

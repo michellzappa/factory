@@ -35,8 +35,7 @@ const PACKET = 'review-packet.md';
  * Picks the reviewer: { harness, tier, model }. Rules, in order:
  * 1. Only verified harnesses with reviewArgs.
  * 2. A private target: only harnesses with provider "anthropic". Private
- *    code never goes to another provider for a review, whatever the run's
- *    allowPrivate says.
+ *    code never goes to another provider for a review.
  * 3. A public target: prefer a provider other than the author's, on the
  *    deep tier.
  * 4. Else the deep tier of a candidate whose model is not the author's
