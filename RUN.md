@@ -15,10 +15,11 @@ English: active voice, one idea per sentence, no time estimates.
 
 ## 0. Inputs
 
-- **Target:** `starlings`, `bipe`, `septena` or `headroom` (a file in
+- **Target:** `starlings`, `bipe`, `septena`, `headroom` or `envisioning` (a file in
   `targets/`). The prompt names it. If it does not, use the working folder:
   `~/Dev/Starlings` starlings, `~/Dev/Bipe` bipe, `~/Dev/septena` septena,
-  `~/Dev/Headroom` headroom. If none matches, stop and write one line: the
+  `~/Dev/Headroom` headroom, `~/Dev/Envisioning` envisioning (but
+  `~/Dev/Envisioning/starlings` is starlings). If none matches, stop and write one line: the
   target is unknown. Never guess: the targets push to different repos.
 - **Harness:** the prompt names it (`claude`, `pi`, `codex`). If it does
   not, use `claude` when you are Claude Code, else the name of your program.

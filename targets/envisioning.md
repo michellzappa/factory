@@ -1,0 +1,302 @@
+# Target: Envisioning
+
+Follow [../standards/factory.md](../standards/factory.md). This file holds
+only the slots and what is different for Envisioning.
+
+**Status: ready to run** (2026-12-05, envisioning/envisioning.com#117).
+Labels, the GitHub milestones and `docs/MILESTONES.md` exist. The factory
+worktrees exist on the mini. The first target in the Envisioning org: the
+org's own map of repos and lanes is `MAP.md` in the private repo
+`envisioning/factory`. This playbook adopts the standards by link, as that
+map says.
+
+## Trigger words
+
+"envisioning", "envisioning.com" or "www", or the working directory is under
+`~/Dev/Envisioning`. Not Starlings: its repos sit in the same GitHub org but
+are the `starlings` target.
+
+## Repos
+
+| Repo | Role | Checkout | Public |
+| --- | --- | --- | --- |
+| `envisioning/envisioning.com` | Tracker and code: the site, the public MCP at `/mcp`, `llms.txt`, the Markdown twins | `~/Dev/Envisioning/www` | No |
+| `envisioning/core` | Code: the CRM and CMS behind the site. Its own issues are not in this queue. | `~/Dev/Envisioning/core-web` | No |
+| `envisioning/foresight-skill` | Code: the agent skills that the MCP prompts mirror | `~/Dev/Envisioning/foresight-skill` | Yes |
+
+The block below is the machine-readable part of this section. `tools/factory-state.mjs` reads it.
+
+```json factory-target
+{
+  "public": false,
+  "tracker": "envisioning/envisioning.com",
+  "issueRepos": [
+    "envisioning/envisioning.com"
+  ],
+  "codeRepos": [
+    "envisioning/core",
+    "envisioning/foresight-skill"
+  ],
+  "milestonesDoc": "docs/MILESTONES.md",
+  "labels": {
+    "needs-decision": "needs-decision",
+    "ready-for-human": "ready-for-human",
+    "security": "security",
+    "workflow": []
+  },
+  "first": [],
+  "branchPrefix": "factory/",
+  "shipPath": "pr",
+  "mergeMethod": "squash",
+  "worktrees": {
+    "envisioning/envisioning.com": "~/Dev/.factory/envisioning-www",
+    "envisioning/core": "~/Dev/.factory/envisioning-core",
+    "envisioning/foresight-skill": "~/Dev/.factory/envisioning-foresight-skill"
+  },
+  "gates": [
+    {
+      "repo": "envisioning/envisioning.com",
+      "match": ".",
+      "gate": "pnpm install --frozen-lockfile --silent && rm -rf .next/types .next/dev/types && pnpm typecheck && pnpm build"
+    },
+    {
+      "repo": "envisioning/core",
+      "match": ".",
+      "gate": "pnpm install --frozen-lockfile --silent && pnpm verify"
+    },
+    {
+      "repo": "envisioning/foresight-skill",
+      "match": ".",
+      "gate": "for f in skills/*/SKILL.md; do head -1 \"$f\" | grep -qx -- '---' || { echo \"no frontmatter: $f\"; exit 1; }; done"
+    }
+  ],
+  "workspace": "envisioning",
+  "report": {
+    "channel": "workspace",
+    "fallback": "~/Dev/factory-reports/<target>-<YYYY-MM-DD>.md"
+  },
+  "modelFloor": {
+    "code": "standard",
+    "docs": "small"
+  },
+  "budget": {
+    "issues": 5,
+    "hours": 2,
+    "tracks": 1
+  }
+}
+```
+
+Read before work: `AGENTS.md` of envisioning.com in full (its Traps section
+holds the agent-access, page-weight and MCP rules), `docs/MILESTONES.md`,
+`design-system.md`, and the spec that the issue names. Copy follows
+`/house/VOICE` and look follows `/house/DESIGN` in the `envisioning`
+workspace (open `document:/house/readme` first). For core work, core's
+`AGENTS.md`.
+
+Other Envisioning repos: an issue may need a change in a repo that is not in
+the block. A repo in mz's lane (`MAP.md` in `envisioning/factory`) is allowed:
+add it to the block in the same factory PR first, with its worktree and gate.
+A repo in another lane gets a PR only, never a merge (see Never).
+
+## Platforms
+
+Web only. The MCP at `/mcp`, the Markdown twins and `llms.txt` are the agent
+surfaces of the same pages: a change to a page's content reaches all three.
+
+## Labels
+
+Standard labels. Security label: `security`. The labels `agent:queued` and
+`agent:out-of-scope` belong to the `envisioning/factory` message runtime, not
+to this run. Leave them alone.
+
+## Milestones
+
+- Document: `docs/MILESTONES.md` in envisioning.com. Active: Envisioning
+  Intelligence. Then `Later`.
+- Older issues have no milestone. Triage gives each one a milestone (most go
+  to `Later`).
+- No gated milestones. No extra review steps.
+
+## Queue
+
+No queue script. Use the standard `gh issue list`.
+
+## Worktrees
+
+All on the mini, made once on 2026-12-05 and reused:
+
+- envisioning.com: `~/Dev/.factory/envisioning-www`. `pnpm build` needs the
+  untracked `.env`: the worktree holds a symlink to
+  `~/Dev/Envisioning/www/.env`. `git clean -fd` keeps it (it is ignored);
+  if it is gone, make it again with `ln -s`. Never commit it.
+- core: `~/Dev/.factory/envisioning-core`.
+- foresight-skill: `~/Dev/.factory/envisioning-foresight-skill`.
+
+Make a missing one with
+`git -C <checkout> worktree add --detach <path> origin/main`.
+
+## Gate
+
+| Change | Local gate (on the mini) | CI on the PR |
+| --- | --- | --- |
+| envisioning.com | `pnpm typecheck && pnpm build`, after a frozen lockfile install | typecheck, lockfile and research registry, secrets scan |
+| core | `pnpm verify` (lint, typecheck, test, registry check) | `pr.yml` |
+| foresight-skill | Each `SKILL.md` has frontmatter | None |
+
+- A frozen lockfile install is allowed (standard §2).
+- A `TS2307` error that names a path under `.next/` is stale generated
+  types, not a real error. The gate clears them first.
+- Add `pnpm build` to a core gate when the change touches config, routing
+  or `next.config.ts` (core `AGENTS.md`).
+
+Gates standard ([gates](../standards/gates.md)): not migrated. No
+`scripts/verify`; envisioning.com runs three separate workflows; no copy lint,
+no docs freshness. The org secrets scan runs on every PR (`secrets.yml`).
+
+## Ship path
+
+PR, merged by the agent when CI is green. Squash.
+
+- **The repo is a fork** of a private personal repo. `gh` sends a PR to the
+  parent by default. Always pass `--repo envisioning/envisioning.com --base main`
+  to `gh pr create`, and `--repo envisioning/envisioning.com` to every other
+  `gh pr` call.
+- `main` cannot be protected (the fork's plan). No required checks hold a
+  merge. **Never `gh pr merge --auto`**: it merges at once.
+- CODEOWNERS asks mz to review PRs on the risky paths (`app/api/`,
+  `supabase/`, `scripts/`, `package.json`, `next.config.mjs`, the CMS
+  service-role files, `lib/data/service-offers.ts`, `app/llms.txt/`). The
+  request is advisory. The run still merges when green, as standard §9 says.
+  Changes to these paths have the `model:deep` floor (Model floor).
+- A change across repos: core first, then envisioning.com. The core-contract
+  canary in envisioning.com reads core's API.
+
+## Deploy and release
+
+- Vercel deploys envisioning.com from `main`. After the merge, check the
+  Vercel status on the merge commit (`gh api repos/envisioning/envisioning.com/commits/<sha>/status`)
+  and that the changed page answers 200. Also check the agent view:
+  `curl -s -A ClaudeBot <url> | head -5` prints Markdown, not HTML.
+- Vercel deploys core from `main`. Check it the same way.
+- **MCP registry.** A change to the MCP tools raises the version in
+  `lib/mcp-card.ts`. Publishing to the official MCP registry needs a private
+  key in mz's login keychain: label the issue `ready-for-human` with the
+  exact `mcp-publisher` steps from `AGENTS.md`, after the merge.
+- **Migrations.** A Supabase migration under `supabase/` is applied before
+  the code that needs it deploys, with the linked Supabase CLI
+  (`pnpm db:apply <file>`). If the CLI on the run's host is not linked to the
+  project, merge nothing that needs the migration: label `ready-for-human`
+  with the command.
+- Nothing to release. No store, no version cut.
+
+## Versioning
+
+No versioning ([the versioning standard](../standards/versioning.md) is for
+store apps). The MCP server card holds its own version in `lib/mcp-card.ts`.
+
+## Store
+
+None.
+
+## Site
+
+envisioning.com is the site ([the site standard](../standards/site.md)), with
+these differences:
+
+- Hosting is Vercel, and the site is a dynamic Next app with ISR, not a
+  static build on Cloudflare. Allowed difference: the CMS feeds pages at
+  request time, and the Vercel firewall rules in `AGENTS.md` protect agent
+  access.
+- Has: sitemaps, `robots.ts`, OG images, `llms.txt`, Markdown twins for every
+  page (`proxy.ts`, `/api/md`), the MCP at `/mcp`, localized pages.
+- Not migrated: no `check-agent-access` and no Markdown-twin check in CI; the
+  checks in `AGENTS.md` are `curl` by hand. See the adoption issue.
+
+## Changelog
+
+Not migrated ([the changelog standard](../standards/changelog.md)): no
+`changelog/updates/`. Until it is, a PR says `Changelog: none (not adopted)`.
+See the adoption issue.
+
+## Feedback
+
+Not migrated ([the feedback standard](../standards/feedback.md)). The contact
+form writes to core (`app/contact/action.ts`). Its option values are stored
+keys: never change a value, only a label.
+
+## Telemetry
+
+[The telemetry standard](../standards/telemetry.md). Plausible counts
+browsers; `pnpm ai:traffic` counts agents and `/mcp` calls from Vercel
+metrics. MCP metering without query text is envisioning.com#118. The `/agents`
+page promises that the code does not record queries: never store a query or
+tool arguments.
+
+## Operations
+
+Not migrated ([the operations standard](../standards/operations.md)). The
+core-contract canary runs once a day. No outside uptime check, no
+deploy-matches-`main` check, no DNS file (DNS is on Cloudflare since
+2026-11-18), no backup restore test for the CMS, no cost watch. See the
+adoption issue.
+
+## Privacy
+
+Not migrated ([the privacy standard](../standards/privacy.md)). No data
+register. The contact, readiness and workshop forms collect personal data.
+
+## House documents
+
+[The house standard](../standards/house.md). The `envisioning` workspace has
+`/house/readme`, `/house/VOICE`, `/house/DESIGN` and `/strategy/readme`.
+Public copy follows them. Offers, prices and client names are commercial
+facts, not copy: they live in `lib/data/service-offers.ts` and change only on
+mz's decision.
+
+## Questions
+
+Workspace `envisioning` (envisioning.starlings.work). Extra question cases:
+
+- A new offer, a price, a plan or a tier. `priceEUR` stays `null` until mz
+  clears a figure.
+- A new or reversed 301 in `next.config.mjs`.
+- A change to what the MCP or the site records about a person.
+- A write tool on the MCP (read-only was mz's decision on 2026-11-17).
+
+## Report
+
+Workspace `envisioning`. Fallback: the file in the block (standard §13).
+
+## Budget
+
+5 issues or 2 hours. One track.
+
+## Model floor
+
+- Site pages and components: `model:standard` at least.
+- `model:deep`: the CODEOWNERS paths (route handlers, `supabase/`, the CMS
+  service-role files, `scripts/`, `package.json`, `next.config.mjs`), MCP
+  keys and auth, Stripe and entitlements, migrations, `proxy.ts` and the
+  firewall-sensitive agent access, and any change to core.
+- `model:small` allowed for docs, copy fixes and `SKILL.md` text.
+
+## Intake
+
+Septena tasks in area `envisioning`, up to 5 per run besides the issues,
+with the same rules as the Septena target's Intake (the septena-tasks
+connector; never complete a task). A task about the site, the MCP or a
+public research surface becomes an envisioning.com issue. Sales, lead and
+strategy tasks stay in Septena: skip them.
+
+## Never
+
+- Merge in a repo outside mz's lane (`MAP.md` in `envisioning/factory`).
+  There the run opens a PR and stops.
+- Deploy or change a client project, a client radar or a client domain.
+- Publish a price, a client name or a new offer without mz's decision.
+- Add `noindex`, a challenge or a bot block that reaches agents or AI
+  crawlers (`AGENTS.md`, Traps). Never change the Vercel firewall.
+- Rename a CRM service key or a contact form value (`AGENTS.md`, Traps).
+- Work in `~/Dev/Envisioning/www`: people and other sessions commit there.
+- Commit `.env`, `.env.local` or a secret value.
