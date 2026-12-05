@@ -218,7 +218,7 @@ function isHttps(value: string): boolean {
 }
 
 /** Drops undefined keys, so the value fits exactOptionalPropertyTypes. */
-function strip<T extends object>(value: { [K in keyof T]-?: T[K] | undefined }): T {
+function strip<T extends object>(value: { [K in keyof T]: T[K] | undefined }): T {
   const out: Record<string, unknown> = {};
   for (const [key, v] of Object.entries(value)) if (v !== undefined) out[key] = v;
   return out as T;
