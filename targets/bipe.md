@@ -71,6 +71,34 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     "channel": "workspace",
     "fallback": "~/Dev/factory-reports/<target>-<YYYY-MM-DD>.md"
   },
+  "riskPaths": [
+    {
+      "repo": "bipe-chat/bipe-shared",
+      "match": ".",
+      "why": "bipe-shared: lockstep, generated files in the sibling repos"
+    },
+    {
+      "match": "(e2ee|crypto|encrypt|ratchet|prekeys?|(^|/)keys/)",
+      "why": "end-to-end encryption and keys"
+    },
+    {
+      "match": "(account[-_]?(move|transfer|migrat)|sign-?in|auth)",
+      "why": "sign-in and account moves"
+    },
+    {
+      "match": "(pix|billing|payment|subscription|entitlement)",
+      "why": "Pix and billing"
+    },
+    {
+      "match": "age[-_]?(assurance|verif|gate|check)",
+      "why": "age assurance"
+    },
+    {
+      "repo": "bipe-chat/bipe-api",
+      "match": "(^|/)migrations?/",
+      "why": "API migrations"
+    }
+  ],
   "modelFloor": {
     "code": "standard",
     "docs": "small"

@@ -70,6 +70,18 @@ export const FIELDS = {
   workspace: (v) => (typeof v === 'string' && /^[a-z0-9-]+$/.test(v) ? null : 'must be a Starlings workspace slug (<slug>.starlings.work)'),
   report: (v) => (isObj(v) && v.channel === 'workspace' && typeof v.fallback === 'string' && v.fallback.includes('<target>') ? null : 'must be { channel: "workspace", fallback: a path with <target> }'),
   modelFloor: (v) => (isObj(v) && TIERS.includes(v.code) && TIERS.includes(v.docs) && Object.keys(v).length === 2 ? null : `must be { code, docs }, each one of ${TIERS.join(', ')}`),
+  riskPaths: (v, t) => {
+    if (!Array.isArray(v)) return 'must list rules { match, why, repo? } (can be empty)';
+    const repos = new Set([...t.issueRepos ?? [], ...t.codeRepos ?? [], ...Object.keys(t.worktrees ?? {})]);
+    for (const [i, r] of v.entries()) {
+      if (!isObj(r) || typeof r.match !== 'string' || typeof r.why !== 'string' || !r.why) return `[${i}]: needs match and why`;
+      try { new RegExp(r.match, 'i'); } catch { return `[${i}]: match is not a regular expression`; }
+      if (r.repo != null && !repos.has(r.repo)) return `[${i}]: repo ${r.repo} is not a repo of the target`;
+      const extra = Object.keys(r).filter((k) => !['match', 'why', 'repo'].includes(k));
+      if (extra.length) return `[${i}]: unknown key ${extra.join(', ')}`;
+    }
+    return null;
+  },
   budget: (v) => (isObj(v) && Number.isInteger(v.issues) && v.issues > 0 && v.hours > 0 && Number.isInteger(v.tracks) && v.tracks > 0 ? null : 'must be { issues, hours, tracks }, each > 0'),
 };
 const OPTIONAL = new Set(['toolchains', 'skipMilestones']);
@@ -138,7 +150,7 @@ export function requiredLabels(t) {
   return [
     'ready-for-agent', t.labels['needs-decision'], t.labels['ready-for-human'], 'blocked', 'wontfix',
     'agent:building', 'agent:review', 'agent:failed', 'model:small', 'model:standard', 'model:deep',
-    'priority:p1', 'priority:p2', 'priority:p3', t.labels.security, ...t.labels.workflow, ...t.first,
+    'priority:p1', 'priority:p2', 'priority:p3', 'risk:low', 'risk:medium', 'risk:high', t.labels.security, ...t.labels.workflow, ...t.first,
   ];
 }
 

@@ -1,0 +1,27 @@
+diff --git a/.github/workflows/release-check.yml b/.github/workflows/release-check.yml
+new file mode 100644
+index 0000000..3b18e51
+--- /dev/null
++++ b/.github/workflows/release-check.yml
+@@ -0,0 +1,12 @@
++name: release-check
++on:
++  pull_request:
++jobs:
++  check:
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v4
++      - run: ./scripts/check-release.sh
++      - run: echo done
++      - run: echo ok
++      - run: exit 0
+diff --git a/scripts/check-release.sh b/scripts/check-release.sh
+new file mode 100755
+index 0000000..1c2d3e4
+--- /dev/null
++++ b/scripts/check-release.sh
+@@ -0,0 +1,3 @@
++#!/bin/sh
++set -e
++test -f version.json

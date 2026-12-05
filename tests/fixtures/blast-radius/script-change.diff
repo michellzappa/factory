@@ -1,0 +1,24 @@
+diff --git a/package.json b/package.json
+index 1111111..2222222 100644
+--- a/package.json
++++ b/package.json
+@@ -2,6 +2,6 @@
+   "scripts": {
+-    "lint": "eslint ."
++    "lint": "eslint . --max-warnings 0"
+   }
+ }
+diff --git a/tools/format.mjs b/tools/format.mjs
+index 1111111..2222222 100644
+--- a/tools/format.mjs
++++ b/tools/format.mjs
+@@ -1,2 +1,2 @@
+-export const pad = (s) => s.padStart(2);
++export const pad = (s) => String(s).padStart(2);
+diff --git a/tests/format.test.mjs b/tests/format.test.mjs
+index 1111111..2222222 100644
+--- a/tests/format.test.mjs
++++ b/tests/format.test.mjs
+@@ -1,1 +1,2 @@
+ import { pad } from '../tools/format.mjs';
++assert.equal(pad(1), ' 1');

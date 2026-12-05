@@ -75,6 +75,26 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     "channel": "workspace",
     "fallback": "~/Dev/factory-reports/<target>-<YYYY-MM-DD>.md"
   },
+  "riskPaths": [
+    {
+      "repo": "septena/septena",
+      "match": "^backend/.*(migrations?/|\\.sql$)|^backend/wrangler\\.toml$",
+      "why": "backend migrations and deploy config"
+    },
+    {
+      "match": "(auth|sign-?in|login|passkey)",
+      "why": "auth and sign-in"
+    },
+    {
+      "match": "(entitlement|subscription|paywall|storekit|billing|paid[-_]?sync)",
+      "why": "entitlements and paid sync"
+    },
+    {
+      "repo": "septena/septena",
+      "match": "^registry/",
+      "why": "registry changes that deploy"
+    }
+  ],
   "modelFloor": {
     "code": "standard",
     "docs": "small"

@@ -62,6 +62,24 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     "channel": "workspace",
     "fallback": "~/Dev/factory-reports/<target>-<YYYY-MM-DD>.md"
   },
+  "riskPaths": [
+    {
+      "match": "(pairing|token|TheaterPathPolicy|RemoteAuth|/v1/commands)",
+      "why": "pairing, tokens and the remote API auth"
+    },
+    {
+      "match": "^Packages/CargoRemoteKit/Sources/",
+      "why": "the wire types in CargoRemoteKit and their mapping"
+    },
+    {
+      "match": "keychain",
+      "why": "Keychain code"
+    },
+    {
+      "match": "(trash|clean-?up|purge|deletion|delete)",
+      "why": "automatic deletion (Put.io trash, library clean-up)"
+    }
+  ],
   "modelFloor": {
     "code": "standard",
     "docs": "small"
