@@ -75,6 +75,32 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     "channel": "workspace",
     "fallback": "~/Dev/factory-reports/<target>-<YYYY-MM-DD>.md"
   },
+  "riskPaths": [
+    {
+      "repo": "envisioning/core",
+      "match": ".",
+      "why": "any change to core"
+    },
+    {
+      "repo": "envisioning/envisioning.com",
+      "match": "(^|/)route\\.(ts|js)$|^app/api/",
+      "why": "route handlers (CODEOWNERS)"
+    },
+    {
+      "repo": "envisioning/envisioning.com",
+      "match": "^(supabase|scripts|vendor)/|^(package\\.json|pnpm-lock\\.yaml|next\\.config\\.mjs|proxy\\.ts)$",
+      "why": "CODEOWNERS paths, proxy.ts and agent access"
+    },
+    {
+      "repo": "envisioning/envisioning.com",
+      "match": "^lib/(supabase-cms|rate-limit|coding-[\\w-]+|run-sheet|site-pages|site-navigation)\\.ts$|^lib/data/service-offers\\.ts$|^app/(runsheet|workshop|llms\\.txt)/",
+      "why": "CODEOWNERS files, the CMS service-role files"
+    },
+    {
+      "match": "(mcp|api[-_]?keys?|auth|stripe|entitlement)",
+      "why": "MCP keys and auth, Stripe and entitlements"
+    }
+  ],
   "modelFloor": {
     "code": "standard",
     "docs": "small"

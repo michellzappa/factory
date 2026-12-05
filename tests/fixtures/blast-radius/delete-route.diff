@@ -1,0 +1,8 @@
+diff --git a/app/pricing/page.tsx b/app/pricing/page.tsx
+deleted file mode 100644
+index 1111111..0000000
+--- a/app/pricing/page.tsx
++++ /dev/null
+@@ -1,2 +0,0 @@
+-export default function Page() {
+-}

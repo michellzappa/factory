@@ -50,6 +50,28 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     "channel": "workspace",
     "fallback": "~/Dev/factory-reports/<target>-<YYYY-MM-DD>.md"
   },
+  "riskPaths": [
+    {
+      "match": "(^|/)migrations?/",
+      "why": "D1 migrations"
+    },
+    {
+      "match": "(auth|sign-?in|login|workspace[-_]?access|membership|account-move)",
+      "why": "sign-in and workspace access"
+    },
+    {
+      "match": "^scripts/(land-queue|land-status|cut-release|release-notes|check-release-green|setup-release-secrets|deploy-fleet|android-release)",
+      "why": "the land queue and release scripts"
+    },
+    {
+      "match": "(billing|stripe|payment|subscription|entitlement)",
+      "why": "billing"
+    },
+    {
+      "match": "^packages/contracts/src/work-items\\.ts$",
+      "why": "the agent:* board columns (product code)"
+    }
+  ],
   "modelFloor": {
     "code": "standard",
     "docs": "small"

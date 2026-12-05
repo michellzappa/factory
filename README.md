@@ -85,6 +85,10 @@ different for that app.
 - `tools/ledger.mjs append | report`: the run ledger, one line per issue
   attempt, and the table per model tier. The ledger lives on mz-mini in
   `~/.factory/ledger/`. See [standards/factory.md](standards/factory.md) §8.
+- `tools/blast-radius.mjs <repo> <pr> [--label]`: score a PR `low`,
+  `medium` or `high` from its diff and the target's `riskPaths`, and set the
+  `risk:*` label. The score picks the merge policy. See
+  [standards/factory.md](standards/factory.md) §9, Risk.
 - `tools/evals.mjs harvest | run | report`: replay merged issues to test
   models and tiers. Public cases in `evals/cases/`, private ones on
   mz-mini. See [standards/factory.md](standards/factory.md) §14.

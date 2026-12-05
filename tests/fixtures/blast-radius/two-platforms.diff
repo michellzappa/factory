@@ -1,0 +1,14 @@
+diff --git a/ios/Sources/Settings.swift b/ios/Sources/Settings.swift
+index 1111111..2222222 100644
+--- a/ios/Sources/Settings.swift
++++ b/ios/Sources/Settings.swift
+@@ -1 +1 @@
+-let title = "Old"
++let title = "New"
+diff --git a/android/app/src/main/java/Settings.kt b/android/app/src/main/java/Settings.kt
+index 1111111..2222222 100644
+--- a/android/app/src/main/java/Settings.kt
++++ b/android/app/src/main/java/Settings.kt
+@@ -1 +1 @@
+-val title = "Old"
++val title = "New"

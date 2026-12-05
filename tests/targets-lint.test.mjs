@@ -17,6 +17,8 @@ test('lintTarget: a missing section, a missing field, a bad field', () => {
   assert.match(lintTarget('headroom', good.replace(/"budget": \{[^}]*\}/, '"budget": {}')).join('\n'), /budget/);
   assert.match(lintTarget('headroom', good.replace('"public": true,', '')).join('\n'), /missing public/);
   assert.match(lintTarget('headroom', good.replace('"public": true,', '"public": true, "extra": 1,')).join('\n'), /unknown field extra/);
+  assert.match(lintTarget('headroom', good.replace('"riskPaths": [', '"riskPaths": [{ "match": "(", "why": "x" },')).join('\n'), /riskPaths: \[0\]: match is not/);
+  assert.match(lintTarget('headroom', good.replace('"riskPaths": [', '"riskPaths": [{ "repo": "a/b", "match": ".", "why": "x" },')).join('\n'), /repo a\/b is not a repo/);
 });
 
 test('banned: harness-only names, not ordinary words', () => {

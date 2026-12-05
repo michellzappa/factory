@@ -56,6 +56,24 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     "channel": "workspace",
     "fallback": "~/Dev/factory-reports/<target>-<YYYY-MM-DD>.md"
   },
+  "riskPaths": [
+    {
+      "match": "^host/(headroom_server|auth|keychain|oauth_usage|share_profile|machine_identity)\\.py$",
+      "why": "host routes and auth"
+    },
+    {
+      "match": "^(docs/trust\\.md|SECURITY\\.md)$",
+      "why": "the trust and security documents"
+    },
+    {
+      "match": "^host/test_contract\\.py$|usage[-_]?(contract|shape|schema)",
+      "why": "the /usage shape that every surface reads"
+    },
+    {
+      "match": "^firmware/",
+      "why": "ESP32 firmware (pins are a wiring decision)"
+    }
+  ],
   "modelFloor": {
     "code": "standard",
     "docs": "small"

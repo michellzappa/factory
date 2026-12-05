@@ -172,11 +172,24 @@ Take `candidates` from the top. For each issue, until the budget stops you
      of the issue) or `Part of <tracker>#<N>`; the gates that ran; defaults
      chosen; the merge order for a change across repos.
    - `shipPath: "land-queue"`: the playbook's Ship path section.
-7. **Wait and merge.** Wait in one shell call:
+7. **Wait, score and merge.** Wait in one shell call:
    `gh pr checks <PR> -R <repo> --watch --fail-fast`. If it says that no
    checks are reported yet, run `sleep 30` and the command again. Red: fix it on the same
-   branch and push again, before any other issue. Green:
-   `gh pr merge <PR> -R <repo> --<mergeMethod> --delete-branch`. Never
+   branch and push again, before any other issue. Green: score the risk
+   (standard §9, Risk):
+
+   ```sh
+   node ~/Dev/factory/tools/blast-radius.mjs <repo> <PR> --label
+   ```
+
+   - `low`: merge after the reviewer passes.
+   - `medium`: merge after the reviewer passes only when the post-deploy
+     check with automatic revert (`tools/deploy-check`) exists for the
+     repo. Else leave the PR open with `agent:review`.
+   - `high`: never merge. Queue the question (step 9) with the PR link, the
+     score and its reasons.
+
+   Merge: `gh pr merge <PR> -R <repo> --<mergeMethod> --delete-branch`. Never
    `--auto` unless the playbook allows it. Merge sibling PRs in the order the
    playbook gives, each after the one before it is on `main`. A PR you
    cannot make green: leave it open, label the issue `agent:failed`, comment

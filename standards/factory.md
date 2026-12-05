@@ -105,6 +105,9 @@ assignee is held: nobody else starts it.
 
 The model of each tier depends on the harness: see `ops/harnesses.json`.
 
+**Risk labels.** `risk:low`, `risk:medium`, `risk:high` go on a PR, not on
+an issue. `tools/blast-radius.mjs` sets them from the diff (§9, Risk).
+
 **Order labels.** `priority:p1`, `priority:p2`, `priority:p3` order work
 inside a milestone. No label sorts after `p3`. `p1` means it blocks the
 milestone's exit test.
@@ -390,7 +393,8 @@ node ~/Dev/factory/tools/ledger.mjs append '{"date":"2026-12-03","target":"septe
     say `Part of <tracker>#N`. A bare `#N` in a title closes nothing.
 - Wait for CI. A red check is the next job: fix it on the same branch before
   you start another issue. The run never ends with a red factory PR.
-- When CI is green, merge with the repo's merge method. Merge sibling PRs in
+- When CI is green, score the risk and apply the merge policy (Risk, below).
+  Then merge with the repo's merge method. Merge sibling PRs in
   the merge order, each after the one before it is on `main`. Use
   `gh pr merge --auto` only where the target says required checks hold it.
 - Bring the branch up to date by merging `origin/main` into it. Never rebase
@@ -402,12 +406,42 @@ node ~/Dev/factory/tools/ledger.mjs append '{"date":"2026-12-03","target":"septe
   the deploy job passed and that the live service answers. Store releases and
   production switches stay mz's unless the target says otherwise.
 
+**Risk.** Score every factory PR before the merge:
+`node ~/Dev/factory/tools/blast-radius.mjs <repo> <pr> --label`. The tool
+reads the diff and the target's `riskPaths` (§11), prints `low`, `medium` or
+`high` with the reasons, and sets the `risk:*` label. A land queue scores its
+branch: `git diff origin/main...HEAD | node ~/Dev/factory/tools/blast-radius.mjs <repo> --diff -`.
+The highest rule that matches sets the score:
+
+- **high:** migrations and schema, auth and sign-in, payments and billing,
+  keys and secrets, CI workflows and repo automation, infra and deploy
+  config, dependency and lockfile changes, a deleted public route, legal
+  texts, and any path in the target's `riskPaths`.
+- **medium:** user-visible UI or API behaviour, more than 15 files or 400
+  changed lines, more than one platform.
+- **low:** docs, changelog, tests, copy, and internal code under the size
+  limit.
+
+The score decides the merge:
+
+| Risk | Merge when |
+| --- | --- |
+| `low` | CI is green and the independent reviewer passes (RUN.md, factory#113). |
+| `medium` | CI is green, the reviewer passes, and a post-deploy check with automatic revert guards the merge (`tools/deploy-check`, factory#74). Until that tool exists, a medium PR waits for mz: leave it open with `agent:review` and say so in the report. |
+| `high` | Never by the agent. Leave the PR open, label the issue `needs-decision`, and queue the question: the PR link, the score and its reasons. When mz answers yes on the issue, the next run merges the PR. |
+
+- Never lower a score by hand. A score that looks wrong is an issue on this
+  repo.
+- Never split a change into smaller PRs to get a lower score.
+
 **Outcomes per issue.**
 
 | Outcome | Labels | Comment |
 | --- | --- | --- |
 | Merged | Stage label removed; the merge closes the issue. | PR links. |
 | PRs open, waiting on a sibling or CI | `agent:review` | PR links and what they wait on. |
+| PR waits on mz (medium without the deploy check) | `agent:review` | PR link, the score and its reasons. |
+| PR is high risk | `needs-decision` | `Question for mz:` with the PR link, the score and its reasons. |
 | Needs mz | Remove `agent:building`, add `needs-decision`. Push nothing half-done. | What you found, the queued question. |
 | Failed | `agent:failed` | The exact error and what you tried. |
 
@@ -428,8 +462,9 @@ or skipped step first.
    and the change since the last report, when known). Then the active milestone, its open and closed counts, what
    changed in it today, mz's list (§4). If a review ran: its result (§4,
    step 6).
-3. **Shipped:** one line per issue, what changed for a person, the model
-   tier, PR links. Then PRs still open and why. Deploys checked.
+3. **Shipped:** grouped by risk (`low`, `medium`, `high`). One line per
+   issue: what changed for a person, the model tier, PR links. High and
+   medium PRs that wait on mz come first. Then PRs still open and why. Deploys checked.
    Escalations: one line each, old tier to new tier, and why.
 4. **Test by hand:** the specific things to check, per platform.
 5. **Didn't do:** each skipped or blocked item and why.
@@ -493,6 +528,7 @@ standard. Every playbook has every section, in that order.
 | `report` | `channel: "workspace"` and the `fallback` file (§10, §13). |
 | `modelFloor` | The lowest tier for `code` and for `docs`. The Model floor section adds the cases that need `deep`. |
 | `budget` | `issues`, `hours`, `tracks`. `budgetHours` in `ops/schedule.json` must be the same as `hours`. |
+| `riskPaths` | Rules `{ match, why, repo? }`. A changed path that matches `match` (a regular expression, case ignored) makes a PR `high` (§9, Risk). Fill it from the Model floor section's `model:deep` list. `repo` limits a rule to one repo. |
 
 ## 12. Decisions
 
@@ -585,6 +621,14 @@ default. mz can overrule.
     skill, the tiers were Claude model names, and the rules assumed Claude
     tools. Any harness (Claude Code, pi, Codex, a cloud agent) must be able
     to do a run.
+
+22. **Score the risk of every PR by script, and let the score pick who
+    approves** (factory#112, 2026-12-06). Reason: the factory merged a docs
+    fix and an auth change the same way. On Bipe an unattended run merged a
+    PR that added a new CI workflow. A rule in code scores every diff the
+    same way and cannot be argued with by the author. Low merges after a
+    reviewer pass, medium needs a post-deploy check with revert, high needs
+    mz.
 
 ## 13. Settled questions
 
