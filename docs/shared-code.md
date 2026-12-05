@@ -83,7 +83,7 @@ Each row is an issue. Value is the number of copies it removes.
 | 2 | HouseKit | Support kit: door, screen, diagnostics, request id, `Get help` | 5 apps, about 3,500 Swift lines | housekit#8 |
 | 3 | HouseKit | Telemetry week engine | He, Sift, games, Se | housekit#8 |
 | 4 | HouseKit | Changelog decoder and view, version line | HouseKit markdown reader, He iOS copy, Se, Bi, 7 version wordings | housekit#8 |
-| 5 | factory `lib/` | `service-jwt.ts`: App Store Connect, APNs, Google service account | 6+ copies, 3 inside Starlings | #72 |
+| 5 | factory `lib/` | `service-jwt.ts`: App Store Connect, APNs, Google service account | 6+ copies, 3 inside Starlings | done; adoption: septena#1209 |
 | 6 | factory `lib/` | `plausible-proxy.ts` and the Markdown twin and AI traffic helpers | St (one good copy); Se site and michellzappa.com load Plausible directly | #73 |
 | 7 | factory `tools/` | `site-check.mjs` | Se site checks; bipe-web, Toda Palavra, michellzappa.com have none | factory#15 |
 | 8 | factory `tools/` | `deploy-check.mjs`: stamp the commit, compare live with `main`, retry | St `write-build-info.mjs`, Bi `check-deploy-source.sh` | #74 |
