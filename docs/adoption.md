@@ -24,24 +24,24 @@ Not every standard fits every app. The tier says which ones apply.
 <!-- adoption:start -->
 Generated 2026-12-05 by `node tools/adoption.mjs --write`. A link is an open adoption issue: the gap. "done" means the adoption issue is closed. "—" means no adoption issue: the app follows the standard, or the standard does not apply.
 
-| Standard | Starlings | Septena | Bipe | Headroom | Envisioning |
-|---|---|---|---|---|---|
-| alerts | — | — | — | — | — |
-| changelog | — | — | — | — | [#130](https://github.com/envisioning/envisioning.com/issues/130) |
-| every-platform | [#1454](https://github.com/envisioning/starlings/issues/1454) | [#1290](https://github.com/septena/septena/issues/1290) | [#1655](https://github.com/bipe-chat/bipe/issues/1655) | [#68](https://github.com/michellzappa/headroom/issues/68) | — |
-| factory | — | — | — | — | — |
-| feature-map | [#1453](https://github.com/envisioning/starlings/issues/1453) | [#1289](https://github.com/septena/septena/issues/1289) | [#1654](https://github.com/bipe-chat/bipe/issues/1654) | [#67](https://github.com/michellzappa/headroom/issues/67) | — |
-| feedback | [#1436](https://github.com/envisioning/starlings/issues/1436) | [#1190](https://github.com/septena/septena/issues/1190) | [#1632](https://github.com/bipe-chat/bipe/issues/1632) | [#49](https://github.com/michellzappa/headroom/issues/49) | — |
-| gates | [#1435](https://github.com/envisioning/starlings/issues/1435) | [site#227](https://github.com/septena/site/issues/227) | [#1631](https://github.com/bipe-chat/bipe/issues/1631) | [#48](https://github.com/michellzappa/headroom/issues/48) | [#128](https://github.com/envisioning/envisioning.com/issues/128) |
-| house | [#1442](https://github.com/envisioning/starlings/issues/1442) | [#1203](https://github.com/septena/septena/issues/1203) | [#1639](https://github.com/bipe-chat/bipe/issues/1639) | [#57](https://github.com/michellzappa/headroom/issues/57) | — |
-| minis | — | — | — | — | — |
-| operations | [#1439](https://github.com/envisioning/starlings/issues/1439) | [#1193](https://github.com/septena/septena/issues/1193) | [#1635](https://github.com/bipe-chat/bipe/issues/1635) | [#51](https://github.com/michellzappa/headroom/issues/51) | [#131](https://github.com/envisioning/envisioning.com/issues/131) |
-| privacy | [#1441](https://github.com/envisioning/starlings/issues/1441) | [#1201](https://github.com/septena/septena/issues/1201) | [#1638](https://github.com/bipe-chat/bipe/issues/1638) | [#56](https://github.com/michellzappa/headroom/issues/56) | — |
-| site | [#1433](https://github.com/envisioning/starlings/issues/1433) | [site#226](https://github.com/septena/site/issues/226) | [#1629](https://github.com/bipe-chat/bipe/issues/1629) | [#46](https://github.com/michellzappa/headroom/issues/46) | [#129](https://github.com/envisioning/envisioning.com/issues/129) |
-| store | [#1434](https://github.com/envisioning/starlings/issues/1434) | [#1143](https://github.com/septena/septena/issues/1143) | [#1630](https://github.com/bipe-chat/bipe/issues/1630) | [#47](https://github.com/michellzappa/headroom/issues/47) | — |
-| telemetry | [#1437](https://github.com/envisioning/starlings/issues/1437) | [#1191](https://github.com/septena/septena/issues/1191) | [#1633](https://github.com/bipe-chat/bipe/issues/1633) | [#50](https://github.com/michellzappa/headroom/issues/50) | — |
-| versioning | — | done ([#1142](https://github.com/septena/septena/issues/1142)) | [#1628](https://github.com/bipe-chat/bipe/issues/1628) | [#45](https://github.com/michellzappa/headroom/issues/45) | — |
-| **open gaps** | 10 | 10 | 11 | 11 | 4 |
+| Standard | Starlings | Septena | Bipe | Headroom | Envisioning | Cargo |
+|---|---|---|---|---|---|---|
+| alerts | — | — | — | — | — | — |
+| changelog | — | — | — | — | [#130](https://github.com/envisioning/envisioning.com/issues/130) | — |
+| every-platform | [#1454](https://github.com/envisioning/starlings/issues/1454) | [#1290](https://github.com/septena/septena/issues/1290) | [#1655](https://github.com/bipe-chat/bipe/issues/1655) | [#68](https://github.com/michellzappa/headroom/issues/68) | — | [#219](https://github.com/michellzappa/cargo/issues/219) |
+| factory | — | — | — | — | — | — |
+| feature-map | [#1453](https://github.com/envisioning/starlings/issues/1453) | [#1289](https://github.com/septena/septena/issues/1289) | [#1654](https://github.com/bipe-chat/bipe/issues/1654) | [#67](https://github.com/michellzappa/headroom/issues/67) | — | — |
+| feedback | [#1436](https://github.com/envisioning/starlings/issues/1436) | [#1190](https://github.com/septena/septena/issues/1190) | [#1632](https://github.com/bipe-chat/bipe/issues/1632) | [#49](https://github.com/michellzappa/headroom/issues/49) | — | — |
+| gates | [#1435](https://github.com/envisioning/starlings/issues/1435) | [site#227](https://github.com/septena/site/issues/227) | [#1631](https://github.com/bipe-chat/bipe/issues/1631) | [#48](https://github.com/michellzappa/headroom/issues/48) | [#128](https://github.com/envisioning/envisioning.com/issues/128) | — |
+| house | [#1442](https://github.com/envisioning/starlings/issues/1442) | [#1203](https://github.com/septena/septena/issues/1203) | [#1639](https://github.com/bipe-chat/bipe/issues/1639) | [#57](https://github.com/michellzappa/headroom/issues/57) | — | — |
+| minis | — | — | — | — | — | — |
+| operations | [#1439](https://github.com/envisioning/starlings/issues/1439) | [#1193](https://github.com/septena/septena/issues/1193) | [#1635](https://github.com/bipe-chat/bipe/issues/1635) | [#51](https://github.com/michellzappa/headroom/issues/51) | [#131](https://github.com/envisioning/envisioning.com/issues/131) | — |
+| privacy | [#1441](https://github.com/envisioning/starlings/issues/1441) | [#1201](https://github.com/septena/septena/issues/1201) | [#1638](https://github.com/bipe-chat/bipe/issues/1638) | [#56](https://github.com/michellzappa/headroom/issues/56) | — | — |
+| site | [#1433](https://github.com/envisioning/starlings/issues/1433) | [site#226](https://github.com/septena/site/issues/226) | [#1629](https://github.com/bipe-chat/bipe/issues/1629) | [#46](https://github.com/michellzappa/headroom/issues/46) | [#129](https://github.com/envisioning/envisioning.com/issues/129) | — |
+| store | [#1434](https://github.com/envisioning/starlings/issues/1434) | [#1143](https://github.com/septena/septena/issues/1143) | [#1630](https://github.com/bipe-chat/bipe/issues/1630) | [#47](https://github.com/michellzappa/headroom/issues/47) | — | — |
+| telemetry | [#1437](https://github.com/envisioning/starlings/issues/1437) | [#1191](https://github.com/septena/septena/issues/1191) | [#1633](https://github.com/bipe-chat/bipe/issues/1633) | [#50](https://github.com/michellzappa/headroom/issues/50) | — | — |
+| versioning | — | done ([#1142](https://github.com/septena/septena/issues/1142)) | [#1628](https://github.com/bipe-chat/bipe/issues/1628) | [#45](https://github.com/michellzappa/headroom/issues/45) | — | — |
+| **open gaps** | 10 | 10 | 11 | 11 | 4 | 1 |
 
 Open security issues (each target's security label):
 
@@ -52,6 +52,7 @@ Open security issues (each target's security label):
 | Bipe | 180 | [bipe-chat/bipe](https://github.com/bipe-chat/bipe/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
 | Headroom | 0 | [michellzappa/headroom](https://github.com/michellzappa/headroom/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
 | Envisioning | 0 | [envisioning/envisioning.com](https://github.com/envisioning/envisioning.com/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
+| Cargo | 0 | [michellzappa/cargo](https://github.com/michellzappa/cargo/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
 <!-- adoption:end -->
 
 Shared code adoption is tracked in [shared-code.md](shared-code.md) §5.
@@ -63,11 +64,12 @@ Shared code adoption is tracked in [shared-code.md](shared-code.md) §5.
 | Murmur | service | michellzappa/murmur | Become a target when it has users who are not mz. |
 | Toda Palavra | service | michellzappa/toda-palavra | Become a target before its first public release. |
 | Sift | client | michellzappa/sift | Uses HouseKit. Adopt changelog and versioning when next touched. |
-| Tessellate, Clip, Cargo, Lift, Subs | client | michellzappa/* | Use HouseKit. Adopt changelog when next touched. |
+| Tessellate, Clip, Lift, Subs | client | michellzappa/* | Use HouseKit. Adopt changelog when next touched. |
 | EST | client | michellzappa/games | Its feedback and telemetry copies move to HouseKit (#8). |
 | Cartogram, Starpath, Athanor | client | michellzappa/* | Raise the platform floor to use HouseKit (Cartogram). |
 | tinyarcana, tinytram, Lofi Air | object | michellzappa/* | Changelog when next touched. |
-| Core, Signals, Research, envisioning.com | team | envisioning/* | Not a target. |
+| Core, Signals, Research | team | envisioning/* | Not a target. |
+| Cargo | client | michellzappa/cargo | A target since 2026-12-05 (`targets/cargo.md`), because it has a factory run. |
 
 A client app becomes a target (a file in `targets/`) when it gets a backend
 or a scheduled factory run. A new app of any tier starts from the standards

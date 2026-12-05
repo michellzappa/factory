@@ -19,7 +19,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** The targets, from the `json factory-target` block of each targets/*.md. */
 // Column order in docs/adoption.md. A new target goes after these.
-const ORDER = ['starlings', 'septena', 'bipe', 'headroom', 'envisioning'];
+const ORDER = ['starlings', 'septena', 'bipe', 'headroom', 'envisioning', 'cargo'];
 const col = (f) => (ORDER.includes(f) ? ORDER.indexOf(f) : ORDER.length);
 
 export function targets(dir = join(ROOT, 'targets')) {

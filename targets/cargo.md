@@ -1,0 +1,272 @@
+# Target: Cargo
+
+Follow [../standards/factory.md](../standards/factory.md). This file holds
+only the slots and what is different for Cargo.
+
+**Status: ready to run by hand** (2026-12-05). Labels, the GitHub milestones
+and `docs/MILESTONES.md` exist. The scheduled run in
+[ops/schedule.json](../ops/schedule.json) is off until mz picks a time.
+
+## Trigger words
+
+"cargo", "cargo factory", or the working directory is under
+`~/Dev/House/cargo`.
+
+## Repos
+
+| Repo | Role | Checkout | Public |
+| --- | --- | --- | --- |
+| `michellzappa/cargo` | Tracker and code: Mac resident, iPhone app, Apple TV app, `cargoctl`, `cargo-mcp`, CargoRemoteKit | `~/Dev/House/cargo` | **Yes** |
+
+The block below is the machine-readable part of this section. `tools/factory-state.mjs` reads it.
+
+```json factory-target
+{
+  "public": true,
+  "tracker": "michellzappa/cargo",
+  "issueRepos": [
+    "michellzappa/cargo"
+  ],
+  "codeRepos": [],
+  "milestonesDoc": "docs/MILESTONES.md",
+  "labels": {
+    "needs-decision": "needs-decision",
+    "ready-for-human": "ready-for-human",
+    "security": "security",
+    "workflow": []
+  },
+  "first": [],
+  "branchPrefix": "factory/",
+  "shipPath": "pr",
+  "mergeMethod": "squash",
+  "worktrees": {
+    "michellzappa/cargo": "~/Dev/.factory/cargo"
+  },
+  "gates": [
+    {
+      "match": ".",
+      "gate": "node Vendor/factory/features.mjs --check"
+    },
+    {
+      "match": "^Packages/CargoRemoteKit/",
+      "gate": "if [ \"$(hostname -s)\" = Mini ]; then swift test --package-path Packages/CargoRemoteKit; else echo 'not mz-mini: CI runs swift test'; fi"
+    },
+    {
+      "match": "^(Sources/|Tests/|Resources/|Packages/|project\\.yml$)",
+      "gate": null,
+      "ci": "build.yml on the mz-mini runner: feature map, Debug build, CargoTests, CargoRemoteKit tests, Release build, iOS and tvOS simulator builds"
+    }
+  ],
+  "workspace": "hq",
+  "report": {
+    "channel": "workspace",
+    "fallback": "~/Dev/factory-reports/<target>-<YYYY-MM-DD>.md"
+  },
+  "modelFloor": {
+    "code": "standard",
+    "docs": "small"
+  },
+  "budget": {
+    "issues": 6,
+    "hours": 3,
+    "tracks": 1
+  }
+}
+```
+
+Read before work: `AGENTS.md` (build, traps, title logic, shelves),
+`docs/MILESTONES.md`, and the document that governs the thing the issue
+changes:
+
+| Change | Read first |
+| --- | --- |
+| UI on any surface | `PLAN.md` "Surfaces (app map)" |
+| A feature on a surface | `features.json` and [feature-map.md](../standards/feature-map.md) |
+| The player, streams, remote control | `REMOTE_PLAYER_PLAN.md` |
+| IMDb Lite, Discover, title pages | `IMDB_LITE_PLAN.md`, `AGENTS.md` "Title logic" |
+| A command, route or snapshot type | `AGENTS.md` "Title logic" (CargoRemoteKit owns the wire) |
+
+`PLAN.md` "Milestones" is the history of the first build. The factory reads
+only `docs/MILESTONES.md`.
+
+## Platforms
+
+Mac (resident and client), iPhone, Apple TV, and the CLI (`cargoctl` and
+`cargo-mcp`). `PLAN.md` "Surfaces (app map)" gives each surface one job. A
+feature goes only to the surfaces whose job needs it. That map, not
+standard §8 parity on every surface, sets the scope of an issue. A PR that
+adds UI outside the map explains why and updates the map in the same PR.
+
+Every change to a feature on a surface updates its row in `features.json`
+and runs `node Vendor/factory/features.mjs --write` in the same commit.
+`partial` and `planned` need a ref to an open issue (`cargo#N`).
+
+## Labels
+
+Standard labels. Security label: `security`.
+
+## Milestones
+
+- Document: `docs/MILESTONES.md`. Active: Reliable playback.
+- `Later` is not picked.
+- `Verify shipped` holds old issues whose features `features.json` marks as
+  `ships`. They carry `needs-triage`. Triage re-checks each one against the
+  code and closes it as completed with the commit, or rewrites what is
+  left as a ready spec.
+- No extra review steps.
+
+## Queue
+
+No queue script. Use `tools/factory-state.mjs`.
+
+## Worktrees
+
+`~/Dev/.factory/cargo`, reused. EasySubsKit is a path dependency
+(`../easysubs`), so the worktree needs a sibling clone:
+
+```sh
+[ -d ~/Dev/.factory/easysubs ] || git clone -q https://github.com/michellzappa/easysubs ~/Dev/.factory/easysubs
+git -C ~/Dev/.factory/easysubs pull -q --ff-only
+```
+
+The shared checkout at `~/Dev/House/cargo` often holds mz's uncommitted
+work. Never edit it. `Cargo.xcodeproj` is not in git: `xcodegen generate`
+makes it.
+
+## Gate
+
+| Change | Local gate | CI on the PR |
+| --- | --- | --- |
+| Any | `node Vendor/factory/features.mjs --check` | Yes |
+| `Packages/CargoRemoteKit/` | `swift test --package-path Packages/CargoRemoteKit`, **only on mz-mini** | Yes |
+| Mac, iPhone, Apple TV, CLI code | None | Debug build, `xcodebuild test`, Release build, iOS and tvOS simulator builds |
+
+- **Agents never build Swift on the laptop.** No `xcodebuild`, no
+  `swift build`, no `swift test` there. The package gate runs only when the
+  run runs on mz-mini. On another machine CI is the gate.
+- CI (`.github/workflows/build.yml`) runs on the single self-hosted runner
+  `mz-mini`. CI runs on Cargo PRs and on `main` wait in one queue with the
+  other repos that use that runner. A long wait is the queue, not a failure.
+- A new PR push cancels the older PR run (`concurrency`). Push once per fix.
+- Release can fail where Debug passes (`-O`, strict concurrency). CI runs
+  both. A red Release step is a real failure.
+
+Gates standard ([gates](../standards/gates.md)): not migrated. No
+`scripts/verify`, no hooks, no gitleaks, no docs freshness.
+
+## Ship path
+
+PR, merged by the agent when green.
+
+- Branch `factory/<N>-<slug>`. Merge method: squash.
+- The repo has no required checks, no branch protection and auto-merge off.
+  `gh pr merge --auto` would merge at once, before CI. Wait for green with
+  `gh pr checks <PR> --watch`, then merge. Never `--auto`.
+- PR body: the surfaces from `PLAN.md` the change touches, and the
+  `features.json` rows it changed (or `Parity: none`).
+
+## Deploy and release
+
+**The run never releases.** A `v*` tag starts `release.yml` (Developer ID,
+notarize, GitHub Release). The repo has no Actions secrets, so every release
+run fails today. The run never tags, never bumps `CFBundleShortVersionString`
+and never edits `CHANGELOG.md` release headings.
+
+Nothing deploys from `main`. The Mac install on mz-mini is
+`./scripts/build-app.sh`, which quits and relaunches Cargo. The run installs
+only when the issue asks for it, and only after `cargoctl players` shows no
+active player. Then it relaunches Cargo and checks `cargoctl status`.
+iPhone (`./scripts/install-ios.sh`) and Apple TV installs need the physical
+devices: they are mz's.
+
+## Versioning
+
+Not migrated ([the versioning standard](../standards/versioning.md)). The
+version is `CFBundleShortVersionString` in `Resources/Info.plist`; the build
+number is the commit count (`scripts/build-number.sh`). Tracked in
+michellzappa/cargo#148.
+
+## Store
+
+No store. The Mac app ships as a Developer ID zip on GitHub Releases. The
+iPhone and Apple TV apps install by hand from Xcode. No TestFlight.
+
+## Site
+
+No site. Client tier: a page on michellzappa.com/apps when mz asks for one.
+
+## Changelog
+
+Not adopted. Cargo keeps `CHANGELOG.md` with `## X.Y.Z - YYYY-MM-DD`
+headings, which the app bundles for HouseKit's About pane. Until the
+adoption (michellzappa/cargo#148), a run writes no `changelog/updates/`
+file and puts `Changelog: none (not adopted)` in the PR body.
+
+## Feedback
+
+Not migrated ([the feedback standard](../standards/feedback.md)). No
+support door. Client tier: through HouseKit when it lands there.
+
+## Telemetry
+
+None. Cargo sends no telemetry. The diagnostics (`cargoctl streams`, the
+resident log) stay on mz's Mac.
+
+## Operations
+
+No hosted service. The resident runs on mz-mini and serves the remote API
+over Tailscale. Health: `cargoctl status` and `cargoctl logs` on the mini.
+
+## Privacy
+
+[The privacy standard](../standards/privacy.md). No accounts and no
+telemetry. The Put.io token and the OpenSubtitles password live in the
+Keychain, never in `state.json` or logs (`AGENTS.md`). Not migrated: no
+`PrivacyInfo.xcprivacy`, no register.
+
+## House documents
+
+No workspace of its own and no house documents.
+
+## Questions
+
+Workspace `hq` (hq.starlings.work). Cargo has no workspace of its own.
+
+## Report
+
+Starlings HQ, as for questions. Fallback: the standard's fallback file (§13).
+
+## Budget
+
+Default (6 issues or 3 hours). One track: one CI runner serves every PR.
+
+## Model floor
+
+- App code (Mac, iPhone, Apple TV): `model:standard` at least. Only CI
+  builds it.
+- `model:deep`: pairing, tokens and the remote API auth (`/v1/commands`,
+  `TheaterPathPolicy`), the wire types in CargoRemoteKit and their mapping
+  (every surface reads them), Keychain code, and automatic deletion
+  (Put.io trash, library clean-up).
+- `model:small` allowed for docs, `features.json` rows and CargoRemoteKit
+  tests.
+
+## Intake
+
+None. Issues come from mz and from agents in Cargo sessions.
+
+## Never
+
+- **Hand tests and devices.** Never install on, launch or drive the
+  iPhone or Apple TV. mz tests on the physical devices.
+- **Relaunch during playback.** Never run `scripts/build-app.sh` on mz-mini,
+  or quit Cargo, while `cargoctl players` shows a player.
+- **Secrets.** Never read `state.json` by hand or print the Put.io token or
+  OpenSubtitles password. Use `cargoctl`.
+- **Put.io trash.** Never empty it or turn on automatic remote deletion. It
+  cannot be undone.
+- A hand edit of `Cargo.xcodeproj` or `FEATURES.md`. Edit `project.yml` and
+  `features.json`.
+- An edit of `Vendor/factory/`. Change the tool in this repo and sync.
+- `path: ../housekit` in `project.yml`. HouseKit stays pinned by tag.
+- A Theater link from a file path on a paired client (`AGENTS.md` traps).

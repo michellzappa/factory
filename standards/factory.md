@@ -17,7 +17,7 @@ The changelog has its own standard: [changelog.md](changelog.md).
 
 | Term | Meaning |
 | --- | --- |
-| Target | One app and its repos (Starlings, Bipe, Septena, Headroom, Envisioning). |
+| Target | One app and its repos (Starlings, Bipe, Septena, Headroom, Envisioning, Cargo). |
 | Tracker | The GitHub repo that holds the target's issues. |
 | Workspace | The Starlings workspace where the run queues questions and posts the report. |
 | Ship path | How a change reaches `main`: a pull request that the agent merges, or a land queue. |
