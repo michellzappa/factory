@@ -163,7 +163,14 @@ on the app's `main`.
 When the Mac build cannot find a file, run `xcodegen generate` and commit the
 project in its own commit. Report which builds ran.
 
-Gates standard ([gates](../standards/gates.md)): not yet migrated. Neither repo has `scripts/verify` or hooks. The checks live in separate workflows (`ci.yml`, `parity.yml`, `changelog.yml`) and in the site's `prebuild`. No gitleaks, no docs freshness. CI shape already follows §8 (`mz-mini`, `main` never cancelled).
+Gates standard ([gates](../standards/gates.md)): migrated in `septena/septena`
+(#1144, 2026-12-05). `scripts/verify` (`--staged`, `--changed`, `--only <area>`)
+is the one gate: the pre-commit and pre-push hooks (`.githooks`, set
+`core.hooksPath` once per clone) and the CI check jobs run it. Areas: lint,
+changelog, docs, secrets, backend, web, apple, android, core. gitleaks runs in
+`secrets.yml`; docs freshness warns until `SEPTENA_DOCS_STRICT=1`. `core.yml`
+keeps its own steps. Not migrated: `septena/site` (checks in `site.yml` and the
+`prebuild`). CI shape already follows §8 (`mz-mini`, `main` never cancelled).
 
 ## Ship path
 
@@ -187,13 +194,12 @@ pushes (2026-11-27).
 
 ## Versioning
 
-Not migrated to [the versioning standard](../standards/versioning.md) yet
-(the adoption issue on `septena/septena`). Today the version is
-`MARKETING_VERSION` in `project.yml`, `stamp-version.sh` rewrites the tracked
-`Config/Base.xcconfig`, and Mac and Android release with separate scripts and
-tags. Allowed difference: the Rust core keeps its own line, tags
-`core-vX.Y.Z`. The release commit lands through a `wt/` PR (main refuses
-pushes).
+Migrated to [the versioning standard](../standards/versioning.md) in
+`septena/septena` (#1142, 2026-12-05): the root `VERSION` file and the
+vendored `vendor/factory/version.mjs`; `scripts/cut-release.sh` cuts one
+`vX.Y.Z` tag for Mac, Android and TestFlight (dry run unless `--ship`); the
+release commit lands through a `wt/release-X.Y.Z` PR (main refuses pushes).
+Allowed difference: the Rust core keeps its own line, tags `core-vX.Y.Z`.
 
 ## Store
 
