@@ -42,6 +42,17 @@
       "enabled": true
     },
     {
+      "target": "envisioning",
+      "job": "research-loop",
+      "time": "09:00",
+      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "budgetHours": 2,
+      "harness": "claude",
+      "cwd": "~/Dev/.factory/envisioning-core",
+      "enabled": true,
+      "note": "The research loop (envisioning/envisioning.com#142): docs/research-loop/LOOP.md in envisioning/core. 09:00 because the night is taken: headroom 21:00 and bipe 01:00 run to 05:00, and septena 05:30 runs to 08:30 once it is on."
+    },
+    {
       "target": "starlings",
       "time": "06:00",
       "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],

@@ -601,6 +601,12 @@ overhead"):
      orchestrator's tier, default `standard`), `cwd`, `enabled`, and the
      optional `allowPrivate` and `note`. The top level has `paused`,
      `gapMinutes` and `graceMinutes`.
+   - **Job runs.** A run with `job` is not a factory run. It has its own
+     prompt: "read the job's procedure file in `cwd` and do its steps"
+     (`JOBS` in `tools/factory-cron.mjs`). Its id is `<target>:<job>`,
+     which keys the state, the log and `--run`. A target can have one
+     factory run and one run per job. The no-overlap rule applies to
+     every enabled run. The one job is `research-loop` (Envisioning).
    - **Harnesses.** `ops/harnesses.json` maps each harness to its headless
      command and its model per tier. An enabled run needs a harness with
      `verified: true`. A harness whose provider may not see private code

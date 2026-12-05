@@ -241,6 +241,24 @@ deploy-matches-`main` check, no DNS file (DNS is on Cloudflare since
 2026-11-18), no backup restore test for the CMS, no cost watch. See the
 adoption issue.
 
+### Research loop
+
+The research loop keeps the open radars current: refresh, judge, prune and
+extend, one batch a night. It is a job run, not a factory run
+(`standards/factory.md` §13, "Job runs"): `envisioning:research-loop` in
+`ops/schedule.json`, at 09:00 with a 2-hour budget, in the mini folder
+`~/Dev/.factory/envisioning-core`. The procedure, the scope registry and the
+write rules are in `docs/research-loop/LOOP.md` in `envisioning/core`.
+
+- Every loop write goes through the loop's one write path and is logged as
+  a revision. A batch is undone with `pnpm research:revert <batch>`.
+- mz decided on 2026-12-05: writes are direct, with a weekly digest and a
+  revert. Scope is the published hubs; client hubs stay out.
+- The model sessions run on mz's subscriptions on the mini. No API spend.
+- The run writes `~/Dev/factory-reports/research-loop-<YYYY-MM-DD>.md`.
+- The loop's issues are the "Research loop" milestone on
+  `envisioning/envisioning.com`.
+
 ## Privacy
 
 Not migrated ([the privacy standard](../standards/privacy.md)). No data
