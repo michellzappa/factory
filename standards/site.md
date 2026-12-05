@@ -136,30 +136,30 @@ Use these words and no synonyms:
 - Each page sets `og:title`, `og:description`, `og:url`, `og:image` with
   width, height and alt, and `twitter:card`. [Se] [B]
 
-### 6.5 Bio link hub (`/links`)
+### 6.5 Install link and bio links (`/get`)
 
-- When an app runs single-link mobile social accounts (TikTok, Instagram,
-  Threads, YouTube), serve a first-party bio link hub at `/links` on the
-  app's own domain. Do not use a third-party link service such as Linktree.
-  [Se] (`app/links/page.tsx`, `lib/quick-links.ts`)
-- Keep `/links` out of search, menus, `sitemap.xml` and `llms.txt`. Set
-  `noindex` on the page and `X-Robots-Tag: noindex` on its twin (§7). Check it
-  as a direct-link page in the live check. [Se] (`check-agent-access.mjs`)
-- Put one device-aware primary action above the fold: the direct download or
-  store link when the visitor's platform ships one, or the web signup link
-  with a platform notification link when it does not. Omit `target="_blank"`
-  on store links so mobile in-app browsers hand off to the store. [Se]
-  (`QuickDownloadCard`)
-- Keep secondary links short (four core actions at most) with one optional
-  featured slot at the top for the active campaign or post. Do not put a
-  cloud of other social networks at the bottom. [Se]
-- Track clicks with first-party analytics using `utm_source` and
-  `utm_campaign` from the bio URL (`?utm_source=<network>&utm_medium=bio`).
-  [Se] (`ClickEvents`)
-- Use `/links` only in single-link mobile bios. Desktop and developer bios
-  (X, LinkedIn, Bluesky, Mastodon, GitHub) link to the home page. Posts,
+- When an app ships installs, serve one install link at `/get` on the app's
+  own domain. `/get` is a redirect by user agent: it sends each visitor to
+  the install for their device (store, beta, direct download), or to web
+  signup when the device has no app. Every "get the app" link, mail and bio
+  uses it. [Se] (`worker/index.js`, `lib/install-links.ts`)
+- Serve one page to choose another device at `/download`. Each choice links
+  straight to its install. [Se]
+- Do not use a third-party link service such as Linktree. It adds a hop in
+  mobile in-app browsers and splits analytics.
+- Omit `target="_blank"` on store links, so mobile in-app browsers hand off
+  to the store.
+- Single-link mobile bios (TikTok, Instagram, Threads, YouTube) link to
+  `/get` with `?utm_source=<network>&utm_medium=bio`. Desktop and developer
+  bios (X, LinkedIn, Bluesky, Mastodon, GitHub) link to the home page. Posts,
   replies and descriptions link directly to the target page with UTMs.
-- Apps without single-link mobile social accounts may omit `/links`.
+- A redirect is invisible to page analytics. Count each `/get` hit with a
+  server-side event that keeps the UTMs. [Se]
+- An app that needs more than one bio action may serve a hub at `/links`
+  instead: `noindex`, out of menus, `sitemap.xml` and `llms.txt`, one
+  device-aware primary action above the fold, four secondary links at most.
+  An app that retires the hub answers `/links` with a 301 to `/download`
+  that keeps the query, so old bios still work. [Se]
 
 ## 7. Agent access: twins and the agent index
 
@@ -309,8 +309,8 @@ vendored like the changelog tool, for the live check first.
 - [ ] CI: every build check on pull requests on Linux; deploy and the agent
       access check on `main`; the scheduled agent access check with the
       issue rule in §12.
-- [ ] If the app runs single-link mobile social bios: `/links` (`noindex`,
-      device-aware primary CTA, featured slot, first-party click tracking).
+- [ ] If the app ships installs: `/get` (redirect by user agent, counted
+      server-side) and `/download` (choose another device).
 - [ ] A row in the target file for each rule the app does not follow yet.
 
 ## Decisions
@@ -338,8 +338,8 @@ Defaults chosen 2026-12-01. Each is reversible: change it with a PR here.
 8. **No automatic rollback required.** A static site has no data to
    migrate, and the next deploy fixes it. Starlings rolls back from its
    fleet tool; that stays.
-9. **First-party `/links` only for single-link mobile bios, not Linktree.** A
-   third-party hub adds a redirect hop in mobile in-app browsers and splits
-   analytics. Desktop bios link to the home page, and clickable posts
-   deep-link directly. Apps without TikTok, Instagram, Threads or YouTube
-   bios omit `/links`.
+9. **One install link (`/get`), not a bio hub or Linktree.** A redirect by
+   user agent takes a visitor to their install in one tap, and every
+   surface shares one link. Septena retired its `/links` hub for it on
+   2026-12-05 (septena/site#276). A third-party hub adds a hop in mobile
+   in-app browsers and splits analytics.
