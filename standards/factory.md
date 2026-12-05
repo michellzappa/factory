@@ -349,6 +349,10 @@ node ~/Dev/factory/tools/ledger.mjs append '{"date":"2026-12-03","target":"septe
   give. `gateAttempts` is the number of gate runs.
 - Never put an issue title, body or comment in a line. The tool refuses
   unknown fields.
+- A review line (source `review`) holds the reviewer's harness, model and
+  tier, `authorHarness`, `authorModel`, `pr`, `round`, the outcome `pass` or
+  `fail`, and the number of `findings`. Never the finding text.
+  `ledger.mjs report --reviews` prints the table per reviewer.
 - The ledger lives on mz-mini in `~/.factory/ledger/<target>.jsonl`, not in
   this public repo. A run on another machine pipes the line to
   `ssh mz-mini /opt/homebrew/bin/node Dev/factory/tools/ledger.mjs append -`
@@ -433,6 +437,29 @@ The score decides the merge:
 - Never lower a score by hand. A score that looks wrong is an issue on this
   repo.
 - Never split a change into smaller PRs to get a lower score.
+
+**Review.** No factory PR merges without an independent reviewer pass
+recorded on it (factory#113). `tools/review.mjs` does the step with a
+shell, git and `gh`, for any harness.
+
+- **Input:** the PR diff, the issue spec and the repo's `AGENTS.md`. Never
+  the author's reasoning, session or notes. The reviewer starts in an empty
+  folder that holds only these three.
+- **Another model.** The reviewer runs on another model or another harness
+  than the author. On a public target it prefers another provider, on the
+  deep tier. Each harness's `reviewArgs` in `ops/harnesses.json` is its
+  command line.
+- **Private code stays with Anthropic.** On a target with `public: false`
+  the reviewer is always a harness with provider `anthropic`. A run's
+  `allowPrivate` does not change this.
+- **Checks:** the diff matches the spec; no scope beyond it; only the files
+  and platforms the spec names; tests for the change; docs updated;
+  changelog; no secrets; parity per platform; the rules of `AGENTS.md`.
+- **Output:** pass, or fail with findings, as one PR review comment.
+- **One round back.** A first fail goes back to the author once, on the
+  same branch. A second fail sets `agent:failed`.
+- **Ledger.** Each verdict is one ledger line with source `review` (§8,
+  Ledger).
 
 **Outcomes per issue.**
 
@@ -629,6 +656,12 @@ default. mz can overrule.
     same way and cannot be argued with by the author. Low merges after a
     reviewer pass, medium needs a post-deploy check with revert, high needs
     mz.
+
+23. **An independent reviewer on another model passes every PR before the
+    merge** (factory#113, 2026-12-06). Reason: the author agent judged its
+    own PR. A reviewer that did not write the change, and sees only the
+    diff, the spec and the repo rules, catches scope creep and missed
+    checks. The reviewer of private code is always an Anthropic model.
 
 ## 13. Settled questions
 
