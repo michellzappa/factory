@@ -82,13 +82,17 @@ different for that app.
   state and pick the work (factory §5, §7) as JSON. It reads the
   `json factory-target` block of `targets/<target>.md`. It runs from this
   repo, so `sync.mjs` does not vendor it.
-- `tools/ledger.mjs append | report`: the run ledger, one line per issue
-  attempt, and the table per model tier. The ledger lives on mz-mini in
+- `tools/ledger.mjs append | report [--reviews]`: the run ledger, one line per issue
+  attempt or review verdict, and the table per model tier or reviewer. The ledger lives on mz-mini in
   `~/.factory/ledger/`. See [standards/factory.md](standards/factory.md) §8.
 - `tools/blast-radius.mjs <repo> <pr> [--label]`: score a PR `low`,
   `medium` or `high` from its diff and the target's `riskPaths`, and set the
   `risk:*` label. The score picks the merge policy. See
   [standards/factory.md](standards/factory.md) §9, Risk.
+- `tools/review.mjs <repo> <pr> --issue <tracker>#<N> --author <harness>:<model>`:
+  the independent reviewer. It picks another model, gives it only the diff,
+  the spec and `AGENTS.md`, and posts pass or the findings on the PR. See
+  [standards/factory.md](standards/factory.md) §9, Review.
 - `tools/evals.mjs harvest | run | report`: replay merged issues to test
   models and tiers. Public cases in `evals/cases/`, private ones on
   mz-mini. See [standards/factory.md](standards/factory.md) §14.

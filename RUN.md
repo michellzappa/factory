@@ -189,6 +189,29 @@ Take `candidates` from the top. For each issue, until the budget stops you
    - `high`: never merge. Queue the question (step 9) with the PR link, the
      score and its reasons.
 
+   **Review** (standard §9, Review). For a `low` or `medium` PR, run the
+   independent reviewer. `<author>` is the harness and model id that built
+   the change (`claude:<model id>`, `pi:<model id>`):
+
+   ```sh
+   node ~/Dev/factory/tools/review.mjs <repo> <PR> --issue <tracker>#<N> \
+     --author <harness>:<model id> --post --ledger-out /tmp/review-<PR>.json
+   ```
+
+   The tool picks the reviewer from `ops/harnesses.json`, gives it only the
+   diff, the issue spec and the repo's `AGENTS.md`, and posts the verdict
+   as one PR review comment. Exit 0 is a pass. Exit 1 is a fail. Exit 2 is
+   no verdict: run it once more, then treat it as a fail.
+
+   - Pass: go on to the merge.
+   - First fail: give the findings to the author (the build step, on its
+     tier), fix them on the same branch, push, wait for CI, and review
+     again. One round only.
+   - Second fail: do not merge. Label the issue `agent:failed` and comment
+     the PR link.
+   - Send each verdict to the ledger (step 9):
+     `ssh mz-mini /opt/homebrew/bin/node Dev/factory/tools/ledger.mjs append - < /tmp/review-<PR>.json`.
+
    Merge: `gh pr merge <PR> -R <repo> --<mergeMethod> --delete-branch`. Never
    `--auto` unless the playbook allows it. Merge sibling PRs in the order the
    playbook gives, each after the one before it is on `main`. A PR you

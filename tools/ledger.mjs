@@ -10,6 +10,12 @@
 //        node tools/ledger.mjs report [target] [--since YYYY-MM-DD] [--json]
 //                                                      per tier: merge rate first try,
 //                                                      escalation rate, tokens per merged issue
+//        node tools/ledger.mjs report [target] --reviews   per reviewer model: reviews, pass
+//                                                      rate, fail rate by round, findings
+//
+// A review line (source "review", tools/review.mjs) has the reviewer's
+// harness, model and tier, the author's harness and model, the outcome
+// pass or fail, the round (1 or 2), the PR number and the findings count.
 // Node built-ins only.
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
@@ -19,10 +25,10 @@ import { fileURLToPath } from 'node:url';
 
 export const TIERS = ['small', 'standard', 'deep'];
 export const OUTCOMES = ['merged', 'review', 'failed', 'escalated', 'needs-decision', 'pass', 'fail'];
-export const SOURCES = ['run', 'eval'];
+export const SOURCES = ['run', 'eval', 'review'];
 export const dir = () => process.env.FACTORY_LEDGER || join(homedir(), '.factory', 'ledger');
 
-const COUNT = ['tokensIn', 'tokensOut', 'tokens', 'turns', 'gateAttempts', 'wallSeconds'];
+const COUNT = ['tokensIn', 'tokensOut', 'tokens', 'turns', 'gateAttempts', 'wallSeconds', 'findings'];
 
 /**
  * The problems of one ledger line; [] when it is valid. Only numbers, tiers
@@ -32,7 +38,7 @@ const COUNT = ['tokensIn', 'tokensOut', 'tokens', 'turns', 'gateAttempts', 'wall
 export function lineProblems(e) {
   const p = [];
   if (typeof e !== 'object' || e === null || Array.isArray(e)) return ['not a JSON object'];
-  const known = new Set(['date', 'source', 'target', 'repo', 'issue', 'tier', 'harness', 'model', 'outcome', 'case', ...COUNT]);
+  const known = new Set(['date', 'source', 'target', 'repo', 'issue', 'tier', 'harness', 'model', 'outcome', 'case', 'pr', 'round', 'authorHarness', 'authorModel', ...COUNT]);
   for (const k of Object.keys(e)) if (!known.has(k)) p.push(`unknown field ${k}`);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(e.date ?? '')) p.push('date must be YYYY-MM-DD');
   if (!SOURCES.includes(e.source ?? 'run')) p.push(`source must be one of ${SOURCES.join(', ')}`);
@@ -44,6 +50,14 @@ export function lineProblems(e) {
   if (e.model != null && !/^[\w.:/-]+$/.test(e.model)) p.push('model must be a model id');
   if (!OUTCOMES.includes(e.outcome)) p.push(`outcome must be one of ${OUTCOMES.join(', ')}`);
   if (e.case != null && !/^[\w.-]+$/.test(e.case)) p.push('case must be a case id');
+  if (e.pr != null && !(Number.isInteger(e.pr) && e.pr > 0)) p.push('pr must be a number');
+  if (e.round != null && ![1, 2].includes(e.round)) p.push('round must be 1 or 2');
+  if (e.authorHarness != null && !/^[a-z0-9-]+$/.test(e.authorHarness)) p.push('authorHarness must be a name in ops/harnesses.json');
+  if (e.authorModel != null && !/^[\w.:/-]+$/.test(e.authorModel)) p.push('authorModel must be a model id');
+  if (e.source === 'review') {
+    if (!['pass', 'fail'].includes(e.outcome)) p.push('a review outcome must be pass or fail');
+    if (e.round == null || e.pr == null || !e.harness || !e.model) p.push('a review line needs pr, round, harness and model');
+  }
   for (const k of COUNT) if (e[k] != null && !(Number.isFinite(e[k]) && e[k] >= 0)) p.push(`${k} must be a number`);
   return p;
 }
@@ -102,6 +116,30 @@ export function summarize(entries, { since, source = 'run' } = {}) {
   });
 }
 
+/** Per reviewer harness and model: reviews, passes, fails in round 1 and 2, findings per fail. */
+export function summarizeReviews(entries, { since } = {}) {
+  const rows = entries.filter((e) => e.source === 'review' && (!since || e.date >= since));
+  const by = new Map();
+  for (const e of rows) {
+    const k = `${e.harness} ${e.model}`;
+    const r = by.get(k) ?? { reviewer: k, reviews: 0, pass: 0, failRound1: 0, failRound2: 0, findings: 0 };
+    r.reviews += 1;
+    if (e.outcome === 'pass') r.pass += 1;
+    else { r[e.round === 2 ? 'failRound2' : 'failRound1'] += 1; r.findings += e.findings ?? 0; }
+    by.set(k, r);
+  }
+  return [...by.values()].map((r) => ({ ...r, passRate: r.reviews ? r.pass / r.reviews : null, findingsPerFail: r.reviews - r.pass ? r.findings / (r.reviews - r.pass) : null }));
+}
+
+export function renderReviews(rows) {
+  const pct = (x) => (x == null ? '—' : `${Math.round(x * 100)}%`);
+  return [
+    '| Reviewer | Reviews | Pass | Fail round 1 | Fail round 2 | Findings per fail |',
+    '|---|---|---|---|---|---|',
+    ...rows.map((r) => `| ${r.reviewer} | ${r.reviews} | ${pct(r.passRate)} | ${r.failRound1} | ${r.failRound2} | ${r.findingsPerFail == null ? '—' : r.findingsPerFail.toFixed(1)} |`),
+  ].join('\n');
+}
+
 export function render(summary) {
   const pct = (x) => (x == null ? '—' : `${Math.round(x * 100)}%`);
   const num = (x) => (x == null ? '—' : x.toLocaleString('en-US'));
@@ -127,12 +165,17 @@ function main(argv) {
   if (cmd === 'report') {
     const target = rest[0] && !rest[0].startsWith('--') ? rest[0] : undefined;
     const since = rest.includes('--since') ? rest[rest.indexOf('--since') + 1] : undefined;
+    if (rest.includes('--reviews')) {
+      const rows = summarizeReviews(read(dir(), target), { since });
+      console.log(rest.includes('--json') ? JSON.stringify(rows, null, 2) : renderReviews(rows));
+      return;
+    }
     const source = rest.includes('--evals') ? 'eval' : 'run';
     const summary = summarize(read(dir(), target), { since, source });
     console.log(rest.includes('--json') ? JSON.stringify(summary, null, 2) : render(summary));
     return;
   }
-  console.error("usage: ledger.mjs append '<json>' | report [target] [--since YYYY-MM-DD] [--evals] [--json]");
+  console.error("usage: ledger.mjs append '<json>' | report [target] [--since YYYY-MM-DD] [--evals | --reviews] [--json]");
   process.exit(2);
 }
 
