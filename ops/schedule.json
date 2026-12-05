@@ -33,6 +33,15 @@
       "note": "Off until mz disables the Claude app task factory-septena (05:30), so Septena never runs twice. Then set true."
     },
     {
+      "target": "envisioning",
+      "time": "17:00",
+      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "budgetHours": 2,
+      "harness": "claude",
+      "cwd": "~/Dev/Envisioning",
+      "enabled": true
+    },
+    {
       "target": "starlings",
       "time": "06:00",
       "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
