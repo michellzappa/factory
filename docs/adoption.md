@@ -34,7 +34,7 @@ Generated 2026-12-06 by `node tools/adoption.mjs --write`. A link is an open ado
 | feedback | [#1436](https://github.com/envisioning/starlings/issues/1436) | [#1190](https://github.com/septena/septena/issues/1190) | [#1632](https://github.com/bipe-chat/bipe/issues/1632) | [#49](https://github.com/michellzappa/headroom/issues/49) | — | — |
 | gates | [#1435](https://github.com/envisioning/starlings/issues/1435) | [site#227](https://github.com/septena/site/issues/227) | [#1631](https://github.com/bipe-chat/bipe/issues/1631) | [#48](https://github.com/michellzappa/headroom/issues/48) | [#128](https://github.com/envisioning/envisioning.com/issues/128) | — |
 | house | [#1442](https://github.com/envisioning/starlings/issues/1442) | [#1203](https://github.com/septena/septena/issues/1203) | [#1639](https://github.com/bipe-chat/bipe/issues/1639) | [#57](https://github.com/michellzappa/headroom/issues/57) | — | — |
-| mac-builds | — | — | — | — | — | — |
+| mac-builds | [#1472](https://github.com/envisioning/starlings/issues/1472) | [#1410](https://github.com/septena/septena/issues/1410) | — | — | — | [#389](https://github.com/michellzappa/cargo/issues/389) |
 | minis | — | — | — | — | — | — |
 | operations | [#1439](https://github.com/envisioning/starlings/issues/1439) | [#1193](https://github.com/septena/septena/issues/1193) | [#1635](https://github.com/bipe-chat/bipe/issues/1635) | [#51](https://github.com/michellzappa/headroom/issues/51) | [#131](https://github.com/envisioning/envisioning.com/issues/131) | — |
 | privacy | [#1441](https://github.com/envisioning/starlings/issues/1441) | [#1201](https://github.com/septena/septena/issues/1201) | [#1638](https://github.com/bipe-chat/bipe/issues/1638) | [#56](https://github.com/michellzappa/headroom/issues/56) | — | — |
@@ -42,7 +42,7 @@ Generated 2026-12-06 by `node tools/adoption.mjs --write`. A link is an open ado
 | store | [#1434](https://github.com/envisioning/starlings/issues/1434) | [#1143](https://github.com/septena/septena/issues/1143) | [#1630](https://github.com/bipe-chat/bipe/issues/1630) | [#47](https://github.com/michellzappa/headroom/issues/47) | — | — |
 | telemetry | [#1437](https://github.com/envisioning/starlings/issues/1437) | [#1191](https://github.com/septena/septena/issues/1191) | [#1633](https://github.com/bipe-chat/bipe/issues/1633) | [#50](https://github.com/michellzappa/headroom/issues/50) | — | — |
 | versioning | — | done ([#1142](https://github.com/septena/septena/issues/1142)) | [#1628](https://github.com/bipe-chat/bipe/issues/1628) | [#45](https://github.com/michellzappa/headroom/issues/45) | — | — |
-| **open gaps** | 10 | 10 | 11 | 11 | 4 | 0 |
+| **open gaps** | 11 | 11 | 11 | 11 | 4 | 1 |
 
 Open security issues (each target's security label):
 
