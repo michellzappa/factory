@@ -186,7 +186,7 @@ differences:
 
 ## Site
 
-[The site standard](../standards/site.md): `web/marketing`, served by the `starlings-site` Worker and deployed by `deploy-fleet.mjs` (12 smoke tries, rollback). English only while translations are paused. Not migrated: `robots.txt` without `llms.txt`, no live agent access check, `workers_dev: true` (envisioning/starlings#1433).
+[The site standard](../standards/site.md): `web/marketing`, served by the `starlings-site` Worker and deployed by `deploy-fleet.mjs` (12 smoke tries, rollback). English only. Not migrated: `robots.txt` without `llms.txt`, no live agent access check, `workers_dev: true` (envisioning/starlings#1433).
 
 ## Changelog
 
@@ -250,6 +250,8 @@ issues on its own schedule.
 
 ## Never
 
-- **Translations are paused** (mz, 2026-10-12). Do not translate, fill pt-BR
-  or catalog gaps, or pick localization issues. Add a translation only when a
-  gate requires it, and say so in the report.
+- Never add a UI string in English only. Translations are on again (mz
+  ended the pause on 2026-11-17, envisioning/starlings 41bead672). The string
+  gates check pt-BR and nl on every commit, so a change that adds or changes
+  a web, Mac or iOS string adds its pt-BR and nl text in the same commit.
+  Android has no Dutch table: it gets pt-BR only.
