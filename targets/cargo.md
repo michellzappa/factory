@@ -80,6 +80,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
       "why": "automatic deletion (Put.io trash, library clean-up)"
     }
   ],
+  "deployCheck": null,
   "modelFloor": {
     "code": "standard",
     "docs": "small"

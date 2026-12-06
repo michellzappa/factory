@@ -82,6 +82,24 @@ export const FIELDS = {
     }
     return null;
   },
+  deployCheck: (v, t) => {
+    if (v === null) return null;
+    if (!isObj(v) || !Array.isArray(v.checks) || !v.checks.length) return 'must be null (no deploy check) or { checks: [{ repo, url, commit }], tries?, delaySeconds? }';
+    const extra = Object.keys(v).filter((k) => !['checks', 'tries', 'delaySeconds'].includes(k));
+    if (extra.length) return `unknown key ${extra.join(', ')}`;
+    if (v.tries !== undefined && !(Number.isInteger(v.tries) && v.tries > 0)) return 'tries must be a whole number > 0';
+    if (v.delaySeconds !== undefined && !(typeof v.delaySeconds === 'number' && v.delaySeconds >= 0)) return 'delaySeconds must be a number >= 0';
+    const repos = new Set([...t.issueRepos ?? [], ...t.codeRepos ?? []]);
+    for (const [i, c] of v.checks.entries()) {
+      if (!isObj(c)) return `checks[${i}]: must be { repo, url, commit }`;
+      if (!repos.has(c.repo)) return `checks[${i}]: repo ${c.repo} is not a repo of the target`;
+      if (typeof c.url !== 'string' || !/^https:\/\/[^\s/]+\/\S*$/.test(c.url)) return `checks[${i}]: url must be an https URL`;
+      if (typeof c.commit !== 'string' || !/^[\w-]+(\.[\w-]+)*$/.test(c.commit)) return `checks[${i}]: commit must name the JSON field that reports the commit (a dot path)`;
+      const more = Object.keys(c).filter((k) => !['repo', 'url', 'commit'].includes(k));
+      if (more.length) return `checks[${i}]: unknown key ${more.join(', ')}`;
+    }
+    return null;
+  },
   budget: (v) => (isObj(v) && Number.isInteger(v.issues) && v.issues > 0 && v.hours > 0 && Number.isInteger(v.tracks) && v.tracks > 0 && Number.isInteger(v.tokens) && v.tokens > 0 ? null : 'must be { issues, hours, tracks, tokens }, each > 0'),
 };
 const OPTIONAL = new Set(['toolchains', 'skipMilestones']);

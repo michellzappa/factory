@@ -74,6 +74,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
       "why": "ESP32 firmware (pins are a wiring decision)"
     }
   ],
+  "deployCheck": null,
   "modelFloor": {
     "code": "standard",
     "docs": "small"

@@ -117,6 +117,9 @@ Use these words and no synonyms:
 - Before a migration, take a D1 bookmark. [St]
 - After the deploy, CI requests the health route and fails when `commit` is
   not the deployed commit, with the retry in [site.md](site.md) §12. [St]
+  `tools/deploy-check.mjs` does this check, and `deploy-check.mjs stamp`
+  writes the commit at build time. A factory run uses it to guard a medium
+  merge, with automatic revert ([factory.md](factory.md) §9).
 - An hourly scheduled check counts `deploy_stale` when `main` is ahead of the
   live commit for more than 45 minutes. [St]
 - A deploy that fails counts `deploy_failed`. [St] [B] (no alert today)
