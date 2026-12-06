@@ -93,6 +93,11 @@ different for that app.
   the independent reviewer. It picks another model, gives it only the diff,
   the spec and `AGENTS.md`, and posts pass or the findings on the PR. See
   [standards/factory.md](standards/factory.md) §9, Review.
+- `tools/deploy-check.mjs <repo> [--expect <sha>] [--revert --issue <tracker>#<N>] [--dry-run]`:
+  after a merge and its deploy, check that each health URL in the target's
+  `deployCheck` answers 200 and reports the commit. On a failure, `--revert`
+  reverts through the ship path. `stamp <file>` writes the build commit.
+  See [standards/factory.md](standards/factory.md) §9, Deploy check.
 - `tools/evals.mjs harvest | run | report`: replay merged issues to test
   models and tiers. Public cases in `evals/cases/`, private ones on
   mz-mini. See [standards/factory.md](standards/factory.md) §14.

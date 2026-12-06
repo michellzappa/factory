@@ -72,6 +72,22 @@ The block below is the machine-readable part of this section. `tools/factory-sta
       "why": "the agent:* board columns (product code)"
     }
   ],
+  "deployCheck": {
+    "tries": 90,
+    "delaySeconds": 30,
+    "checks": [
+      {
+        "repo": "envisioning/starlings",
+        "url": "https://hq.starlings.work/api/health",
+        "commit": "build"
+      },
+      {
+        "repo": "envisioning/starlings",
+        "url": "https://envisioning.starlings.work/api/health",
+        "commit": "build"
+      }
+    ]
+  },
   "modelFloor": {
     "code": "standard",
     "docs": "small"
@@ -161,8 +177,11 @@ Gates standard ([gates](../standards/gates.md)): the model. `verify:fast` is an 
 
 ## Deploy and release
 
-- Web and Worker deploy on push to `main`. Check
-  `curl -s https://hq.starlings.work/api/health` reports the new build.
+- Web and Worker deploy on push to `main` (Workers Builds, the fleet
+  deploy). `deployCheck` requests the health of hq and Envisioning and
+  compares `build` with the landed commit. The run has no deploy job to
+  wait on: run the deploy check right after `landed`; its 90 tries cover
+  the build and the fleet rings.
 - **The run does not release.** The land queue on mz's Mac cuts the app
   release on its own (`docs/agents/areas/release.md`, "Continuous release
   until the first customer"). Report the `release` row of `pnpm land:status`.

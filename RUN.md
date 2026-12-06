@@ -189,9 +189,10 @@ Take `candidates` from the top. For each issue, until the budget stops you
    ```
 
    - `low`: merge after the reviewer passes.
-   - `medium`: merge after the reviewer passes only when the post-deploy
-     check with automatic revert (`tools/deploy-check`) exists for the
-     repo. Else leave the PR open with `agent:review`.
+   - `medium`: merge after the reviewer passes only when the target's
+     `deployCheck` lists the repo. Then the post-deploy check with
+     automatic revert runs after the deploy (step 8.10). Else leave the PR
+     open with `agent:review`.
    - `high`: never merge. Queue the question (step 9) with the PR link, the
      score and its reasons.
 
@@ -238,7 +239,31 @@ Take `candidates` from the top. For each issue, until the budget stops you
    them. Never put a title or body in the line. If the append fails, say so
    in the report.
 10. **Deploy.** For what deploys from `main` (playbook, Deploy and release),
-    check the deploy job and that the live service answers.
+    check the deploy job and that the live service answers. After a
+    `medium` merge or land, and after its deploy job passed, run the deploy
+    check (standard §9, Deploy check) from the repo's worktree:
+
+    ```sh
+    git -C "$W" fetch -q origin && git -C "$W" checkout -q --detach origin/main
+    node ~/Dev/factory/tools/deploy-check.mjs <repo> --dir "$W" --expect <commit> \
+      --revert --issue <tracker>#<N>
+    ```
+
+    `<commit>` is the merge commit
+    (`gh pr view <PR> -R <repo> --json mergeCommit -q .mergeCommit.oid`), or
+    the landed commit on `origin/main` for a land queue.
+
+    - Exit 0: done.
+    - Exit 1: the check failed and the tool reverted the change. It labels
+      the issue `agent:failed`. Wait for the revert PR's CI and merge it
+      when green, with no score and no review. A land queue lands the
+      `ship/revert-<sha>` branch itself: wait for `landed`. Put the
+      failure first in the report, with the failed URLs and the revert
+      link. If the tool says `REVERT FAILED`, revert by hand on the same
+      ship path.
+    - Exit 2: fix the input or the checkout and run it again.
+    - Exit 3: the repo has no deploy check. A `medium` PR must not have
+      merged (step 8.7).
 
 ## 9. Questions
 

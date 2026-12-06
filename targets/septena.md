@@ -95,6 +95,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
       "why": "registry changes that deploy"
     }
   ],
+  "deployCheck": null,
   "modelFloor": {
     "code": "standard",
     "docs": "small"

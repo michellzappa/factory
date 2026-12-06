@@ -440,12 +440,42 @@ The score decides the merge:
 | Risk | Merge when |
 | --- | --- |
 | `low` | CI is green and the independent reviewer passes (RUN.md, factory#113). |
-| `medium` | CI is green, the reviewer passes, and a post-deploy check with automatic revert guards the merge (`tools/deploy-check`, factory#74). Until that tool exists, a medium PR waits for mz: leave it open with `agent:review` and say so in the report. |
+| `medium` | CI is green, the reviewer passes, and the target's `deployCheck` (§11) lists the repo, so the post-deploy check with automatic revert (Deploy check, below) guards the merge. A repo with no deploy check: the PR waits for mz. Leave it open with `agent:review` and say so in the report. |
 | `high` | Never by the agent. Leave the PR open, label the issue `needs-decision`, and queue the question: the PR link, the score and its reasons. When mz answers yes on the issue, the next run merges the PR. |
 
 - Never lower a score by hand. A score that looks wrong is an issue on this
   repo.
 - Never split a change into smaller PRs to get a lower score.
+
+**Deploy check.** `tools/deploy-check.mjs` guards a medium merge (factory#74).
+It runs after the merge or the land, and after the deploy job passed:
+
+```sh
+node ~/Dev/factory/tools/deploy-check.mjs <repo> --dir <worktree> --expect <commit> \
+  --revert --issue <tracker>#<N>
+```
+
+- The tool requests each health URL in the target's `deployCheck`. Each
+  URL must answer 200 and report the expected commit, or a newer commit on
+  `main` that contains it.
+- It tries `tries` times, `delaySeconds` apart (default 3 tries, 15 s
+  apart). `--tries` and `--delay` change this.
+- It refuses a checkout that is behind `origin/main` (exit 2).
+- Exit 0: the check passed. Exit 3: the target has no deploy check for the
+  repo.
+- Exit 1: the check failed. With `--revert` the tool reverts the commit
+  through the ship path. A land queue gets a revert commit on
+  `ship/revert-<sha>`, and the queue lands it. A PR target gets a revert PR
+  on `<branchPrefix>revert-<sha>`. With `--issue` it reopens the issue,
+  labels it `agent:failed` and comments the reason and the revert.
+- After a failed check: merge the revert PR when its CI is green, with no
+  score and no review. It only restores what `main` had. Put the failure
+  first in the report.
+- `--dry-run` checks the health URLs, but pushes, opens and labels
+  nothing. It prints what `--revert` would do.
+- `node tools/deploy-check.mjs stamp <file>` writes the build commit into a
+  `.ts`, `.js` or `.json` file during the build. The health route reads it
+  (standards/operations.md §5).
 
 **Review.** No factory PR merges without an independent reviewer pass
 recorded on it (factory#113). `tools/review.mjs` does the step with a
@@ -477,6 +507,7 @@ shell, git and `gh`, for any harness.
 | Merged | Stage label removed; the merge closes the issue. | PR links. |
 | PRs open, waiting on a sibling or CI | `agent:review` | PR links and what they wait on. |
 | PR waits on mz (medium without the deploy check) | `agent:review` | PR link, the score and its reasons. |
+| Deploy check failed, change reverted | `agent:failed` (the tool sets it) | The failed URLs and the revert link. |
 | PR is high risk | `needs-decision` | `Question for mz:` with the PR link, the score and its reasons. |
 | Needs mz | Remove `agent:building`, add `needs-decision`. Push nothing half-done. | What you found, the queued question. |
 | Failed | `agent:failed` | The exact error and what you tried. |
@@ -583,6 +614,7 @@ standard. Every playbook has every section, in that order.
 | `report` | `channel: "workspace"` and the `fallback` file (§10, §13). |
 | `modelFloor` | The lowest tier for `code` and for `docs`. The Model floor section adds the cases that need `deep`. |
 | `budget` | `issues`, `hours`, `tracks`, `tokens` (the token total of one run). `budgetHours` and `budgetTokens` in `ops/schedule.json` must be the same as `hours` and `tokens`. |
+| `deployCheck` | `null` when no repo of the target has a health route that reports its commit. Else `{ checks: [{ repo, url, commit }], tries?, delaySeconds? }`: `url` is an https health route, `commit` is the JSON field (a dot path) that holds the live commit. `tools/deploy-check.mjs` reads it (§9, Deploy check). A repo with no check cannot merge a `medium` PR. |
 | `riskPaths` | Rules `{ match, why, repo? }`. A changed path that matches `match` (a regular expression, case ignored) makes a PR `high` (§9, Risk). Fill it from the Model floor section's `model:deep` list. `repo` limits a rule to one repo. |
 
 ## 12. Decisions
@@ -697,6 +729,18 @@ default. mz can overrule.
     `allowPrivate` exception is removed. Reason: a session without limits
     ran far past its budget, self-merged a high-risk PR and broke the
     shared checkout (§10, Guardrails).
+
+25. **A post-deploy check with automatic revert lets the agent merge a
+    medium PR** (factory#74, 2026-12-06). mz chose this so that factory
+    runs merge user-visible changes. The check fails when a health URL
+    does not answer 200 or does not report the merged commit. A failed
+    check reverts through the ship path, never a push to `main`. Defaults:
+    a revert PR merges on green CI with no score and no review, because it
+    only restores what `main` had; Starlings waits 90 tries 30 s apart,
+    the same window as its hourly `deploy_stale` check, because Workers
+    Builds builds and deploys the fleet after the land and the run has no
+    deploy job to wait on. A target with no health route that reports its
+    commit has `deployCheck: null`, and its medium PRs wait for mz.
 
 ## 13. Settled questions
 

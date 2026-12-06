@@ -86,7 +86,7 @@ Each row is an issue. Value is the number of copies it removes.
 | 5 | factory `lib/` | `service-jwt.ts`: App Store Connect, APNs, Google service account | 6+ copies, 3 inside Starlings | done; adoption: septena#1209 |
 | 6 | factory `lib/` | `plausible-proxy.ts` and the Markdown twin and AI traffic helpers | St (one good copy); Se site and michellzappa.com load Plausible directly | #73 |
 | 7 | factory `tools/` | `site-check.mjs` | Se site checks; bipe-web, Toda Palavra, michellzappa.com have none | factory#15 |
-| 8 | factory `tools/` | `deploy-check.mjs`: stamp the commit, compare live with `main`, retry | St `write-build-info.mjs`, Bi `check-deploy-source.sh` | #74 |
+| 8 | factory `tools/` | `deploy-check.mjs`: stamp the commit, compare live with `main`, retry, revert | St `write-build-info.mjs`, Bi `check-deploy-source.sh` | done (#74); adoption: one sync PR per app that stamps its build |
 | 9 | factory `tools/` | `uptime.mjs` and `ops/uptime.json`, one job on mz-mini | Bi `uptime-check.sh` | #75 |
 | 10 | factory `tools/` | `migrations.mjs`: order and the destructive marker | St `check-migrations.mjs`; Se and He have none | #76 |
 | 11 | factory `tools/` | `release-secrets.mjs` | St and He `setup-release-secrets.sh` | #77 |

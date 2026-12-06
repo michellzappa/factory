@@ -110,6 +110,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
       "why": "MCP keys and auth, Stripe and entitlements"
     }
   ],
+  "deployCheck": null,
   "modelFloor": {
     "code": "standard",
     "docs": "small"
