@@ -144,8 +144,8 @@ last checked it. Best today: Starlings (`check-docs.mjs`,
 - Never two gates at once in one worktree. Never a second build of the same
   scheme while one runs.
 - The tools and locks are global (`~/.local/bin/remote-build`,
-  `build-lock`). MAP §2 "Machine locks and remote builds" holds the row
-  for a future standard.
+  `build-lock`). Slots, classes, caps and CI on the mini:
+  [mac-builds](mac-builds.md).
 
 ## 8. CI shape
 
