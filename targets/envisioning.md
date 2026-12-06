@@ -23,6 +23,7 @@ are the `starlings` target.
 | `envisioning/envisioning.com` | Tracker and code: the site, the public MCP at `/mcp`, `llms.txt`, the Markdown twins | `~/Dev/Envisioning/www` | No |
 | `envisioning/core` | Code: the CRM and CMS behind the site. Its own issues are not in this queue. | `~/Dev/Envisioning/core-web` | No |
 | `envisioning/foresight-skill` | Code: the agent skills that the MCP prompts mirror | `~/Dev/Envisioning/foresight-skill` | Yes |
+| `envisioning/vox-silici` | Tracker and code: Vox Silici, the open multi-model panel engine (CLI and MCP). Its issues are in this queue. | `~/Dev/_/vox-silici` | Yes |
 
 The block below is the machine-readable part of this section. `tools/factory-state.mjs` reads it.
 
@@ -31,7 +32,8 @@ The block below is the machine-readable part of this section. `tools/factory-sta
   "public": false,
   "tracker": "envisioning/envisioning.com",
   "issueRepos": [
-    "envisioning/envisioning.com"
+    "envisioning/envisioning.com",
+    "envisioning/vox-silici"
   ],
   "codeRepos": [
     "envisioning/core",
@@ -51,7 +53,8 @@ The block below is the machine-readable part of this section. `tools/factory-sta
   "worktrees": {
     "envisioning/envisioning.com": "~/Dev/.factory/envisioning-www",
     "envisioning/core": "~/Dev/.factory/envisioning-core",
-    "envisioning/foresight-skill": "~/Dev/.factory/envisioning-foresight-skill"
+    "envisioning/foresight-skill": "~/Dev/.factory/envisioning-foresight-skill",
+    "envisioning/vox-silici": "~/Dev/.factory/envisioning-vox-silici"
   },
   "gates": [
     {
@@ -68,6 +71,12 @@ The block below is the machine-readable part of this section. `tools/factory-sta
       "repo": "envisioning/foresight-skill",
       "match": ".",
       "gate": "for f in skills/*/SKILL.md; do head -1 \"$f\" | grep -qx -- '---' || { echo \"no frontmatter: $f\"; exit 1; }; done"
+    },
+    {
+      "repo": "envisioning/vox-silici",
+      "match": ".",
+      "gate": null,
+      "ci": "test.yml: unittest suite on Python 3.11 and 3.13 (mock models only)"
     }
   ],
   "workspace": "envisioning",
@@ -141,6 +150,9 @@ to this run. Leave them alone.
 
 - Document: `docs/MILESTONES.md` in envisioning.com. Active: Envisioning
   Intelligence. Then `Later`.
+- vox-silici issues use the GitHub milestones of `envisioning/vox-silici`
+  (`v0.3 Replication`, `v0.4 Platform`). Their rank is in the same
+  `docs/MILESTONES.md`.
 - Older issues have no milestone. Triage gives each one a milestone (most go
   to `Later`).
 - No gated milestones. No extra review steps.
@@ -159,6 +171,7 @@ All on the mini, made once on 2026-12-05 and reused:
   if it is gone, make it again with `ln -s`. Never commit it.
 - core: `~/Dev/.factory/envisioning-core`.
 - foresight-skill: `~/Dev/.factory/envisioning-foresight-skill`.
+- vox-silici: `~/Dev/.factory/envisioning-vox-silici` (added 2026-12-06).
 
 Make a missing one with
 `git -C <checkout> worktree add --detach <path> origin/main`.
@@ -170,6 +183,7 @@ Make a missing one with
 | envisioning.com | `pnpm typecheck && pnpm build`, after a frozen lockfile install | typecheck, lockfile and research registry, secrets scan |
 | core | `pnpm verify` (lint, typecheck, test, registry check) | `pr.yml` |
 | foresight-skill | Each `SKILL.md` has frontmatter | None |
+| vox-silici | None: the mini has Python 3.9 and the engine needs 3.11 (`tomllib`). Do not install Python to fix this. | `test.yml` (unittest, 3.11 and 3.13) |
 
 - A frozen lockfile install is allowed (standard §2).
 - A `TS2307` error that names a path under `.next/` is stale generated
@@ -333,6 +347,18 @@ with the same rules as the Septena target's Intake (the septena-tasks
 connector; never complete a task). A task about the site, the MCP or a
 public research surface becomes an envisioning.com issue. Sales, lead and
 strategy tasks stay in Septena: skip them.
+
+### Vox Silici
+
+- **No results in the public repo.** Runs, reports, findings, client logos
+  and numbers from a run live in the private workspace `~/Dev/_/vox-populi`
+  (laptop only). Never commit them to `envisioning/vox-silici`, also not as
+  numbers in docs, tests or code strings. Tests use mock models only.
+- **No live model calls in a factory run.** A run may not spend mz's
+  subscriptions or the MiniMax key on a study. Live runs are mz's.
+- Zero runtime dependencies (standard library only). A new dependency is a
+  question.
+- Squash merge when CI is green. Auto-merge is off in this repo.
 
 ## Never
 
