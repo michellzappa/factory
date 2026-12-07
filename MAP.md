@@ -6,7 +6,7 @@ which app does it best. A row becomes a standard in `standards/` when we
 write the rule and the shared tool.
 
 Apps: **St** Starlings, **Se** Septena (app, site, studio), **Bi** Bipe,
-**He** Headroom.
+**He** Headroom, **En** Envisioning.
 
 Status: **standard** = a rule in `standards/` with a tool. **next** = the
 next standard to write. **candidate** = shared in practice, no rule yet.
@@ -49,7 +49,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | A change ships on every platform (Mac, iPhone, iPad, Android, web, Windows) | all | Bi | **standard** ([every-platform](standards/every-platform.md)) |
 | Localization with parity checks | St (`check-l10n-literals`), Se (`registry/l10n`, site `check-l10n-parity`), Bi (pt-BR first) | Se | candidate |
 | Accessibility checks | Bi (`bipe-app/tools/a11y.mjs`), Se (`lint-row-tap-targets`) | Bi | candidate |
-| Zero or few dependencies; XcodeGen for Apple; pnpm for web | all | | candidate |
+| Zero or few dependencies; XcodeGen for Apple; pnpm for web. The house defaults are in [stack](standards/stack.md) | all | | candidate |
 | Shared Rust core, released as a pinned, versioned artifact | Se (`core/`, ADR 0025, `core-release.yml`, `core-pin.sh`), Bi (`bipe-app/core`, `core-release.yml`) | Se | candidate |
 | Sign-in: the same methods on every surface, passkeys, from a registry | Se (`registry/sign-in.json`, `SIGN_IN_SURFACES_SPEC.md`), St (`CENTRAL_AUTH.md`, `KEEP.md`), Bi (`docs/identity.md`, ADR 0209) | Se | candidate |
 | Deep link and passkey association files (AASA, `assetlinks.json`), pinned by a test | St (`test/assetlinks.test.ts`), Bi (`bipe-infra/compose/site/.well-known/`), Se | St | candidate |
@@ -118,6 +118,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Agent surface: an MCP connector per app, skills, directory listing | St, Se (`skills/`, connector directory), Bi (`mcp.md`) | Se | candidate |
 | Telemetry, analytics and crash diagnostics: first-party, event registry, retention enforced | He (`telemetry/`), St (`ANALYTICS.md`, `MetricKitReporter`), Bi (Umami, `growth-events.json`), Se (Plausible) | He (anonymity), St (registry, crashes), Bi (retention) | **standard** ([telemetry](standards/telemetry.md)) |
 | Privacy policy, terms, data register, deletion and export, data requests, store privacy answers | St (`PRIVACY.md`, `DATA_REQUESTS.md`), Se (`DELETE /v1/account`, `DATA_EXPORT_SPEC.md`), Bi (`data.json`, ADRs 0113, 0140), He, TP | Bi (register), St (procedures), Se (numbers from code) | **standard** ([privacy](standards/privacy.md)) |
+| Analytics read side: agents read the site's own Search Console and Plausible data with read-only keys, aggregated, raw numbers private | En (research loop `research:demand`, `research:trending`), Se (`backend/src/admin/plausible.ts`) | En | candidate ([telemetry](standards/telemetry.md) §9) |
 | Hosting: Cloudflare Workers and D1, production config checks | St (`deploy-fleet`, `check-production-config`), Se (workers) | St | candidate |
 | Beta onboarding and first run | Se (`BETA_ONBOARDING_SPEC`), St, Bi (`onboarding.md`) | | candidate |
 | Admin console: counts only, least privilege, behind Access | St (`docs/OPS_CONSOLE.md`, `ADMIN.md`), Se (`ADMIN_CONSOLE_SPEC.md`, ADR 0043), Bi (ADR 0027) | St | candidate |
