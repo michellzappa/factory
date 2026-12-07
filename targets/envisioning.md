@@ -230,6 +230,14 @@ PR, merged by the agent when CI is green. Squash.
   (`pnpm db:apply <file>`). If the CLI on the run's host is not linked to the
   project, merge nothing that needs the migration: label `ready-for-human`
   with the command.
+- **Hosting move.** mz decided on 2026-12-05 to leave Vercel and Supabase
+  for Cloudflare. The CMS moves to its own Worker and D1. Hosting moves
+  first. The epic is `envisioning/core#317`.
+  - Today: Vercel still hosts envisioning.com and core. Supabase holds the
+    CMS data. The rules in this section describe this state.
+  - Target: Cloudflare Workers for both, and a CMS Worker with D1
+    ([the stack](../standards/stack.md)).
+  - Update this section, Site and Ship path when each part moves.
 - Nothing to release. No store, no version cut.
 
 ## Versioning
@@ -240,19 +248,6 @@ store apps). The MCP server card holds its own version in `lib/mcp-card.ts`.
 ## Store
 
 None.
-
-## Hosting
-
-mz decided on 2026-12-05 to leave Vercel and Supabase for Cloudflare. The
-CMS moves to its own Worker and D1. Hosting moves first. The epic is
-`envisioning/core#317`.
-
-- Today: Vercel still hosts envisioning.com and core. Supabase holds the
-  CMS data. The Deploy and release section describes this state.
-- Target: Cloudflare Workers for both sites, and a CMS Worker with D1
-  ([the stack](../standards/stack.md)).
-- Update the Site, Deploy and release and Ship path sections when each
-  part moves.
 
 ## Site
 
@@ -290,7 +285,7 @@ tool arguments.
 
 - **Exception to the standard (§4).** envisioning.com loads the
   `plausible.io` script directly, not through its own Worker. Fix it during
-  the Cloudflare move (Hosting).
+  the Cloudflare move (Deploy and release).
 - **Read side (§9).** The research loop reads Search Console through a
   read-only (Restricted) service account, and the Plausible Stats API with a
   Stats API key (not the Sites API). Both keys live only in the CMS script
