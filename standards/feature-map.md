@@ -16,6 +16,11 @@ The feature map is also the "product facts file" of
 [house.md](house.md) §3. Sites, store text and docs claim a feature only as
 far as this file says it ships.
 
+Agents read the map first. An agent that must explain, document, sell or
+change a feature finds it here by its name, reads what it does, and goes to
+the code from `owner`. So every feature has one unambiguous name and a
+summary.
+
 ## 2. The file
 
 `features.json` sits at the repo root. A repo can set another path in
@@ -31,6 +36,7 @@ far as this file says it ships.
       "id": "watchlist",
       "name": "Watchlist",
       "area": "Library",
+      "summary": "Keep a list of titles to watch. Each new episode moves the title to the top.",
       "owner": "CargoRemoteKit, CargoTitleState",
       "surfaces": { "mac": "ships" },
       "notes": "Optional.",
@@ -56,6 +62,7 @@ far as this file says it ships.
 | `id` | Lower case kebab. Unique. Never reuse an id. |
 | `name` | What a person calls it. |
 | `area` | The group in `FEATURES.md`. One table per area. |
+| `summary` | What a person does and what then happens, in one or two sentences. Write it for a reader who has never seen the app. Required for a new feature; add it to old features when you touch their row. |
 | `owner` | Optional. The shared code path or module that holds the rule. |
 | `surfaces` | Required. One status for every surface in the file. |
 | `notes` | Optional. One short sentence. |
@@ -74,6 +81,12 @@ far as this file says it ships.
 
 - A pull request that adds, removes or changes a feature on a surface updates
   its row in the same pull request.
+- The `name` is the word the app shows to the person. When the repo has a
+  glossary (`CONTEXT.md` or similar), the name uses the glossary term and
+  never a word the glossary says to avoid. One feature, one name: a site,
+  a doc and an agent all use it.
+- When the code calls the thing by another word than the app, say so in
+  `owner` or `notes`, for example "UI says Workspace, code says project".
 - A new feature names its surfaces from the surface jobs. Read each job, then
   pick `ships`, `planned` or `no` for each surface. Never leave a surface out.
 - `no` is a design choice, not a backlog item. When the job changes, change
@@ -92,7 +105,9 @@ far as this file says it ships.
 2. **Render.** `node vendor/factory/features.mjs --write` renders
    `FEATURES.md`: the surface jobs, then one table per area with one column
    per surface. The marks are `✓` ships, `◐` partial, `○` planned, `–` no.
-   A legend closes the first section.
+   A legend closes the first section. When features have a `summary`, the
+   last column is "What it does" and shows the summary, then the notes and
+   refs.
 3. **Gaps.** `node vendor/factory/features.mjs --gaps` lists every `partial`
    and `planned` cell with its refs. The factory run and the milestone review
    read it ([factory.md](factory.md) §4 and §7).
