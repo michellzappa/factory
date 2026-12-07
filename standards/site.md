@@ -284,10 +284,17 @@ Use these words and no synonyms:
 
 ## 13. Tools
 
-No shared tool yet. The reference scripts are Septena's
-(`septena/site/scripts/`). A new site copies them and changes the site
-tree, origin and page lists. The plan is one `tools/site-check.mjs` here,
-vendored like the changelog tool, for the live check first.
+`tools/site-check.mjs` is the shared live-site and AI-agent check, vendored
+into app repos as `vendor/factory/site-check.mjs` by `tools/sync.mjs`. It
+covers `robots.txt`, `sitemap.xml`, `/llms.txt`, `/llms-full.txt`, HTML
+`<main>`, Markdown twins (`suffix` or `index` style), `Vary: Accept`,
+`X-Robots-Tag: noindex` on direct-link pages, retries across edge switches,
+and the one-issue incident rule in §12 (`--issue-repo`).
+
+`lib/ai-traffic.ts` provides the shared AI crawler and AI-referral matchers for
+Workers (`standards/aeo.md` §3). Build-time checks (`check-copy`, `og-cards`,
+`md-twins`, `check-structured-data`) still live per site (`septena/site/scripts/`
+is the reference).
 
 ## 14. Checklist for a new app
 

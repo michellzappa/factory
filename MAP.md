@@ -97,7 +97,8 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 |---|---|---|---|
 | Marketing site: static, on Cloudflare, fed from the app repo at build | Se (`site`, Next static), Bi (`bipe-web`, Vite), St (`web/marketing`), He (GitHub Pages in `docs/`) | Se | **standard** ([site](standards/site.md)) |
 | Site checks: sitemap, structured data, OG cards, Markdown twins, nav | Se (site `check-*`, `og-cards`, `md-twins`) | Se | **standard** ([site](standards/site.md)) |
-| Agent access: `llms.txt`, agent-readable pages, checked | Se (`check-agent-access`), St (`llms.txt`) | Se | **standard** ([site](standards/site.md)) |
+| Agent access: `llms.txt`, agent-readable pages, checked | Se (`check-agent-access`), St (`llms.txt`) | Se | **standard** ([site](standards/site.md), [aeo](standards/aeo.md)) |
+| Answer engine optimization: live access check, AI attribution, prompt audits, gap list | Se (`site`, `ai-traffic`, `openaeo` baseline) | Se | **standard** ([aeo](standards/aeo.md)) |
 | Minis: small interactive in-app mockups on the site, from the app's registries and one cast of sample people, scripted, never scroll, also feed store captures | Bi (`bipe-web/src/sim`, `/elenco/`, `scene-captures`), St (`MiniStarlings`, tentpole minis), Se (site `task-ui` minis, `check-minis`) | Bi (data), St (player), Se (checks) | **standard** ([minis](standards/minis.md)) |
 | Product shots studio: 3D device renders, bento tiles, photo composites, video loops | Se (`studio`: Blender, bento, photo, video), Bi (`scene-captures`, `store-images`), He (`compose_menubar_preview.py`) | Se | candidate |
 | App icons generated from source, never hand-exported | Se (`generate-app-icons`, `dial-svg`), He (`render_icon.py`), Bi (`bipe-shared/tools/lib/gen-app-icons.mjs`) | | candidate |

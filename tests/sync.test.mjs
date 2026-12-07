@@ -12,7 +12,9 @@ test('sync with --lib copies tools and lib, check passes, a hand edit fails', ()
   const repo = mkdtempSync(join(tmpdir(), 'factory-sync-'));
   assert.equal(sync(repo, '--lib', 'src/vendor/factory').status, 0);
   assert.ok(existsSync(join(repo, 'vendor/factory/changelog.mjs')));
+  assert.ok(existsSync(join(repo, 'vendor/factory/site-check.mjs')));
   assert.ok(existsSync(join(repo, 'src/vendor/factory/app-intake.ts')));
+  assert.ok(existsSync(join(repo, 'src/vendor/factory/ai-traffic.ts')));
   const manifest = JSON.parse(readFileSync(join(repo, 'vendor/factory/manifest.json'), 'utf8'));
   assert.equal(manifest.lib.dir, 'src/vendor/factory');
   assert.equal(sync(repo, '--check').status, 0);

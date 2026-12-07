@@ -84,8 +84,8 @@ Each row is an issue. Value is the number of copies it removes.
 | 3 | HouseKit | Telemetry week engine | He, Sift, games, Se | housekit#8 |
 | 4 | HouseKit | Changelog decoder and view, version line | HouseKit markdown reader, He iOS copy, Se, Bi, 7 version wordings | housekit#8 |
 | 5 | factory `lib/` | `service-jwt.ts`: App Store Connect, APNs, Google service account | 6+ copies, 3 inside Starlings | done; adoption: septena#1209 |
-| 6 | factory `lib/` | `plausible-proxy.ts` and the Markdown twin and AI traffic helpers | St (one good copy); Se site and michellzappa.com load Plausible directly | #73 |
-| 7 | factory `tools/` | `site-check.mjs` | Se site checks; bipe-web, Toda Palavra, michellzappa.com have none | factory#15 |
+| 6 | factory `lib/` | `ai-traffic.ts` (`plausible-proxy.ts` and twin helpers next) | St (`analytics.ts`), Se (`ai-traffic-data.mjs`); `michellzappa.com` | `ai-traffic.ts` done; #73 open for `plausible-proxy.ts` and twin helper |
+| 7 | factory `tools/` | `site-check.mjs` | Se `check-agent-access.mjs`; `bipe-web`, Toda Palavra, `michellzappa.com` | done (#15) |
 | 8 | factory `tools/` | `deploy-check.mjs`: stamp the commit, compare live with `main`, retry, revert | St `write-build-info.mjs`, Bi `check-deploy-source.sh` | done (#74); adoption: one sync PR per app that stamps its build |
 | 9 | factory `tools/` | `uptime.mjs` and `ops/uptime.json`, one job on mz-mini | Bi `uptime-check.sh` | #75 |
 | 10 | factory `tools/` | `migrations.mjs`: order and the destructive marker | St `check-migrations.mjs`; Se and He have none | #76 |
