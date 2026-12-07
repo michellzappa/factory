@@ -30,7 +30,19 @@ test('problems: the vocabulary file may call the platform', () => {
     { path: 'ios/App/FeedView.swift', text: 'x\nUINotificationFeedbackGenerator().notificationOccurred(.success)' },
   ];
   assert.ok(isVocabulary(files[0].path));
+  assert.ok(isVocabulary('ios/BipeKit/Sources/BipeKit/BipeHapticsPlayer.swift'));
+  assert.ok(!isVocabulary('docs/haptics.md'));
   const out = problems(files);
   assert.equal(out.length, 1);
   assert.match(out[0], /^ios\/App\/FeedView\.swift:2: UINotificationFeedbackGenerator outside/);
+});
+
+test('findRaw: an allow comment with a reason skips the next line', () => {
+  const text = [
+    '// haptics-lint:allow the incoming call rings, a ring is not UI feedback',
+    'vibrator.vibrate(VibrationEffect.createWaveform(pattern, 0))',
+    '// haptics-lint:allow',
+    'vibrator.cancel() // no reason above, so this counts: Vibrator',
+  ].join('\n');
+  assert.deepEqual(findRaw(text).map((f) => f.line), [4]);
 });
