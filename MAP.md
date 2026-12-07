@@ -19,7 +19,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Issue lifecycle and labels: triage, ready-for-agent, blocked | St, Se, Bi | | next (factory) |
 | Milestones and the milestone review | St, Bi, He, Se (`docs/ROADMAP.md`) | St (`docs/MILESTONES.md`) | next (factory) |
 | Decisions: ADRs for hard-to-undo choices, specs for features | Bi (numbered ADRs), Se (`*_SPEC.md`), St (`docs/`) | Bi | candidate |
-| Questions to mz queue as Starlings decisions, not chat | St, Bi, Se | | next (factory) |
+| Questions to mz: in the session when mz is there; unattended runs queue them on the issue and in the workspace. Defaults are never asked. | St, Bi, Se | | **standard** ([factory](standards/factory.md) §2) |
 | Feature map and platform parity matrix | St, Se, Bi | Bi (`platform-parity.md`, generated feature map) | **standard** ([feature-map](standards/feature-map.md)) |
 | Glossary and retired terms, checked in CI | He, St, Se | He (`check-glossary-copy.sh`) | candidate |
 

@@ -228,8 +228,9 @@ PR, merged by the agent when CI is green. Squash.
 - **Migrations.** A Supabase migration under `supabase/` is applied before
   the code that needs it deploys, with the linked Supabase CLI
   (`pnpm db:apply <file>`). If the CLI on the run's host is not linked to the
-  project, merge nothing that needs the migration: label `ready-for-human`
-  with the command.
+  project, link it yourself (`supabase link`). Only if that needs a login
+  with no saved session: merge nothing that needs the migration, and label
+  `ready-for-human` with that one login step (standard §2).
 - **Hosting move.** mz decided on 2026-12-05 to leave Vercel and Supabase
   for Cloudflare. The CMS moves to its own Worker and D1. Hosting moves
   first. The epic is `envisioning/core#317`.
