@@ -92,6 +92,19 @@ test('render writes a table per area with marks and a legend', () => {
   assert.ok(text.indexOf('## Find') < text.indexOf('## Watch'));
 });
 
+test('a summary renders first in the last column, which it names', () => {
+  const map = good();
+  map.features[1].summary = 'Plays the title full screen.';
+  assert.deepEqual(mapProblems(map), []);
+  const text = render(map);
+  assert.match(text, /\| Feature \| Mac \| Command line \| What it does \|/);
+  assert.match(text, /\| Theater \| ◐ \| – \| Plays the title full screen\. Links only\. app#12 \|/);
+  map.features[1].summary = ' ';
+  assert.match(mapProblems(map).join('\n'), /summary is a non-empty string/);
+  map.features[1].summary = 'a — b';
+  assert.match(mapProblems(map).join('\n'), /no em dashes in summary/);
+});
+
 test('gaps lists partial and planned cells with refs', () => {
   assert.deepEqual(gaps(good()), [
     { feature: 'theater', surface: 'mac', status: 'partial', refs: ['app#12'] },
