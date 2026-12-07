@@ -15,7 +15,9 @@ c5a5185: `src/analytics.ts`), Envisioning (`envisioning/core`:
 `docs/research-loop/LOOP.md`).
 
 Each rule names the app that does it today, in brackets: **[St]** Starlings,
-**[Se]** Septena, **[B]** Bipe, **[He]** Headroom, **[En]** Envisioning. A rule with no tag is new.
+**[Se]** Septena, **[B]** Bipe, **[He]** Headroom, **[En]** Envisioning,
+**[G]** the games (`michellzappa/games`: EST, SEEP, DIG, ALIBI). A rule with
+no tag is new.
 No app is the reference for every part; each section names the best one.
 "Decisions" at the end lists each default and the reason.
 
@@ -97,6 +99,28 @@ backend account, local feature use).
   changes every week. [He] Not a fixed `install_hash`. [Se] (retired)
 - The endpoint stores the country from `request.cf.country` and never the
   IP address. [He]
+- The client keeps the week's batch up to date: it sends at launch, a few
+  seconds after any count (one debounced send for counts that come
+  together), and when the app goes to the background. The endpoint
+  upserts on the week key, so a resend replaces the row. [G] A batch sent
+  only at launch misses everything done after it: the games reported
+  launches and nothing else for months.
+- The cohort word is decided at the week's first send and stored with the
+  week. Computed again on a resend, "last submitted week = this week"
+  turns every new client into `returning`. [G]
+- The shared client counts the launch. An app never counts it a second
+  time. [G]
+- The client sends every key it counted; the endpoint's allowlist is the
+  only filter. A client-side filter on the shared key list dropped every
+  app-specific count. [G] A key family with an open id (one key per theme)
+  is allowed by a pattern in the endpoint, not a hand list. [G]
+- A simulator, emulator or test run never sends. Check at compile time
+  (`targetEnvironment(simulator)`), not with a launch argument: CI runs
+  the unit tests inside the app and counted as most of the users. [G]
+- Count the funnel, not only use: started and completed for each mode, the
+  daily, the tutorial finished, and the thing you plan to sell (a theme, a
+  pack) per variant. A completion rate and the paid-candidate counts are
+  the two numbers a weekly report must show. [G]
 - Consent: a Settings switch `Share anonymous usage`. The first run says
   what the batch holds and links the data sheet. Turning it off deletes the
   pending batch. [He]
@@ -140,7 +164,9 @@ backend account, local feature use).
 - Staff read it on an admin page behind Cloudflare Access or the app's staff
   gate. [Se] [B]
 - Agents read it through a read-only, staff-only MCP resource or a CLI
-  report. Never a write path. [St] (`starlings://operational-errors`) [B]
+  report. Never a write path. [G] (`node telemetry/report.mjs`: devices,
+  devices that played, new and returning, started, completed and the
+  completion rate per week) [St] (`starlings://operational-errors`) [B]
   (`growth report`)
 - A public page of rollups is allowed, with a minimum group of 10. A smaller
   group shows as `<10`. [He] (Community Pulse, group 1 today)
@@ -188,7 +214,9 @@ and `research:trending` in `envisioning/core`, `docs/research-loop/LOOP.md`,
 - [ ] An event registry; the allowlist, goals and doc table generated from
       it; the test in §3.
 - [ ] Plausible through `/api/event`, page names, query parameters stripped.
-- [ ] Client usage only as a weekly batch with a week key, if needed at all.
+- [ ] Client usage only as a weekly batch with a week key, if needed at all;
+      resent after counts and on background, cohort fixed per week, never
+      from a simulator, funnel keys (§5).
 - [ ] MetricKit or `ApplicationExitInfo` to `/api/diagnostics`, 30 days.
 - [ ] Prune cron in `wrangler.toml`; prune failure is a warning.
 - [ ] Admin page and a read-only agent resource.
@@ -227,3 +255,7 @@ Defaults chosen 2026-12-03. Each is reversible: change it with a PR here.
    Septena already read their own data. A Restricted Search Console user and
    a Stats-only Plausible key cannot change the property or the site list.
    Raw queries and counts stay private, so a public page cannot leak them.
+10. **Keep the weekly batch fresh and test-free.** Decided 2026-12-07 from
+    the games: a launch-only send, a client-side key filter and CI runs in
+    the simulator left the data unreadable. A debounced resend after a
+    count and a compile-time simulator check fix both at the client.
