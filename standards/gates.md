@@ -66,6 +66,7 @@ Rules for every mode:
 | Security proof | Every public security claim names a test that still exists. Only in a repo that makes public security claims. | St (`check-security-proof`) |
 | Docs freshness | §5. | St |
 | Changelog | `--check` and, on a PR or in the land queue, `--require <base>` ([changelog](changelog.md) §4). | all |
+| Haptics | `haptics.mjs --check` in a repo with a mobile app ([haptics](haptics.md) §9). | Bi |
 | Generated files | Every generated file matches its source (`--check` on each generator). | St, Bi |
 
 ## 3. Copy lint

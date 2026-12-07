@@ -17,7 +17,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const TOOLS = ['changelog.mjs', 'features.mjs', 'site-check.mjs', 'version.mjs'];
+const TOOLS = ['changelog.mjs', 'features.mjs', 'haptics.mjs', 'site-check.mjs', 'version.mjs'];
 const LIBS = readdirSync(join(ROOT, 'lib')).filter((f) => f.endsWith('.ts')).sort();
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');
 const hashes = (dir, names) => Object.fromEntries(names.map((n) => [n, sha256(readFileSync(join(ROOT, dir, n)))]));
