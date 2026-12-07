@@ -84,7 +84,8 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     {
       "repo": "envisioning/hindsight",
       "match": ".",
-      "gate": "pnpm install --frozen-lockfile --silent && pnpm typecheck && pnpm build"
+      "gate": "pnpm install --frozen-lockfile --silent && pnpm typecheck && pnpm build",
+      "ci": "secrets.yml only (the org secrets scan)"
     }
   ],
   "workspace": "envisioning",
