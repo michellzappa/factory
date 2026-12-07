@@ -64,6 +64,7 @@ different for that app.
 | Septena | septena/septena, septena/site | [targets/septena.md](targets/septena.md) |
 | Bipe | bipe-chat/bipe and its code repos | [targets/bipe.md](targets/bipe.md) |
 | Headroom | michellzappa/headroom | [targets/headroom.md](targets/headroom.md) |
+| Toda Palavra | michellzappa/toda-palavra | [targets/todapalavra.md](targets/todapalavra.md) |
 
 ## Tools
 

@@ -6,7 +6,7 @@ which app does it best. A row becomes a standard in `standards/` when we
 write the rule and the shared tool.
 
 Apps: **St** Starlings, **Se** Septena (app, site, studio), **Bi** Bipe,
-**He** Headroom, **En** Envisioning, **TP** Toda Palavra (not a target).
+**He** Headroom, **En** Envisioning, **TP** Toda Palavra.
 
 Status: **standard** = a rule in `standards/` with a tool. **next** = the
 next standard to write. **candidate** = shared in practice, no rule yet.
