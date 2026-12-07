@@ -139,7 +139,24 @@ export function lintTarget(name, md) {
   }
   for (const k of Object.keys(t)) if (!(k in FIELDS) && !OPTIONAL.has(k)) p.push(`factory-target: unknown field ${k}`);
   p.push(...banned(md));
+  p.push(...handSteps(md));
   return p;
+}
+
+/** A paragraph that hands mz a key, secret or dashboard step. Standard §2 makes those agent work. */
+const HAND_TO_MZ = /ready-for-human|\bmz (must |does |sets |creates |adds |pastes |generates |copies )/i;
+const AGENT_WORK = /\b(api key|private key|token|secret|dashboard|console setting|keychain)\b/i;
+export function handSteps(text) {
+  const out = [];
+  let line = 1;
+  const prose = text.replace(/```[\s\S]*?```/g, (m) => m.replace(/[^\n]/g, ''));
+  for (const para of prose.split(/\n(?=\s*\n|\s*- |\s*\d+\. )/)) {
+    if (HAND_TO_MZ.test(para) && AGENT_WORK.test(para)) {
+      out.push(`line ${line + (para.startsWith('\n') ? 1 : 0)}: hands mz a key, secret or dashboard step; that is agent work (standards/factory.md §2)`);
+    }
+    line += para.split('\n').length;
+  }
+  return out;
 }
 
 /** One line per harness-only name in a text. */
