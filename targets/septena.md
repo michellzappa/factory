@@ -52,8 +52,8 @@ The block below is the machine-readable part of this section. `tools/factory-sta
       "gate": "cd web && pnpm install --frozen-lockfile --silent && pnpm build"
     },
     {
-      "match": "^(Septask|Septena|SeptenaCore|SeptenaCoreTests|SeptaskWidgets)/|^project\\.yml$",
-      "gate": "scripts/build.sh SeptaskMac 'platform=macOS'"
+      "match": "^(Septena|SeptenaCore|SeptenaCoreTests|SeptenaWidgets|SeptenaWatch|SeptenaWatchComplication|ShareExtension)/|^project\\.yml$",
+      "gate": "scripts/build.sh SeptenaMac 'platform=macOS'"
     },
     {
       "match": "^android/",
@@ -175,7 +175,7 @@ on the app's `main`.
 
 | Change | Local gate | CI |
 | --- | --- | --- |
-| Swift | `scripts/build.sh SeptaskMac 'platform=macOS'` through `remote-build`. Never the iOS schemes (watchOS runtime gap). | Yes |
+| Swift | `scripts/build.sh SeptenaMac 'platform=macOS'` through `remote-build`. Never the iOS schemes (watchOS runtime gap). | Yes |
 | `backend/` | `cd backend && ./node_modules/.bin/tsc --noEmit` | Yes, and deploys |
 | `core/` | None. No machine has Rust. Never install it. | `core.yml` is the gate |
 | Android, web | None | Yes |
@@ -268,7 +268,7 @@ no runbook, no `dns.md`. See the adoption issue.
 
 ## Privacy
 
-[The privacy standard](../standards/privacy.md). Not migrated: no register; `Septask/PrivacyInfo.xcprivacy` declares no collected data; the privacy contact is a personal address; `GET /v1/export` is spec only; Data Safety answers live in septena/studio; no `docs/data-requests.md`. See the adoption issue.
+[The privacy standard](../standards/privacy.md). Not migrated: no register; `Septena/App/PrivacyInfo.xcprivacy` declares no collected data; the privacy contact is a personal address; `GET /v1/export` is spec only; Data Safety answers live in septena/studio; no `docs/data-requests.md`. See the adoption issue.
 
 ## House documents
 
