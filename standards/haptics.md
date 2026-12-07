@@ -36,14 +36,15 @@ meaning.
 | `tick` | A discrete choice changes: a picker step, a segment, a stepper, a snap to a detent. | `.selection` | `SegmentTick` |
 | `scrub` | One step of a fast continuous scrub: an index rail, a slider with steps. | `.selection` | `SegmentFrequentTick` |
 | `on` | The person adds a mark or turns something on: a like, a save, a follow, a toggle. | `.impact(flexibility: .soft, intensity: 0.8)` | `ToggleOn` |
-| `off` | The person removes the mark, turns it off, or undoes. | `.impact(flexibility: .solid, intensity: 0.4)` | `ToggleOff` |
+| `off` | The person removes the mark or turns it off. | `.impact(flexibility: .solid, intensity: 0.4)` | `ToggleOff` |
 | `confirm` | A task completes: sent, paid, done, a right answer. | `.success` | `Confirm` |
 | `reject` | The app refuses the action, or the answer is wrong. | `.error` | `Reject` |
 | `warning` | The next step destroys data, or the person hit a limit. | `.warning` | `Reject` |
 | `threshold` | A drag passes the point where release commits: swipe to delete, drag to start, pull to act. | `.impact(weight: .medium)` | `GestureThresholdActivate` |
 
-- `off` is the opposite of `on`. Undo plays `off`, never the same feel as
-  the action it undoes.
+- `off` is the opposite of `on`. Undo plays the opposite event of the
+  action it undoes: the undo of a removal plays `on`. Undo never repeats
+  the feel of the action.
 - `LongPress` on Android plays only when the app opens its own long-press
   menu. It is not an event in the vocabulary.
 - The app's design-system doc holds a copy of this table with the app's
