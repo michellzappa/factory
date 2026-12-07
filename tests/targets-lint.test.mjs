@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { agentsPointer, banned, harnessProblems, lintTarget, requiredLabels, scheduleProblems, SECTIONS } from '../tools/targets-lint.mjs';
+import { agentsPointer, banned, handSteps, harnessProblems, lintTarget, requiredLabels, scheduleProblems, SECTIONS } from '../tools/targets-lint.mjs';
 
 const md = (name) => readFileSync(new URL(`../targets/${name}.md`, import.meta.url), 'utf8');
 const names = readdirSync(new URL('../targets/', import.meta.url)).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
@@ -54,4 +54,11 @@ test('requiredLabels and agentsPointer', () => {
 
 test('SECTIONS has no repeats', () => {
   assert.equal(new Set(SECTIONS).size, SECTIONS.length);
+});
+
+test('handSteps: a key or dashboard step for mz is flagged, an in-person step and code blocks are not', () => {
+  assert.equal(handSteps('- **Keys.** Create the API key, then label `ready-for-human`.').length, 1);
+  assert.equal(handSteps('Text.\n\n- mz sets the secret in the dashboard.').length, 1);
+  assert.deepEqual(handSteps('- Label `ready-for-human` with the one login step.'), []);
+  assert.deepEqual(handSteps('```json\n{"ready-for-human": "x", "secret": 1}\n```'), []);
 });

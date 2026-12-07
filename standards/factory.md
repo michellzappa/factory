@@ -55,7 +55,8 @@ The changelog has its own standard: [changelog.md](changelog.md).
   API, then a browser with mz's signed-in sessions when the run's host has
   one. Move a new key straight from where it is made to where it is stored,
   through a pipe or the clipboard. Never print it in an issue, a log, the
-  ledger or the report.
+  ledger or the report. `tools/targets-lint.mjs` refuses a playbook
+  paragraph that hands mz a key, secret or dashboard step.
 - **Never do what needs mz in person.** A 2FA prompt, a login with no saved
   session, a payment, a legal signature, a store release or production
   switch that mz gates, mail to people. Hand tests stay with mz. For these,

@@ -222,9 +222,9 @@ PR, merged by the agent when CI is green. Squash.
   `curl -s -A ClaudeBot <url> | head -5` prints Markdown, not HTML.
 - Vercel deploys core from `main`. Check it the same way.
 - **MCP registry.** A change to the MCP tools raises the version in
-  `lib/mcp-card.ts`. Publishing to the official MCP registry needs a private
-  key in mz's login keychain: label the issue `ready-for-human` with the
-  exact `mcp-publisher` steps from `AGENTS.md`, after the merge.
+  `lib/mcp-card.ts`. The `mcp-registry.yml` workflow in envisioning.com
+  publishes the live card to the official MCP registry after the deploy.
+  Check its run after the merge.
 - **Migrations.** A Supabase migration under `supabase/` is applied before
   the code that needs it deploys, with the linked Supabase CLI
   (`pnpm db:apply <file>`). If the CLI on the run's host is not linked to the
