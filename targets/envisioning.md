@@ -24,6 +24,7 @@ are the `starlings` target.
 | `envisioning/core` | Code: the CRM and CMS behind the site. Its own issues are not in this queue. | `~/Dev/Envisioning/core-web` | No |
 | `envisioning/foresight-skill` | Code: the agent skills that the MCP prompts mirror | `~/Dev/Envisioning/foresight-skill` | Yes |
 | `envisioning/vox-silici` | Tracker and code: Vox Silici, the open multi-model panel engine (CLI and MCP). Its issues are in this queue. | `~/Dev/_/vox-silici` | Yes |
+| `envisioning/hindsight` | Code and data: Hindsight, the graded forecast record that envisioning.com and the MCP read through GitHub raw. Its own issues are not in this queue. | `~/Dev/Envisioning/hindsight` | Yes |
 
 The block below is the machine-readable part of this section. `tools/factory-state.mjs` reads it.
 
@@ -37,7 +38,8 @@ The block below is the machine-readable part of this section. `tools/factory-sta
   ],
   "codeRepos": [
     "envisioning/core",
-    "envisioning/foresight-skill"
+    "envisioning/foresight-skill",
+    "envisioning/hindsight"
   ],
   "milestonesDoc": "docs/MILESTONES.md",
   "labels": {
@@ -54,7 +56,8 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     "envisioning/envisioning.com": "~/Dev/.factory/envisioning-www",
     "envisioning/core": "~/Dev/.factory/envisioning-core",
     "envisioning/foresight-skill": "~/Dev/.factory/envisioning-foresight-skill",
-    "envisioning/vox-silici": "~/Dev/.factory/envisioning-vox-silici"
+    "envisioning/vox-silici": "~/Dev/.factory/envisioning-vox-silici",
+    "envisioning/hindsight": "~/Dev/.factory/envisioning-hindsight"
   },
   "gates": [
     {
@@ -77,6 +80,11 @@ The block below is the machine-readable part of this section. `tools/factory-sta
       "match": ".",
       "gate": null,
       "ci": "test.yml: unittest suite on Python 3.11 and 3.13 (mock models only)"
+    },
+    {
+      "repo": "envisioning/hindsight",
+      "match": ".",
+      "gate": "pnpm install --frozen-lockfile --silent && pnpm typecheck && pnpm build"
     }
   ],
   "workspace": "envisioning",
@@ -173,6 +181,8 @@ All on the mini, made once on 2026-12-05 and reused:
 - core: `~/Dev/.factory/envisioning-core`.
 - foresight-skill: `~/Dev/.factory/envisioning-foresight-skill`.
 - vox-silici: `~/Dev/.factory/envisioning-vox-silici` (added 2026-12-06).
+- hindsight: `~/Dev/.factory/envisioning-hindsight` (added 2026-12-07,
+  envisioning/envisioning.com#163).
 
 Make a missing one with
 `git -C <checkout> worktree add --detach <path> origin/main`.
@@ -185,6 +195,7 @@ Make a missing one with
 | core | `pnpm verify` (lint, typecheck, test, registry check) | `pr.yml` |
 | foresight-skill | Each `SKILL.md` has frontmatter | None |
 | vox-silici | None: the mini has Python 3.9 and the engine needs 3.11 (`tomllib`). Do not install Python to fix this. | `test.yml` (unittest, 3.11 and 3.13) |
+| hindsight | `pnpm typecheck && pnpm build`, after a frozen lockfile install. Read its `AGENTS.md` and `docs/HANDOFF.md` first: the repo is public, so no client names and no unpublished data. | secrets scan only |
 
 - A frozen lockfile install is allowed (standard §2).
 - A `TS2307` error that names a path under `.next/` is stale generated
