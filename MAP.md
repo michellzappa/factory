@@ -6,7 +6,7 @@ which app does it best. A row becomes a standard in `standards/` when we
 write the rule and the shared tool.
 
 Apps: **St** Starlings, **Se** Septena (app, site, studio), **Bi** Bipe,
-**He** Headroom, **En** Envisioning.
+**He** Headroom, **En** Envisioning, **TP** Toda Palavra (not a target).
 
 Status: **standard** = a rule in `standards/` with a tool. **next** = the
 next standard to write. **candidate** = shared in practice, no rule yet.
@@ -48,6 +48,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Design tokens and design lint | Se (`registry/tokens.json`, `lint-design`), Bi (`bipe-shared/design`) | Se | candidate |
 | A change ships on every platform (Mac, iPhone, iPad, Android, web, Windows) | all | Bi | **standard** ([every-platform](standards/every-platform.md)) |
 | Localization with parity checks | St (`check-l10n-literals`), Se (`registry/l10n`, site `check-l10n-parity`), Bi (pt-BR first) | Se | candidate |
+| Haptics: one vocabulary of named events per app, modern APIs, the same feel on every platform | TP (`Haptics.swift`, `Haptics.kt`) | TP | **standard** ([haptics](standards/haptics.md)) |
 | Accessibility checks | Bi (`bipe-app/tools/a11y.mjs`), Se (`lint-row-tap-targets`) | Bi | candidate |
 | Zero or few dependencies; XcodeGen for Apple; pnpm for web. The house defaults are in [stack](standards/stack.md) | all | | candidate |
 | Shared Rust core, released as a pinned, versioned artifact | Se (`core/`, ADR 0025, `core-release.yml`, `core-pin.sh`), Bi (`bipe-app/core`, `core-release.yml`) | Se | candidate |
