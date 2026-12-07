@@ -78,6 +78,17 @@
       "cwd": "~/Dev/House/cargo",
       "enabled": false,
       "note": "Off until mz picks a time. 13:00 is a placeholder in a free slot (no overlap with the enabled runs). Check that cwd exists on the mini before you enable it."
+    },
+    {
+      "target": "todapalavra",
+      "time": "12:00",
+      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "budgetHours": 3,
+      "budgetTokens": 40000000,
+      "harness": "claude",
+      "cwd": "~/Dev/TodaPalavra/toda-palavra",
+      "enabled": false,
+      "note": "Off until mz picks a time. Every free 3-hour slot overlaps an enabled run once the 60-minute gap counts. 12:00 is a placeholder. Check that cwd exists on the mini before you enable it."
     }
   ]
 }
