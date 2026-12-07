@@ -49,6 +49,7 @@ which app does it best, and the order we turn them into standards.
 | [telemetry](standards/telemetry.md) | Usage, site analytics and crash diagnostics: server events first, one event registry, no third-party SDK, retention enforced. |
 | [operations](standards/operations.md) | Backups with a restore test, the outside uptime check, the deploy check, cost watch, runbook, DNS file. |
 | [privacy](standards/privacy.md) | The data register, policy and terms, deletion and export, data requests, store privacy answers, the controller per brand. |
+| [stack](standards/stack.md) | House defaults: web, backend, Apple, hosting, site analytics, media; prefer platform primitives. |
 | [house](standards/house.md) | The house documents in each product's Starlings workspace: voice, design, positioning, competitors, social, research; the correction loop; claims follow feature status. |
 
 ## Targets

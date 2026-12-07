@@ -241,6 +241,19 @@ store apps). The MCP server card holds its own version in `lib/mcp-card.ts`.
 
 None.
 
+## Hosting
+
+mz decided on 2026-12-05 to leave Vercel and Supabase for Cloudflare. The
+CMS moves to its own Worker and D1. Hosting moves first. The epic is
+`envisioning/core#317`.
+
+- Today: Vercel still hosts envisioning.com and core. Supabase holds the
+  CMS data. The Deploy and release section describes this state.
+- Target: Cloudflare Workers for both sites, and a CMS Worker with D1
+  ([the stack](../standards/stack.md)).
+- Update the Site, Deploy and release and Ship path sections when each
+  part moves.
+
 ## Site
 
 envisioning.com is the site ([the site standard](../standards/site.md)), with
@@ -274,6 +287,15 @@ browsers; `pnpm ai:traffic` counts agents and `/mcp` calls from Vercel
 metrics. MCP metering without query text is envisioning.com#118. The `/agents`
 page promises that the code does not record queries: never store a query or
 tool arguments.
+
+- **Exception to the standard (§4).** envisioning.com loads the
+  `plausible.io` script directly, not through its own Worker. Fix it during
+  the Cloudflare move (Hosting).
+- **Read side (§9).** The research loop reads Search Console through a
+  read-only (Restricted) service account, and the Plausible Stats API with a
+  Stats API key (not the Sites API). Both keys live only in the CMS script
+  environment. `research:demand` and `research:trending` in
+  `envisioning/core` use them (`docs/research-loop/LOOP.md`, "Demand").
 
 ## Operations
 

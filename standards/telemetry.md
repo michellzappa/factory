@@ -11,10 +11,11 @@ Starlings (`envisioning/starlings` at 6b4272517: `docs/ANALYTICS.md`,
 Bipe (`bipe-chat/bipe` at ac60ca6: ADRs 0032, 0098, 0199;
 `bipe-shared` at 415deeb: `registries/growth-events.json`,
 `product/data.json`; `bipe-api` at 3ad8107: `src/growth.ts`; `bipe-web` at
-c5a5185: `src/analytics.ts`).
+c5a5185: `src/analytics.ts`), Envisioning (`envisioning/core`:
+`docs/research-loop/LOOP.md`).
 
 Each rule names the app that does it today, in brackets: **[St]** Starlings,
-**[Se]** Septena, **[B]** Bipe, **[He]** Headroom. A rule with no tag is new.
+**[Se]** Septena, **[B]** Bipe, **[He]** Headroom, **[En]** Envisioning. A rule with no tag is new.
 No app is the reference for every part; each section names the best one.
 "Decisions" at the end lists each default and the reason.
 
@@ -144,7 +145,29 @@ backend account, local feature use).
 - A public page of rollups is allowed, with a minimum group of 10. A smaller
   group shows as `<10`. [He] (Community Pulse, group 1 today)
 
-## 9. Docs agree
+## 9. Reading analytics back
+
+A site may read its own Search Console and Plausible data to steer agent
+work, for example which pages to refresh or which topics to extend. This is
+the read side of §4. Source: the Envisioning research loop (`research:demand`
+and `research:trending` in `envisioning/core`, `docs/research-loop/LOOP.md`,
+"Demand") and Septena (`backend/src/admin/plausible.ts`).
+
+- Use the least privilege that works. Search Console: a service account
+  with the Restricted user role on the property. Plausible: a Stats API key,
+  not a Sites API key. [Se] [En]
+- Keys live only in the environment or in secrets of the one script or Worker
+  that reads them. Never print a key, never commit it, never put it in a
+  prompt or a report. [Se] [En]
+- Read aggregated data only: pages, queries and counts per period. Never
+  read or store personal data.
+- Raw queries and visitor counts stay in tables that only the service role
+  reads. [En]
+- Anything public shows only relative indexes, such as a rank or a trend
+  score. Never a raw count or a raw query.
+- The read path has no write access to the analytics service.
+
+## 10. Docs agree
 
 - One data sheet per app repo: `docs/analytics.md`. It lists what is sent,
   what is never sent, retention, consent and readers. [He] (the "never sent"
@@ -159,7 +182,7 @@ backend account, local feature use).
   derives server events is wrong. Say what the backend counts. [B] is the
   exception to fix.
 
-## 10. Checklist for a new app
+## 11. Checklist for a new app
 
 - [ ] Server events first, pseudonymous, read-only role.
 - [ ] An event registry; the allowlist, goals and doc table generated from
@@ -171,6 +194,10 @@ backend account, local feature use).
 - [ ] Admin page and a read-only agent resource.
 - [ ] `docs/analytics.md`; privacy page, register, privacy manifest and
       store label agree with it.
+- [ ] If agents read analytics: a Restricted Search Console service account
+      and a Plausible Stats API key, in env or secrets only; aggregated data;
+      raw numbers in service-role tables; public pages show relative indexes
+      (§9).
 - [ ] A row in the target file for each rule the app does not follow yet.
 
 ## Decisions
@@ -196,3 +223,7 @@ Defaults chosen 2026-12-03. Each is reversible: change it with a PR here.
    Starlings, Headroom and Bipe chose for each kind.
 8. **Public rollups need a group of 10.** Headroom shows groups of 1. A
    group of 1 can name a person on a small app.
+9. **Read analytics with the least privilege.** The research loop and
+   Septena already read their own data. A Restricted Search Console user and
+   a Stats-only Plausible key cannot change the property or the site list.
+   Raw queries and counts stay private, so a public page cannot leak them.
