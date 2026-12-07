@@ -44,6 +44,7 @@ which app does it best, and the order we turn them into standards.
 | [versioning](standards/versioning.md) | One version file, the build number, the release cut, tags. |
 | [store](standards/store.md) | Store listings as files, panels from captures, notes from the changelog, upload tools, who submits. |
 | [gates](standards/gates.md) | What every repo checks before code lands, and where: one verify command, hooks, CI shape. |
+| [mac-builds](standards/mac-builds.md) | The one build Mac: slots and classes for every heavy job, caps, CI timeouts, light PR gate and merge train, caches outside the checkout, agent limits. |
 | [site](standards/site.md) | The marketing site: static build, Cloudflare, app data at build, checks, twins and `llms.txt`, help. |
 | [feedback](standards/feedback.md) | Support from inside the app: one door, diagnostics off by default, the app backend, the Starlings inbox, replies and fix notices. |
 | [telemetry](standards/telemetry.md) | Usage, site analytics and crash diagnostics: server events first, one event registry, no third-party SDK, retention enforced. |

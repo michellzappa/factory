@@ -165,7 +165,12 @@ Take `candidates` from the top. For each issue, until the budget stops you
 5. **Gate.** For each changed path, run the `gate` of each rule in `gates`
    whose `match` hits it (in the worktree; a rule with `repo` only in that
    repo). `gate: null` means CI is the only gate. Heavy builds go through
-   `remote-build '<command>'` or CI, never on mz's laptop. A gate that fails
+   `remote-build '<command>'` or CI, never on mz's laptop. Never run the
+   full Mac gate locally when CI runs it; on mz-mini a local build is one
+   scheme, Debug, to fix a compile error (standards/mac-builds.md §6). Per
+   repo, at most two of your non-draft PRs wait for a Mac build at once;
+   open the next one as a draft (`gh pr create --draft`) and run
+   `gh pr ready` when one of the two merges. A gate that fails
    twice: stop the issue and escalate (standard §8). Never commit around a
    red gate.
 6. **Commit and push.** Stage by path (`git add <paths>`), never `-a` or

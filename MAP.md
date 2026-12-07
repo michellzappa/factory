@@ -18,7 +18,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Tasks and screenshots become GitHub issues (task triage, desktop triage) | St, Se, Bi | St (`starlings-tasks-triage`) | candidate |
 | Issue lifecycle and labels: triage, ready-for-agent, blocked | St, Se, Bi | | next (factory) |
 | Milestones and the milestone review | St, Bi, He, Se (`docs/ROADMAP.md`) | St (`docs/MILESTONES.md`) | next (factory) |
-| Decisions: ADRs for hard-to-undo choices, specs for features | Bi (numbered ADRs), Se (`*_SPEC.md`), St (`docs/`) | Bi | candidate |
+| Decisions: ADRs for hard-to-undo choices, specs for features | Bi (numbered ADRs), Se (`*_SPEC.md`), St (`docs/`), factory (`decisions/`) | Bi | candidate |
 | Questions to mz queue as Starlings decisions, not chat | St, Bi, Se | | next (factory) |
 | Feature map and platform parity matrix | St, Se, Bi | Bi (`platform-parity.md`, generated feature map) | **standard** ([feature-map](standards/feature-map.md)) |
 | Glossary and retired terms, checked in CI | He, St, Se | He (`check-glossary-copy.sh`) | candidate |
@@ -31,7 +31,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Factory schedule: one file in git, one scheduler on the mini (`ops/schedule.json`, `tools/factory-cron.mjs`) | St, Se, Bi, He | | **standard** ([factory](standards/factory.md) §13) |
 | `AGENTS.md` layout, with `CLAUDE.md` as `@AGENTS.md`, plus `docs/agents/` playbooks | all | | candidate |
 | Worktrees per session, sweep of old worktrees | St (`worktrees-sweep`), Se (`wt-new`, `wt-done`) | St | candidate |
-| Machine locks and remote builds on the mini | St (`build-lock`, `gate-lock`), all via `remote-build` | St | candidate |
+| Mac builds on the mini: slots for every heavy job, caps, light PR gate and merge train, caches outside the checkout | St (`build-lock`, `gate-lock`), all via `remote-build`, Se (incremental DerivedData) | St | **standard** ([mac-builds](standards/mac-builds.md), [decisions/0001](decisions/0001-mac-build-machine.md)) |
 | Device builds to mz's phone from CI | Se (`device-build-request.yml`), skill `cloud-device-builds` | Se | candidate |
 | Land queue or PR-and-merge, agents merge their own work | St (land queue), Bi, Se, He (PRs) | | next (factory) |
 | Branch rulesets and protected release environments; `verify` mirrors the required checks | Bi (`main` ruleset in `bipe-shared`, `bipe-api`, `bipe-web` AGENTS.md), Se (`docs/DEVICE_BUILDS.md`) | Bi | candidate |
@@ -152,4 +152,5 @@ Only Septena has a PR template.
 8. Feedback and support; telemetry, analytics and crash diagnostics (done).
 9. Operations: backups, uptime, deploy check, cost, runbook, DNS (done).
 10. Shared code: see [docs/shared-code.md](docs/shared-code.md).
-11. The rest, one standard at a time.
+11. Mac builds on the mini (standard proposed; tools next, see decisions/0001).
+12. The rest, one standard at a time.
