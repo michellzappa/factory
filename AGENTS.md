@@ -21,6 +21,8 @@ and `gh`.
 - After you file or close an "Adopt the factory <name> standard" issue, or
   add a standard, run `node tools/adoption.mjs --write` and commit
   `docs/adoption.md`.
+- A new standard or target gets a row in README.md in the same PR.
+  `tools/targets-lint.mjs` fails when README.md does not link one.
 - Run `node --test tests/*.test.mjs`, `node tools/targets-lint.mjs` and
   `npx -p typescript@5.9 tsc -p tsconfig.json` before you push.
 - In `standards/factory.md`, `RUN.md` and `targets/`, name tiers (`small`,

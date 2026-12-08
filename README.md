@@ -51,6 +51,7 @@ which app does it best, and the order we turn them into standards.
 | [operations](standards/operations.md) | Backups with a restore test, the outside uptime check, the deploy check, cost watch, runbook, DNS file. |
 | [privacy](standards/privacy.md) | The data register, policy and terms, deletion and export, data requests, store privacy answers, the controller per brand. |
 | [stack](standards/stack.md) | House defaults: web, backend, Apple, hosting, site analytics, media; prefer platform primitives. |
+| [aeo](standards/aeo.md) | Answer engine optimization: how a public product measures and improves how AI assistants recommend, cite and describe it. |
 | [house](standards/house.md) | The house documents in each product's Starlings workspace: voice, design, positioning, competitors, social, research; the correction loop; claims follow feature status. |
 
 ## Targets
@@ -64,7 +65,14 @@ different for that app.
 | Septena | septena/septena, septena/site | [targets/septena.md](targets/septena.md) |
 | Bipe | bipe-chat/bipe and its code repos | [targets/bipe.md](targets/bipe.md) |
 | Headroom | michellzappa/headroom | [targets/headroom.md](targets/headroom.md) |
+| Envisioning | envisioning/envisioning.com, envisioning/vox-silici and the code repos core, foresight-skill, hindsight | [targets/envisioning.md](targets/envisioning.md) |
+| Cargo | michellzappa/cargo | [targets/cargo.md](targets/cargo.md) |
 | Toda Palavra | michellzappa/toda-palavra | [targets/todapalavra.md](targets/todapalavra.md) |
+| Dry | michellzappa/dry | [targets/dry.md](targets/dry.md) |
+
+The Envisioning team's other repos (Core, Signals, Research and the client
+projects) follow [envisioning/factory](https://github.com/envisioning/factory).
+It adopts these standards by link and adds its lanes: who decides in each repo.
 
 ## Tools
 

@@ -242,6 +242,12 @@ function live(name, t) {
   return p;
 }
 
+/** README.md links every standard and every target playbook, so its tables cannot fall behind the folders. */
+export function readmeProblems(readme, standards, targets) {
+  const missing = [...standards.map((n) => `standards/${n}.md`), ...targets.map((n) => `targets/${n}.md`)].filter((path) => !readme.includes(`](${path})`));
+  return missing.map((path) => `README.md does not link ${path}`);
+}
+
 function main(argv) {
   const files = readdirSync(join(ROOT, 'targets')).filter((f) => f.endsWith('.md')).sort();
   const result = {};
@@ -257,7 +263,9 @@ function main(argv) {
   const sched = scheduleProblems(JSON.parse(readFileSync(join(ROOT, 'ops', 'schedule.json'), 'utf8')), blocks);
   const harn = harnessProblems(JSON.parse(readFileSync(join(ROOT, 'ops', 'harnesses.json'), 'utf8')));
   if (argv.includes('--live')) for (const [name, t] of Object.entries(blocks)) if (!result[name].length) result[name].push(...live(name, t));
-  const general = [...std, ...run, ...sched, ...harn];
+  const names = (dir) => readdirSync(join(ROOT, dir)).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
+  const readme = readmeProblems(readFileSync(join(ROOT, 'README.md'), 'utf8'), names('standards'), names('targets'));
+  const general = [...std, ...run, ...sched, ...harn, ...readme];
   if (argv.includes('--json')) console.log(JSON.stringify({ targets: result, general }, null, 2));
   else {
     for (const [name, p] of Object.entries(result)) console.log(p.length ? `${name}: FAIL\n${p.map((x) => `  - ${x}`).join('\n')}` : `${name}: ok`);
