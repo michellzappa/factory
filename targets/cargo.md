@@ -188,8 +188,8 @@ PR, merged by the agent when green.
 ## Deploy and release
 
 **The run never releases.** A `v*` tag starts `release.yml` (Developer ID,
-notarize, GitHub Release). The repo has no Actions secrets, so every release
-run fails today. The run never tags, never bumps `CFBundleShortVersionString`
+notarize, GitHub Release). The Apple and Sparkle secrets are set
+(2026-12-08). The run never tags, never bumps `CFBundleShortVersionString`
 and never edits `CHANGELOG.md` release headings.
 
 Nothing deploys from `main`. The Mac install on mz-mini is
