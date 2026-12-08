@@ -88,6 +88,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Practice | Seen in | Best today | Status |
 |---|---|---|---|
 | Store metadata as files, uploaded by a tool, never typed into forms | Se (studio `appstore/`, fastlane), Bi (`bipe-app/tools/asc.mjs`, `play.mjs`, `bipe-shared` app store data) | Bi | **standard** ([store](standards/store.md)) |
+| App Store release with asc: record to review submission in one rerunnable script (availability, support purchase, signing, listing, privacy, leaderboards) | games (`scripts/release.sh`, `upload-build.sh`, `appstore/render.sh`) | games | **standard** ([store](standards/store.md) §11) |
 | Store screenshots from UI tests, framed by a renderer | Se (`ScreenshotTests`, studio panels), Bi (`store-captures`), He (`frame_appstore_screenshots.py`) | Se | **standard** ([store](standards/store.md)) |
 | Play Store graphics from the same panels | Se (`gen-playstore-assets.swift`), Bi | Se | **standard** ([store](standards/store.md)) |
 | App Review access: demo account seeded by a script, review notes as files | Se (`backend/scripts/reviewer-seed.mjs`, ADR 0055), Bi (`asc.mjs external`), He (`docs/appstore.md`), St (`docs/RELEASING.md`) | Se | candidate |
