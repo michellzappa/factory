@@ -12,11 +12,13 @@ Status: standard, 2026-12-01. Source: Bipe (`bipe-chat/bipe-shared`
 
 This standard covers what a person sees about an app before they install it:
 the App Store listing, the Google Play listing, the TestFlight page, and the
-Mac direct download page. It does not cover the build, the signing or the
-release cut.
+Mac direct download page, and the steps from an app record to an App Store
+submission (section 11). It does not cover the release cut: see the
+[versioning standard](versioning.md).
 
 Each rule names the app that does it best today, in brackets:
-**[B]** Bipe, **[Se]** Septena, **[St]** Starlings, **[He]** Headroom. A rule
+**[B]** Bipe, **[Se]** Septena, **[St]** Starlings, **[He]** Headroom,
+**[G]** the games monorepo (`michellzappa/games`: EST, SEEP, DIG, ALIBI). A rule
 with no tag is new. The "Defaults" section lists each choice this standard
 made and the reason.
 
@@ -70,10 +72,11 @@ Use these words and no synonyms.
   en dashes. [B] [Se]
 - Nobody edits a generated file (fastlane `.txt`, a rendered panel, a
   generated accessibility table). The tools write them.
-- Nobody types listing text into App Store Connect or the Play Console. A
-  field with no store API (Apple App Privacy, Play Data Safety) is the one
-  exception: the upload tool prints the answers from the listing file, and mz
-  enters them as printed. The listing file stays the source.
+- Nobody types listing text into App Store Connect or the Play Console.
+  Apple App Privacy goes through `asc web privacy` (section 11.5). Play Data
+  Safety has no store API: the upload tool prints the answers from the
+  listing file, and mz enters them as printed. The listing file stays the
+  source.
 
 ## 3. The listing check
 
@@ -208,8 +211,11 @@ copy in the site. The update feed notes come from the changelog (section 5).
 | Run the check, the capture tool and the renderer | Agent or CI |
 | Upload the listing and the panels to the editable version | Agent or CI, on `main` only |
 | Enter App Privacy or Data Safety answers that have no API | mz, from the tool's printout |
-| A submission: App Review, beta review, a Play track promotion, a release, a phased rollout | **mz** |
-| Prices, availability, the public TestFlight link, a new app record | **mz** |
+| A submission: App Review, beta review, a Play track promotion | Agent, with the release tool, when mz asks for it (section 11) |
+| A release of an approved version, a phased rollout | **mz** |
+| Price and availability: the house default (section 11.3) | Agent, with the release tool |
+| A price or availability other than the house default, the public TestFlight link | **mz** |
+| A new app record | **mz**, in the App Store Connect web form (section 11.2) |
 | Make or rotate a key | **mz** |
 
 - Store text is outward-facing. A change to the meaning of the listing (a new
@@ -243,6 +249,80 @@ copy in the site. The update feed notes come from the changelog (section 5).
    (section 9).
 8. Name in the target playbook only what differs from this standard: the
    listing file path, the stores, the devices.
+
+
+## 11. Release with asc (Apple)
+
+The release tool takes an iOS app from an app record to an App Store review
+submission. It is one script per app repo, and it uses `asc`, the App Store
+Connect CLI. [G] (`scripts/release.sh`, `scripts/upload-build.sh`,
+`appstore/render.sh`)
+
+### 11.1 The tool
+
+- One command does every step: `scripts/release.sh <app>`. With `--submit`
+  it also makes the review submission.
+- Every step reads App Store Connect first and does only what is missing.
+  After a failure, fix the cause and run the same command again. Nobody
+  finishes a step by hand in the web UI.
+- The tool stops at the first step it cannot do, with one line that says the
+  cause and the fix.
+- The tool reads the app's facts from one file per app (name, bundle ID,
+  scheme, version, purchase product ID, leaderboards). [G] (`app.json`)
+- The tool never prints a key, a token, a password or the review phone
+  number.
+
+### 11.2 The steps, in order
+
+| Step | What the tool does | Fails when |
+|---|---|---|
+| record | Reads the app ID from the app file. | No app ID: mz makes the record (below). |
+| setup | Sets name, subtitle, categories, the content rights answer, the price, the age rating, the Game Center detail and the leaderboards with an en-US localization. | |
+| available | Sets the house availability (11.3). | |
+| purchase | Makes the support purchase if it is missing: price, version localization (45 characters at most), the same territories as the app, the review screenshot (the `support` capture). | The capture is missing. |
+| build | Finds the build with the repo's build number. If it is missing: archives, exports with the App Store profile (11.4), uploads to TestFlight and waits for processing. | Archive or export fails. |
+| listing | Renames the editable version to the marketing version, applies the listing, attaches the build, uploads the panels. | The listing check fails. |
+| review | Sets the copyright and the App Review contact and notes. | No contact in the secrets file. |
+| privacy | Applies and publishes the App Privacy answers from a file (11.5). | No web session. |
+| check | Runs `asc validate`. | A blocking issue. |
+| submit | Only with `--submit`. Makes one review submission with the version, the purchase version and every leaderboard version that is not live, and sets the release type to manual. | |
+
+mz makes a new app record in the App Store Connect web form, because the
+API cannot: Apps, New App, iOS, the store name, the bundle ID, the SKU, full
+access. Then the agent puts the app ID in the app file and runs the tool.
+
+### 11.3 House availability and price
+
+- Every territory except China mainland. China mainland asks for a
+  government ISBN for a game with an in-app purchase.
+- The app is free. The support purchase is a non-consumable at USD 9.99 in
+  the same territories as the app.
+
+### 11.4 Signing
+
+- The Mac that signs holds the Apple Distribution certificate and its
+  private key in the keychain.
+- Xcode on that Mac has no signed-in account, and the API key has no
+  cloud-signing permission, so automatic export fails. The tool makes one
+  App Store profile per app through the API (`asc profiles create
+  --profile-type IOS_APP_STORE`), named "<app> App Store", installs it, and
+  exports with manual signing. [G]
+- The archive and the export take the machine lock (`build-lock`).
+
+### 11.5 App Privacy as a file
+
+- `appstore/<app>/privacy.json` holds the App Privacy answers in the `asc
+  web privacy` format. The tool applies and publishes it.
+- `asc web privacy` needs an Apple web session. mz signs in once per Mac
+  with `asc web auth login`. That is a first-time login, a hand step.
+- The answers match the privacy manifest and the privacy page. A change of
+  meaning is a question for mz (section 8).
+
+### 11.6 After the submission
+
+- App Review approves, then mz releases the version.
+- A rejection becomes an issue with the refusal text and the guideline
+  number (section 8).
 
 ## Defaults
 
@@ -280,3 +360,10 @@ Where the apps disagree, this standard picks one way. mz can overrule each.
 8. **Committed panels.** Bipe commits captures, Septena commits neither.
    **Choice:** commit captures, not panels. **Reason:** captures need a
    simulator or a browser; panels are cheap to render again.
+9. **Release tool.** Bipe's upload tool never makes a record, a purchase or
+   a submission; the games ran each step as a separate command and did
+   availability, the purchase and the leaderboard review items in the web
+   UI. **Choice:** one rerunnable `asc` script from record to submission
+   (games). **Reason:** every step has an API, so a step done by hand is a
+   step the next release guesses again. `asc` is the one CLI that covers
+   records, signing, purchases, Game Center and review submissions.
