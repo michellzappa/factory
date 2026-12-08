@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { agentsPointer, banned, handSteps, harnessProblems, lintTarget, requiredLabels, scheduleProblems, SECTIONS } from '../tools/targets-lint.mjs';
+import { agentsPointer, banned, handSteps, harnessProblems, lintTarget, readmeProblems, requiredLabels, scheduleProblems, SECTIONS } from '../tools/targets-lint.mjs';
 
 const md = (name) => readFileSync(new URL(`../targets/${name}.md`, import.meta.url), 'utf8');
 const names = readdirSync(new URL('../targets/', import.meta.url)).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
@@ -61,4 +61,11 @@ test('handSteps: a key or dashboard step for mz is flagged, an in-person step an
   assert.equal(handSteps('Text.\n\n- mz sets the secret in the dashboard.').length, 1);
   assert.deepEqual(handSteps('- Label `ready-for-human` with the one login step.'), []);
   assert.deepEqual(handSteps('```json\n{"ready-for-human": "x", "secret": 1}\n```'), []);
+});
+
+test('readmeProblems: README links every standard and target', () => {
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const stds = readdirSync(new URL('../standards/', import.meta.url)).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
+  assert.deepEqual(readmeProblems(readme, stds, names), []);
+  assert.deepEqual(readmeProblems('[a](standards/a.md)', ['a', 'b'], ['c']), ['README.md does not link standards/b.md', 'README.md does not link targets/c.md']);
 });
