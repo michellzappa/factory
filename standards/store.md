@@ -281,7 +281,7 @@ Connect CLI. [G] (`scripts/release.sh`, `scripts/upload-build.sh`,
 | available | Sets the house availability (11.3). | |
 | purchase | Makes the support purchase if it is missing: price, version localization (45 characters at most), the same territories as the app, the review screenshot (the `support` capture). | The capture is missing. |
 | build | Finds the build with the repo's build number. If it is missing: archives, exports with the App Store profile (11.4), uploads to TestFlight and waits for processing. | Archive or export fails. |
-| listing | Renames the editable version to the marketing version, applies the listing, attaches the build, uploads the panels. | The listing check fails. |
+| listing | Renames the editable version to the marketing version, applies the listing, attaches the build, turns on Game Center for the version when the app has the Game Center entitlement (App Review refuses the version without it), uploads the panels. | The listing check fails. |
 | review | Sets the copyright and the App Review contact and notes. | No contact in the secrets file. |
 | privacy | Applies and publishes the App Privacy answers from a file (11.5). | No web session. |
 | check | Runs `asc validate`. | A blocking issue. |
