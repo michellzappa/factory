@@ -89,6 +89,17 @@
       "cwd": "~/Dev/TodaPalavra/toda-palavra",
       "enabled": false,
       "note": "Off until mz picks a time. Every free 3-hour slot overlaps an enabled run once the 60-minute gap counts. 12:00 is a placeholder. Check that cwd exists on the mini before you enable it."
+    },
+    {
+      "target": "dry",
+      "time": "14:00",
+      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "budgetHours": 2,
+      "budgetTokens": 30000000,
+      "harness": "claude",
+      "cwd": "~/Dev/dry",
+      "enabled": false,
+      "note": "Off until mz picks a run slot."
     }
   ]
 }
