@@ -198,9 +198,22 @@ door in the apps (#116).
 
 ## Telemetry
 
-[The telemetry standard](../standards/telemetry.md). Not migrated: no
-product events and no crash reports (#118). Amém counts are product data,
-not telemetry.
+[The telemetry standard](../standards/telemetry.md). Migrated (#118): the
+registry is `data/telemetry.json` (generated Swift, Kotlin, Zod and the
+table in `docs/analytics.md`), one weekly usage batch per phone, MetricKit
+and Android exits to `/v1/diagnostics`, server events for share pages,
+améns and RevenueCat, a daily prune and rollup cron, and
+`node scripts/telemetry-report.mjs` as the reader. Amém counts are product
+data, not telemetry. Not followed yet:
+
+- §4 site analytics: the site has no Plausible; the share page is counted
+  by the API instead (toda-palavra#187).
+- §5 first-run notice: waits for the new onboarding (toda-palavra#186).
+- §7 prune failure is a log line, not a mail: the API has no mail sender
+  (toda-palavra#178).
+- §8 the reader gate is a bearer token on the API, not Cloudflare Access:
+  the API has no staff gate. The routes only read.
+- §10 store privacy labels: no store record yet (toda-palavra#176).
 
 ## Operations
 
