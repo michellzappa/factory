@@ -171,8 +171,11 @@ makes it.
 - Release can fail where Debug passes (`-O`, strict concurrency). CI runs
   both. A red Release step is a real failure.
 
-Gates standard ([gates](../standards/gates.md)): not migrated. No
-`scripts/verify`, no hooks, no gitleaks, no docs freshness.
+Gates standard ([gates](../standards/gates.md)): migrated. `scripts/verify`
+is the one gate (`AGENTS.md` "Gate"). A build step runs
+`scripts/verify --only checks` in the worktree before the commit: version
+keys, changelog format and coverage, feature map, copy lint, docs freshness
+and gitleaks. CI runs the build half.
 
 ## Ship path
 
@@ -187,10 +190,10 @@ PR, merged by the agent when green.
 
 ## Deploy and release
 
-**The run never releases.** A `v*` tag starts `release.yml` (Developer ID,
-notarize, GitHub Release). The Apple and Sparkle secrets are set
-(2026-12-08). The run never tags, never bumps `CFBundleShortVersionString`
-and never edits `CHANGELOG.md` release headings.
+**The run never releases.** mz runs `scripts/cut-release.sh`, which starts
+`release.yml` (Developer ID, notarize, GitHub Release). The Apple and Sparkle
+secrets are set (2026-12-08). The run never tags, never changes `VERSION`
+and never edits `CHANGELOG.md`.
 
 Nothing deploys from `main`. The Mac install on mz-mini is
 `./scripts/build-app.sh`, which quits and relaunches Cargo. The run installs
@@ -201,10 +204,10 @@ devices: they are mz's.
 
 ## Versioning
 
-Not migrated ([the versioning standard](../standards/versioning.md)). The
-version is `CFBundleShortVersionString` in `Resources/Info.plist`; the build
-number is the commit count (`scripts/build-number.sh`). Tracked in
-michellzappa/cargo#148.
+Migrated ([the versioning standard](../standards/versioning.md)). `VERSION`
+holds the version, and only `scripts/cut-release.sh` changes it. The build
+number is the commit count (`Vendor/factory/version.mjs`). The run never
+changes `VERSION`.
 
 ## Store
 
@@ -217,10 +220,10 @@ No site. Client tier: a page on michellzappa.com/apps when mz asks for one.
 
 ## Changelog
 
-Not adopted. Cargo keeps `CHANGELOG.md` with `## X.Y.Z - YYYY-MM-DD`
-headings, which the app bundles for HouseKit's About pane. Until the
-adoption (michellzappa/cargo#148), a run writes no `changelog/updates/`
-file and puts `Changelog: none (not adopted)` in the PR body.
+Adopted ([changelog.md](../standards/changelog.md)). One file per visible
+change in `changelog/updates/`, in the same PR. The release cut writes
+`CHANGELOG.md`: the run never edits it. A change nobody sees has
+`Changelog: none` in the PR body.
 
 ## Feedback
 
