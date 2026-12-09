@@ -112,15 +112,31 @@ The block below is the machine-readable part of this section. `tools/factory-sta
   },
   "intake": [
     {
-      "source": "inbox",
+      "source": "tasks",
+      "system": "starlings",
       "workspace": "bipe",
-      "by": "planned",
-      "issue": "https://github.com/bipe-chat/bipe/issues/1632"
+      "project": "Bipe",
+      "by": "run",
+      "why": "Product notes in the bipe workspace. Grant, partner and outreach tasks are mz's: skip them."
+    },
+    {
+      "source": "tasks",
+      "system": "septena",
+      "area": "bdqc",
+      "by": "run",
+      "why": "Septena area Bipe. Admin and payment tasks are mz's: skip them."
     },
     {
       "source": "screenshots",
       "by": "skill",
-      "skill": "desktop-triage"
+      "skill": "desktop-triage",
+      "auto": "mz-mini scheduled task desktop-triage-auto, hourly"
+    },
+    {
+      "source": "inbox",
+      "workspace": "bipe",
+      "by": "planned",
+      "issue": "https://github.com/envisioning/starlings/issues/1507"
     }
   ]
 }
@@ -321,7 +337,7 @@ overrule.
 
 ## Intake
 
-Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. The public code repos (`bipe-app`, `bipe-web`, `bipe-api`, `bipe-shared`) take issues. They are stray: the run transfers them to `bipe-chat/bipe`. The support DM and `Report a problem` reach the `bipe` inbox, which a run cannot read yet.
+Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. The public code repos (`bipe-app`, `bipe-web`, `bipe-api`, `bipe-shared`) take issues. They are stray: the run transfers them to `bipe-chat/bipe`. Collaborators with the triage role file in `bipe-chat/bipe` directly. Screenshots go through `desktop-triage`, hourly on mz-mini. The support DM and `Report a problem` reach the `bipe` inbox, which a run cannot read yet.
 
 ## Never
 

@@ -91,7 +91,15 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     "tracks": 1,
     "tokens": 40000000
   },
-  "intake": []
+  "intake": [
+    {
+      "source": "notes",
+      "note": "Cargo Bugs",
+      "by": "planned",
+      "issue": "https://github.com/michellzappa/factory/issues/121",
+      "why": "Shared with mz's partner: text and screenshots. Read by hand on mz-mini today."
+    }
+  ]
 }
 ```
 
@@ -277,7 +285,7 @@ Default (6 issues or 3 hours). One track: one CI runner serves every PR.
 
 ## Intake
 
-Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. None besides GitHub. Issues come from mz and from agents in Cargo sessions.
+Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. The shared Apple Notes note `Cargo Bugs` is the household's bug inbox: mz and mz's partner add text and screenshots. Until factory#121 gives it a reader, an agent on mz-mini files it by hand with the `notes` rules of intake §5. Issues also come from mz and from agents in Cargo sessions.
 
 ## Never
 

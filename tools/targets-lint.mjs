@@ -31,7 +31,7 @@ const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isStrList = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string');
 
 /** Intake source kinds and their own fields (standards/intake.md §5). */
-export const INTAKE_KINDS = { tasks: ['system', 'area', 'workspace', 'project'], inbox: ['workspace'], file: ['repo', 'path'], screenshots: [] };
+export const INTAKE_KINDS = { tasks: ['system', 'area', 'workspace', 'project'], inbox: ['workspace'], file: ['repo', 'path'], screenshots: [], notes: ['note'] };
 
 /** The fields of a factory-target block: name -> check that returns a problem or null. */
 export const FIELDS = {
@@ -110,11 +110,13 @@ export const FIELDS = {
       if (!['run', 'skill', 'planned'].includes(x.by)) return `[${i}]: by must be run, skill or planned`;
       if (x.by === 'skill' && !(typeof x.skill === 'string' && x.skill)) return `[${i}]: by skill needs skill (its name)`;
       if (x.by === 'planned' && !(typeof x.issue === 'string' && /^https:\/\/github\.com\//.test(x.issue))) return `[${i}]: by planned needs issue (a GitHub link)`;
-      const allowed = new Set(['source', 'by', 'skill', 'issue', 'note', ...INTAKE_KINDS[x.source]]);
+      const allowed = new Set(['source', 'by', 'skill', 'auto', 'issue', 'why', ...INTAKE_KINDS[x.source]]);
       const extra = Object.keys(x).filter((k) => !allowed.has(k));
       if (extra.length) return `[${i}]: unknown key ${extra.join(', ')}`;
       if (x.source === 'tasks' && !(x.system === 'septena' ? typeof x.area === 'string' : x.system === 'starlings' && typeof x.workspace === 'string' && typeof x.project === 'string')) return `[${i}]: tasks needs system septena with area, or system starlings with workspace and project`;
       if (x.source === 'inbox' && !(typeof x.workspace === 'string' && x.workspace)) return `[${i}]: inbox needs workspace`;
+      if (x.source === 'notes' && !(typeof x.note === 'string' && x.note)) return `[${i}]: notes needs note (the note's name)`;
+      if (x.auto !== undefined && !(typeof x.auto === 'string' && x.by === 'skill')) return `[${i}]: auto is a text, only with by skill`;
       if (x.source === 'file' && !(typeof x.repo === 'string' && REPO.test(x.repo) && typeof x.path === 'string')) return `[${i}]: file needs repo and path`;
     }
     return null;

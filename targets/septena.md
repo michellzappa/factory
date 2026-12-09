@@ -111,13 +111,14 @@ The block below is the machine-readable part of this section. `tools/factory-sta
       "source": "tasks",
       "system": "septena",
       "area": "septena",
-      "by": "run"
+      "by": "run",
+      "why": "The septena-tasks-triage skill reads it too, by hand. The key check (intake §4) keeps the two from filing twice."
     },
     {
       "source": "inbox",
       "workspace": "septena",
       "by": "planned",
-      "issue": "https://github.com/septena/septena/issues/1190"
+      "issue": "https://github.com/envisioning/starlings/issues/1507"
     }
   ]
 }

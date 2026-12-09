@@ -31,8 +31,9 @@ report that intake does not carry over is a report the factory never sees.
   its kind (§5). `tools/targets-lint.mjs` checks them.
 - `by` says who reads the source:
   - `run`: the factory run reads it, in RUN.md step 7.
-  - `skill`: an interactive skill reads it when mz runs it. `skill` names it.
-    The skill follows §4 and §6.
+  - `skill`: a skill reads it, outside the run. `skill` names it. The skill
+    follows §4 and §6. When the skill also runs unattended, `auto` says
+    where and how often (for example a scheduled task on mz-mini, hourly).
   - `planned`: nothing reads it yet. `issue` links the work that makes it
     readable. The report counts it as a gap.
 - A source that is not in the field does not exist for the factory. Add it
@@ -101,6 +102,7 @@ the `intake` field.
 | `inbox` | `workspace` | Support messages in status `new` in the app's Starlings inbox. [Se] [B] [St] | Link the issue on the message ([feedback.md](feedback.md) §7, step 2). The fix notice follows from there. |
 | `file` | `repo`, `path` | Items in a backlog file. Only items for the active milestone become issues. [He] | Replace the item in the file with the issue link, in a PR. |
 | `screenshots` | none | Screenshots on mz's desktop. [St] [B] | The skill removes the file after the issue holds the image. |
+| `notes` | `note` (the note's name) | A shared Apple Notes note: text and images that mz and others add. It needs a Mac with Notes access. Snapshot the note before you read or edit it. | Write the issue link in the companion note, then remove exactly the entries that were filed. Keep newer edits and entries that wait. |
 
 A new kind is a PR on this standard and on `tools/targets-lint.mjs`.
 
