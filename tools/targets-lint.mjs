@@ -30,6 +30,9 @@ const REPO = /^[\w.-]+\/[\w.-]+$/;
 const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isStrList = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string');
 
+/** Intake source kinds and their own fields (standards/intake.md §5). */
+export const INTAKE_KINDS = { tasks: ['system', 'area', 'workspace', 'project'], inbox: ['workspace'], file: ['repo', 'path'], screenshots: [] };
+
 /** The fields of a factory-target block: name -> check that returns a problem or null. */
 export const FIELDS = {
   public: (v) => (typeof v === 'boolean' ? null : 'must be true or false (true only when every repo is public)'),
@@ -97,6 +100,22 @@ export const FIELDS = {
       if (typeof c.commit !== 'string' || !/^[\w-]+(\.[\w-]+)*$/.test(c.commit)) return `checks[${i}]: commit must name the JSON field that reports the commit (a dot path)`;
       const more = Object.keys(c).filter((k) => !['repo', 'url', 'commit'].includes(k));
       if (more.length) return `checks[${i}]: unknown key ${more.join(', ')}`;
+    }
+    return null;
+  },
+  intake: (v) => {
+    if (!Array.isArray(v)) return 'must list the sources that are not GitHub (can be empty), standards/intake.md §2';
+    for (const [i, x] of v.entries()) {
+      if (!isObj(x) || !(x.source in INTAKE_KINDS)) return `[${i}]: source must be one of ${Object.keys(INTAKE_KINDS).join(', ')}`;
+      if (!['run', 'skill', 'planned'].includes(x.by)) return `[${i}]: by must be run, skill or planned`;
+      if (x.by === 'skill' && !(typeof x.skill === 'string' && x.skill)) return `[${i}]: by skill needs skill (its name)`;
+      if (x.by === 'planned' && !(typeof x.issue === 'string' && /^https:\/\/github\.com\//.test(x.issue))) return `[${i}]: by planned needs issue (a GitHub link)`;
+      const allowed = new Set(['source', 'by', 'skill', 'issue', 'note', ...INTAKE_KINDS[x.source]]);
+      const extra = Object.keys(x).filter((k) => !allowed.has(k));
+      if (extra.length) return `[${i}]: unknown key ${extra.join(', ')}`;
+      if (x.source === 'tasks' && !(x.system === 'septena' ? typeof x.area === 'string' : x.system === 'starlings' && typeof x.workspace === 'string' && typeof x.project === 'string')) return `[${i}]: tasks needs system septena with area, or system starlings with workspace and project`;
+      if (x.source === 'inbox' && !(typeof x.workspace === 'string' && x.workspace)) return `[${i}]: inbox needs workspace`;
+      if (x.source === 'file' && !(typeof x.repo === 'string' && REPO.test(x.repo) && typeof x.path === 'string')) return `[${i}]: file needs repo and path`;
     }
     return null;
   },

@@ -69,3 +69,14 @@ test('readmeProblems: README links every standard and target', () => {
   assert.deepEqual(readmeProblems(readme, stds, names), []);
   assert.deepEqual(readmeProblems('[a](standards/a.md)', ['a', 'b'], ['c']), ['README.md does not link standards/b.md', 'README.md does not link targets/c.md']);
 });
+
+test('lintTarget: the intake field', () => {
+  const good = md('headroom');
+  const swap = (v) => good.replace(/"intake": \[[\s\S]*?\n  \]/, `"intake": ${JSON.stringify(v)}`);
+  assert.deepEqual(lintTarget('headroom', swap([])), []);
+  assert.match(lintTarget('headroom', swap([{ source: 'fax', by: 'run' }])).join('\n'), /source must be one of/);
+  assert.match(lintTarget('headroom', swap([{ source: 'screenshots', by: 'skill' }])).join('\n'), /needs skill/);
+  assert.match(lintTarget('headroom', swap([{ source: 'inbox', workspace: 'hq', by: 'planned' }])).join('\n'), /needs issue/);
+  assert.match(lintTarget('headroom', swap([{ source: 'tasks', system: 'septena', by: 'run' }])).join('\n'), /tasks needs/);
+  assert.match(lintTarget('headroom', swap([{ source: 'file', repo: 'a/b', path: 'x.md', by: 'run', color: 1 }])).join('\n'), /unknown key color/);
+});

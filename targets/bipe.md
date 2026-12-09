@@ -109,7 +109,20 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     "hours": 3,
     "tracks": 1,
     "tokens": 40000000
-  }
+  },
+  "intake": [
+    {
+      "source": "inbox",
+      "workspace": "bipe",
+      "by": "planned",
+      "issue": "https://github.com/bipe-chat/bipe/issues/1632"
+    },
+    {
+      "source": "screenshots",
+      "by": "skill",
+      "skill": "desktop-triage"
+    }
+  ]
 }
 ```
 
@@ -308,7 +321,7 @@ overrule.
 
 ## Intake
 
-None in the run. The `desktop-triage` skill files screenshots as issues.
+Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. The public code repos (`bipe-app`, `bipe-web`, `bipe-api`, `bipe-shared`) take issues. They are stray: the run transfers them to `bipe-chat/bipe`. The support DM and `Report a problem` reach the `bipe` inbox, which a run cannot read yet.
 
 ## Never
 

@@ -97,7 +97,28 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     "hours": 3,
     "tracks": 2,
     "tokens": 50000000
-  }
+  },
+  "intake": [
+    {
+      "source": "tasks",
+      "system": "starlings",
+      "workspace": "hq",
+      "project": "Starlings",
+      "by": "skill",
+      "skill": "starlings-tasks-triage"
+    },
+    {
+      "source": "inbox",
+      "workspace": "hq",
+      "by": "planned",
+      "issue": "https://github.com/envisioning/starlings/issues/1436"
+    },
+    {
+      "source": "screenshots",
+      "by": "skill",
+      "skill": "desktop-triage"
+    }
+  ]
 }
 ```
 
@@ -264,8 +285,7 @@ run one gate at a time.
 
 ## Intake
 
-None in the run. The `starlings-tasks-triage` skill turns HQ tasks into
-issues on its own schedule.
+Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. The HQ `Starlings` project tasks go through the `starlings-tasks-triage` skill on its own schedule, and screenshots through `desktop-triage`. The support line (every app's inbox) is not readable by a run yet.
 
 ## Never
 

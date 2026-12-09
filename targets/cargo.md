@@ -90,7 +90,8 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     "hours": 3,
     "tracks": 1,
     "tokens": 40000000
-  }
+  },
+  "intake": []
 }
 ```
 
@@ -276,7 +277,7 @@ Default (6 issues or 3 hours). One track: one CI runner serves every PR.
 
 ## Intake
 
-None. Issues come from mz and from agents in Cargo sessions.
+Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. None besides GitHub. Issues come from mz and from agents in Cargo sessions.
 
 ## Never
 
