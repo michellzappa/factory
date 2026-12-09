@@ -213,3 +213,13 @@ test('job runs: a second run of a target with a job, its own id, state key and p
   assert.match(p, /job `research-loop`.*docs\/research-loop\/LOOP\.md.*"The nightly run".*never ask a question/s);
   assert.doesNotMatch(p, /RUN\.md/);
 });
+
+test('findBin skips the cmux shim folder (factory#179)', () => {
+  const old = process.env.PATH;
+  process.env.PATH = '/Users/x/.cmuxterm/cmux-cli-shims:/opt/bin';
+  try {
+    const seen = (p) => p === '/Users/x/.cmuxterm/cmux-cli-shims/pi' || p === '/opt/bin/pi';
+    assert.equal(findBin({ name: 'zz', bin: ['pi'] }, seen).path, '/opt/bin/pi');
+    assert.equal(findBin({ name: 'zz', bin: ['pi'] }, (p) => p.includes('cmux')).found, false);
+  } finally { process.env.PATH = old; }
+});
