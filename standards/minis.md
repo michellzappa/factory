@@ -492,11 +492,15 @@ Where the three apps disagree, this standard picks one way.
    fixed simulation line, at a fixed height (Starlings). **Reason:** the
    caption carries the honesty label and the step's meaning; reserved height
    removes the layout shift that made Septena hide it.
+   **Septena differs** (mz, 2026-12-09): no visible caption; the demo speaks
+   for itself, and `aria-label` carries "Sample data".
 
 6. **Controls.** Bipe has one play/pause corner button and no steps; Septena
    has step buttons plus Play/Pause and Restart; Starlings has numbered step
    tabs and one steady-width button. **Choice:** Starlings `SimBar`.
    **Reason:** one button never reflows, and step tabs let a reader jump.
+   **Septena differs** (mz, 2026-12-09): step dots with play and restart,
+   no numbered tabs and no step names.
 
 7. **Autoplay coordination.** Bipe and Starlings let each visible mini play;
    Septena plays only the most visible. **Choice:** one at a time (Septena).
