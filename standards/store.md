@@ -293,8 +293,12 @@ access. Then the agent puts the app ID in the app file and runs the tool.
 
 ### 11.3 House availability and price
 
-- Every territory except China mainland. China mainland asks for a
-  government ISBN for a game with an in-app purchase.
+- Every territory except China mainland, for every app, game or not.
+  China mainland asks for an ICP filing (any app) or a government ISBN (a
+  game with an in-app purchase). The house files neither.
+- This is decided (mz, 2026-12-09). Never ask mz about China mainland. Take
+  it out of the app's availability and its in-app purchases, and turn on
+  new territories.
 - The app is free. The support purchase is a non-consumable at USD 9.99 in
   the same territories as the app.
 
