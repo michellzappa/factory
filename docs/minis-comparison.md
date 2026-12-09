@@ -107,12 +107,12 @@ code or doc for the practice.
 
 ### Septena
 
-1. **No visible simulation label on story minis.** `task-story.tsx` shows no
-   caption; only `aria-label` says "Sample data". Add the visible caption
-   with the fixed simulation line, at a fixed height, announced only after
-   the visitor steers.
-2. **Controls.** Step buttons + Play/Pause + Restart. Adopt the single
-   steady-width Pause/Play/Play from the start button and numbered tabs.
+1. **No visible simulation label on story minis.** Kept: Septena's
+   difference (mz, 2026-12-09, septena/site#192). `task-story.tsx` shows no
+   caption; `aria-label` says "Sample data". The demo speaks for itself.
+2. **Controls.** Kept: Septena's difference (mz, 2026-12-09,
+   septena/site#192). Step dots instead of numbered tabs or step names, with
+   play and restart (`StoryDots`, septena/site `AGENTS.md`).
 3. **"Feature has a mini" is not checked.** Add a check that each shipped
    capability with a help page names a scene id that exists in `SCENES`.
 4. **Planned label.** Planned features are kept out; when a planned feature
