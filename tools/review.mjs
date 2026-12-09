@@ -150,7 +150,8 @@ function main(argv) {
   const author = parseAuthor(flag(argv, '--author'));
   if (argv.includes('--pick')) {
     const isPublic = flag(argv, '--public') === 'true';
-    console.log(JSON.stringify(pickReviewer({ author, isPublic, harnesses })));
+    const usable = (n) => runs(findBin({ ...harnesses[n], name: n }));
+    console.log(JSON.stringify(pickReviewer({ author, isPublic, harnesses, usable })));
     return;
   }
   const [repo, pr] = argv.filter((a, i) => !a.startsWith('--') && !['--issue', '--author', '--target', '--ledger-out', '--public'].includes(argv[i - 1]));
