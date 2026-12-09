@@ -287,7 +287,7 @@ no runbook, no `dns.md`. See the adoption issue.
 
 ## House documents
 
-[The house standard](../standards/house.md). Septena is the model for `/house/language` and `/strategy`. Not migrated: `/house/readme` points to App Store files that moved to `septena/studio`; `/brand/*` is Septena Life material marked current; no `/research/`. See the adoption issue.
+[The house standard](../standards/house.md). Septena is the model for `/house/language` and `/strategy`. Not migrated: `/house/readme` points to App Store files that moved to `septena/studio`; `/brand/*` is Septena Life material marked current (Septena Life is gone since 2026-12-09); no `/research/`. See the adoption issue.
 
 ## Questions
 
@@ -329,8 +329,9 @@ Follow [the intake standard](../standards/intake.md). The sources are the `intak
 ## Never
 
 - Strategy, pricing or positioning in `septena/septena`. It is public.
-- "Septask" in user-facing text or new docs (ADR 0007). The task app is
-  **Septena**; the life OS is **Septena Life** (fixes only).
+- "Septask" or "Septena Life" in user-facing text or new docs. The app is
+  **Septena**, a todo app only. Septena Life is gone (mz, 2026-12-09): close
+  Life-only issues as not planned and keep no constraint only for it.
 - Commit, push or deploy from `~/Dev/Septena/septena-mcp-gateway` (frozen).
 - Commit `.dev.vars` or a secret value.
 - Do an "(mz)" issue. Prepare only what it asks for.
