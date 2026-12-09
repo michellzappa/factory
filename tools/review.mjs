@@ -41,10 +41,12 @@ const PACKET = 'review-packet.md';
  * 4. Else the deep tier of a candidate whose model is not the author's
  *    model; else the standard tier. The reviewer never uses the author's
  *    model on the author's harness.
+ * A harness whose binary does not run on this machine (`usable` false) is
+ * skipped, so the next one in the order reviews (factory#179).
  * Returns null when no harness qualifies.
  */
-export function pickReviewer({ author, isPublic, harnesses }) {
-  const names = harnessNames(harnesses).filter((n) => harnesses[n].verified && Array.isArray(harnesses[n].reviewArgs));
+export function pickReviewer({ author, isPublic, harnesses, usable = () => true }) {
+  const names = harnessNames(harnesses).filter((n) => harnesses[n].verified && Array.isArray(harnesses[n].reviewArgs) && usable(n));
   const ok = names.filter((n) => isPublic || harnesses[n].provider === 'anthropic');
   const authorProvider = harnesses[author.harness]?.provider;
   const order = [
@@ -61,6 +63,13 @@ export function pickReviewer({ author, isPublic, harnesses }) {
     }
   }
   return null;
+}
+
+/** True when the binary exists and answers `--version`. A shim that exits non-zero does not count. */
+export function runs(bin, spawn = spawnSync) {
+  if (!bin.found) return false;
+  const r = spawn(bin.path, ['--version'], { encoding: 'utf8', timeout: 15000, stdio: ['ignore', 'pipe', 'pipe'] });
+  return r.status === 0;
 }
 
 /** The reviewer's argument list, from the harness's reviewArgs template. */
@@ -152,7 +161,8 @@ function main(argv) {
   const target = flag(argv, '--target') ?? targetOf(repo, targets) ?? targetOf(m[1], targets);
   if (!target || !targets[target]) fail(`no target for ${repo}; pass --target`);
   const isPublic = targets[target].public === true;
-  const reviewer = pickReviewer({ author, isPublic, harnesses });
+  const usable = (n) => runs(findBin({ ...harnesses[n], name: n }));
+  const reviewer = pickReviewer({ author, isPublic, harnesses, usable });
   if (!reviewer) fail(`no reviewer harness qualifies (author ${author.harness}:${author.model}, public ${isPublic})`);
   const h = harnesses[reviewer.harness];
   const bin = findBin({ ...h, name: reviewer.harness });

@@ -326,8 +326,10 @@ export function findBin(h, exists = existsSync) {
       continue;
     }
     for (const dir of (process.env.PATH ?? '').split(':')) {
+      // cmux puts shims for agents it knows on the PATH; a shim is not the agent (factory#179).
+      if (!dir || /cmux-cli-shims/.test(dir)) continue;
       const p = join(dir, b);
-      if (dir && exists(p)) return { path: p, found: true };
+      if (exists(p)) return { path: p, found: true };
     }
     return { path: b, found: false };
   }

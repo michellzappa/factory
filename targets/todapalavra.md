@@ -3,11 +3,11 @@
 Follow [../standards/factory.md](../standards/factory.md). This file holds
 only the slots and what is different for Toda Palavra.
 
-**Status: ready to run, not scheduled.** mz made Toda Palavra a target on
+**Status: scheduled** (2026-12-09). mz made Toda Palavra a target on
 2026-12-07. Labels, GitHub milestones, `docs/MILESTONES.md`, `features.json`,
-`scripts/verify` and `changelog/updates/` exist. The schedule entry is off:
-no free slot of three hours exists between the enabled runs, so mz picks the
-time ([ops/schedule.json](../ops/schedule.json)).
+`scripts/verify` and `changelog/updates/` exist. The run has the 12:00 slot
+on Thursdays ([ops/schedule.json](../ops/schedule.json)). It starts on its
+own only when the schedule is not paused.
 
 ## Trigger words
 

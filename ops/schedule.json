@@ -32,8 +32,8 @@
       "budgetTokens": 30000000,
       "harness": "claude",
       "cwd": "~/Dev/septena",
-      "enabled": false,
-      "note": "Off until mz disables the Claude app task factory-septena (05:30), so Septena never runs twice. Then set true."
+      "enabled": true,
+      "note": "On since 2026-12-09: the Claude app task factory-septena is retired, so the cron is the only scheduler."
     },
     {
       "target": "envisioning",
@@ -59,36 +59,36 @@
     },
     {
       "target": "starlings",
-      "time": "09:30",
-      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "time": "12:00",
+      "days": ["mon", "wed", "fri", "sun"],
       "budgetHours": 3,
       "budgetTokens": 50000000,
       "harness": "claude",
       "cwd": "~/Dev/Starlings",
-      "enabled": false,
-      "note": "Off: mz has not said whether the Starlings run comes back. mz set 09:30 (2026-12-06). It overlaps the Envisioning research loop (09:00 + 2 h + 1 h gap): move one of them before you enable it. The test refuses an overlap."
+      "enabled": true,
+      "note": "mz turned it on (2026-12-09). The 12:00 slot rotates: Starlings mon, wed, fri, sun; Cargo tue, sat; Toda Palavra thu. No free 3-hour daily slot is left once the 60-minute gaps count."
     },
     {
       "target": "cargo",
-      "time": "13:00",
-      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "time": "12:00",
+      "days": ["tue", "sat"],
       "budgetHours": 3,
       "budgetTokens": 40000000,
       "harness": "claude",
       "cwd": "~/Dev/House/cargo",
-      "enabled": false,
-      "note": "Off until mz picks a time. 13:00 is a placeholder in a free slot (no overlap with the enabled runs). Check that cwd exists on the mini before you enable it."
+      "enabled": true,
+      "note": "mz turned it on (2026-12-09). Shares the 12:00 slot with Starlings and Toda Palavra (see the Starlings note)."
     },
     {
       "target": "todapalavra",
       "time": "12:00",
-      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "days": ["thu"],
       "budgetHours": 3,
       "budgetTokens": 40000000,
       "harness": "claude",
       "cwd": "~/Dev/TodaPalavra/toda-palavra",
-      "enabled": false,
-      "note": "Off until mz picks a time. Every free 3-hour slot overlaps an enabled run once the 60-minute gap counts. 12:00 is a placeholder. Check that cwd exists on the mini before you enable it."
+      "enabled": true,
+      "note": "mz turned it on (2026-12-09). Shares the 12:00 slot with Starlings and Cargo (see the Starlings note). The checkout on mz-mini exists since 2026-12-09."
     },
     {
       "target": "dry",

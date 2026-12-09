@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { lineProblems, summarizeReviews } from '../tools/ledger.mjs';
 import { loadHarnesses } from '../tools/factory-cron.mjs';
-import { commentBody, ledgerLine, MARK, packet, parseVerdict, pickReviewer, reviewArgs, roundOf } from '../tools/review.mjs';
+import { commentBody, ledgerLine, MARK, packet, parseVerdict, pickReviewer, reviewArgs, roundOf, runs } from '../tools/review.mjs';
 
 const harnesses = loadHarnesses();
 
@@ -72,4 +72,18 @@ test('ledger: a review line is valid, a bad one is refused, the summary counts r
   assert.equal(rows[0].reviews, 2);
   assert.equal(rows[0].failRound1, 1);
   assert.equal(rows[0].findingsPerFail, 2);
+});
+
+test('pickReviewer: a harness that does not run on this machine is skipped (factory#179)', () => {
+  const author = { harness: 'claude', model: harnesses.claude.tiers.standard };
+  const r = pickReviewer({ author, isPublic: true, harnesses, usable: (n) => n !== 'pi' });
+  assert.equal(r.harness, 'claude');
+  assert.equal(r.tier, 'deep');
+  assert.equal(pickReviewer({ author, isPublic: true, harnesses, usable: () => false }), null);
+});
+
+test('runs: a missing binary or a shim that exits non-zero does not count', () => {
+  assert.equal(runs({ found: false, path: 'x' }), false);
+  assert.equal(runs({ found: true, path: 'x' }, () => ({ status: 127 })), false);
+  assert.equal(runs({ found: true, path: 'x' }, () => ({ status: 0 })), true);
 });
