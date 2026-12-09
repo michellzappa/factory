@@ -82,6 +82,20 @@ surface only renders it.
   vectors that every port runs.
 - A surface may add an action only that surface can run. It passes it to the
   shared menu as a supplied item. It never names a shared action itself.
+- Companion surfaces read the same source. A watch app, a widget, a
+  complication, an extension and a desk device take list names, icons,
+  order, empty states and action words from the source, never from their
+  own literals. The companion only binds source IDs to its own routes and
+  verbs. When a companion cannot compile the source, its host app or the
+  server sends it the values.
+- A setting that changes what a companion shows is marked for that surface
+  in the source (Septena: `watchos` in a key's `platforms` in
+  `registry/settings.json`). The host app sends every marked setting in one
+  payload, and sends it again when a value changes. Never wire one setting
+  at a time: the next setting then gets forgotten.
+- The reader check of a generated source scans the sources of every
+  surface, companions included. A companion that is not scanned drifts
+  without a failing check.
 - Put a new generic helper in the house homes of
   [docs/shared-code.md](../docs/shared-code.md) before you write a copy in an
   app.
