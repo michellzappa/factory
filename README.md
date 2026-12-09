@@ -40,6 +40,7 @@ which app does it best, and the order we turn them into standards.
 | [every-platform](standards/every-platform.md) | A change ships on every surface in one pass: name the surfaces, one PR or linked PRs, shared logic once, the parity gate, a new-app checklist. |
 | [haptics](standards/haptics.md) | Mobile haptics carry meaning: one vocabulary of events, modern APIs, when to play and when not, the check. |
 | [factory](standards/factory.md) | The factory run: issues, milestones, work, merge, report. |
+| [intake](standards/intake.md) | Every place work arrives ends in one tracker: the sources per target, stray issues on code repos, outside authors, security reports, closing the loop. |
 | [minis](standards/minis.md) | Interactive in-app mockups on the sites: data, script, checks, captures. |
 | [alerts](standards/alerts.md) | Which failures warn mz, how often, and what a warning says. |
 | [versioning](standards/versioning.md) | One version file, the build number, the release cut, tags. |

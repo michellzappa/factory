@@ -121,9 +121,18 @@ Do standard §5 step 5 before new work:
   `michellzappa`, or the workspace when you have the connector): write the
   answer into the body, swap `needs-decision` for `ready-for-agent`.
 
-## 7. Triage
+## 7. Intake and triage
 
-Take the issues in `triage` with `take: true` (at most 5). Do standard §6
+First the intake ([standards/intake.md](standards/intake.md)):
+
+- `intake.stray`: move each stray issue to the tracker (intake §3).
+- `intake.security`: queue one question per report, details stay private
+  (intake §4, rule 6).
+- Each source in `intake.sources` with `by: "run"`: read up to 5 new items
+  and do intake §4 for each. A source the harness cannot read (no connector):
+  skip it and put it first in the report.
+
+Then take the issues in `triage` with `take: true` (at most 5). Do standard §6
 for each, on the `deep` tier: close as fixed, rewrite as a ready spec with
 one `model:*` label, queue a question (step 9), or label `ready-for-human`.
 Give each one a milestone with the comment

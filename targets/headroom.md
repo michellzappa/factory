@@ -84,7 +84,21 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     "hours": 3,
     "tracks": 1,
     "tokens": 40000000
-  }
+  },
+  "intake": [
+    {
+      "source": "file",
+      "repo": "michellzappa/headroom",
+      "path": "docs/backlog.md",
+      "by": "run"
+    },
+    {
+      "source": "inbox",
+      "workspace": "hq",
+      "by": "planned",
+      "issue": "https://github.com/michellzappa/headroom/issues/49"
+    }
+  ]
 }
 ```
 
@@ -253,8 +267,7 @@ Default (6 issues or 3 hours). One track.
 
 ## Intake
 
-`docs/backlog.md`: triage turns an item into an issue only when it belongs
-to the active milestone. The rest stays in the file.
+Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. `docs/backlog.md`: only an item for the active milestone becomes an issue. The rest stays in the file.
 
 ## Never
 

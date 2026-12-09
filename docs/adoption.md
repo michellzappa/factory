@@ -22,7 +22,7 @@ Not every standard fits every app. The tier says which ones apply.
 ## 2. Service apps (targets today)
 
 <!-- adoption:start -->
-Generated 2026-12-08 by `node tools/adoption.mjs --write`. A link is an open adoption issue: the gap. "done" means the adoption issue is closed. "—" means no adoption issue: the app follows the standard, or the standard does not apply.
+Generated 2026-12-09 by `node tools/adoption.mjs --write`. A link is an open adoption issue: the gap. "done" means the adoption issue is closed. "—" means no adoption issue: the app follows the standard, or the standard does not apply.
 
 | Standard | Starlings | Septena | Bipe | Headroom | Envisioning | Cargo | Toda Palavra | Dry |
 |---|---|---|---|---|---|---|---|---|
@@ -36,6 +36,7 @@ Generated 2026-12-08 by `node tools/adoption.mjs --write`. A link is an open ado
 | gates | [#1435](https://github.com/envisioning/starlings/issues/1435) | [site#227](https://github.com/septena/site/issues/227) | [#1631](https://github.com/bipe-chat/bipe/issues/1631) | [#48](https://github.com/michellzappa/headroom/issues/48) | [#128](https://github.com/envisioning/envisioning.com/issues/128) | — | [#171](https://github.com/michellzappa/toda-palavra/issues/171) | — |
 | haptics | [#1475](https://github.com/envisioning/starlings/issues/1475) | [#1446](https://github.com/septena/septena/issues/1446) | [#1666](https://github.com/bipe-chat/bipe/issues/1666) | [#70](https://github.com/michellzappa/headroom/issues/70) | — | done ([#443](https://github.com/michellzappa/cargo/issues/443)) | — | — |
 | house | [#1442](https://github.com/envisioning/starlings/issues/1442) | [#1203](https://github.com/septena/septena/issues/1203) | [#1639](https://github.com/bipe-chat/bipe/issues/1639) | [#57](https://github.com/michellzappa/headroom/issues/57) | — | — | [#180](https://github.com/michellzappa/toda-palavra/issues/180) | — |
+| intake | — | — | — | — | — | — | — | — |
 | minis | — | — | — | — | — | — | — | — |
 | operations | [#1439](https://github.com/envisioning/starlings/issues/1439) | [#1193](https://github.com/septena/septena/issues/1193) | [#1635](https://github.com/bipe-chat/bipe/issues/1635) | [#51](https://github.com/michellzappa/headroom/issues/51) | [#131](https://github.com/envisioning/envisioning.com/issues/131) | — | [#178](https://github.com/michellzappa/toda-palavra/issues/178) | — |
 | privacy | [#1441](https://github.com/envisioning/starlings/issues/1441) | [#1201](https://github.com/septena/septena/issues/1201) | [#1638](https://github.com/bipe-chat/bipe/issues/1638) | [#56](https://github.com/michellzappa/headroom/issues/56) | — | — | [#179](https://github.com/michellzappa/toda-palavra/issues/179) | — |
@@ -50,9 +51,9 @@ Open security issues (each target's security label):
 
 | App | Open | List |
 |---|---|---|
-| Starlings | 51 | [envisioning/starlings](https://github.com/envisioning/starlings/issues?q=is%3Aissue+is%3Aopen+label%3Aarea%3Asecurity) |
+| Starlings | 52 | [envisioning/starlings](https://github.com/envisioning/starlings/issues?q=is%3Aissue+is%3Aopen+label%3Aarea%3Asecurity) |
 | Septena | 0 | [septena/septena](https://github.com/septena/septena/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity), [septena/site](https://github.com/septena/site/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
-| Bipe | 176 | [bipe-chat/bipe](https://github.com/bipe-chat/bipe/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
+| Bipe | 178 | [bipe-chat/bipe](https://github.com/bipe-chat/bipe/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
 | Headroom | 0 | [michellzappa/headroom](https://github.com/michellzappa/headroom/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
 | Envisioning | 0 | [envisioning/envisioning.com](https://github.com/envisioning/envisioning.com/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity), [envisioning/vox-silici](https://github.com/envisioning/vox-silici/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
 | Cargo | 0 | [michellzappa/cargo](https://github.com/michellzappa/cargo/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |

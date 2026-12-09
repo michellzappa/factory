@@ -245,7 +245,10 @@ has no open issues. It comes before any other work in the run.
    - Answered questions (mz's comment on the issue, or an answer in the
      workspace): update the issue (§3, step 3).
      A target that keeps ADRs writes the decision as an ADR first.
-6. Run the changelog staleness check
+6. Intake ([intake.md](intake.md)): move stray issues, read each source
+   that the target's `intake` field gives to the run. Intake files issues;
+   triage (§6) makes them ready.
+7. Run the changelog staleness check
    (`node vendor/factory/changelog.mjs --behind`, [changelog.md](changelog.md) §4.4).
 
 ## 6. Triage
@@ -566,8 +569,10 @@ or skipped step first.
 5. **Didn't do:** each skipped or blocked item and why.
 6. **Defaults chosen:** one line each, so mz can overrule.
 7. **Questions queued:** how many, about what.
-8. **Triaged:** how many became ready, got a milestone, were closed as fixed.
-9. **Changelog:** updates written; commits still without an update.
+8. **Intake:** per source, new, filed, linked and skipped items
+   ([intake.md](intake.md) §7).
+9. **Triaged:** how many became ready, got a milestone, were closed as fixed.
+10. **Changelog:** updates written; commits still without an update.
 
 Nothing workable: one line that says so and why ("ready queue empty, 4
 questions wait on you, 2 PRs wait on CI").
@@ -623,6 +628,7 @@ standard. Every playbook has every section, in that order.
 | `workspace` | The Starlings workspace slug (`<slug>.starlings.work`) for the report and mirrored questions. |
 | `report` | `channel: "workspace"` and the `fallback` file (§10, §13). |
 | `modelFloor` | The lowest tier for `code` and for `docs`. The Model floor section adds the cases that need `deep`. |
+| `intake` | The sources that are not GitHub, each `{ source, by, ... }` ([intake.md](intake.md) §2, §5). Empty when GitHub is the only source. |
 | `budget` | `issues`, `hours`, `tracks`, `tokens` (the token total of one run). `budgetHours` and `budgetTokens` in `ops/schedule.json` must be the same as `hours` and `tokens`. |
 | `deployCheck` | `null` when no repo of the target has a health route that reports its commit. Else `{ checks: [{ repo, url, commit }], tries?, delaySeconds? }`: `url` is an https health route, `commit` is the JSON field (a dot path) that holds the live commit. `tools/deploy-check.mjs` reads it (§9, Deploy check). A repo with no check cannot merge a `medium` PR. |
 | `riskPaths` | Rules `{ match, why, repo? }`. A changed path that matches `match` (a regular expression, case ignored) makes a PR `high` (§9, Risk). Fill it from the Model floor section's `model:deep` list. `repo` limits a rule to one repo. |

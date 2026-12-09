@@ -2,6 +2,9 @@
 // §7). The run's first model turn reads this JSON instead of making many `gh`
 // calls and sorting the queue itself.
 //
+// It also lists the GitHub intake (standards/intake.md §3): stray issues on
+// code repos, outside authors, private vulnerability reports.
+//
 // Usage: node tools/factory-state.mjs <target>                    the state as JSON
 //        node tools/factory-state.mjs <target> --report-skeleton  the §10 report headings with counts
 //        node tools/factory-state.mjs <target> --save <file>      also write the raw GitHub data
@@ -38,6 +41,7 @@ export function readTarget(markdown, name = 'target') {
     first: [],
     branchPrefix: 'factory/',
     toolchains: DEFAULT_TOOLCHAINS,
+    intake: [],
     ...t,
     labels: { 'needs-decision': 'needs-decision', 'ready-for-human': 'ready-for-human', security: 'security', workflow: [], ...t.labels },
   };
@@ -86,6 +90,10 @@ export function toolchain(issue, patterns = DEFAULT_TOOLCHAINS) {
   return 'node';
 }
 
+/** Author associations of people who may file work. Anyone else is outside (intake §4). */
+const INSIDE = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
+export const isOutside = (association, authorType) => Boolean(association) && authorType !== 'Bot' && !INSIDE.has(association);
+
 /** Flattens the raw GraphQL pages of one repo into plain issues, PRs, milestones. */
 export function flatten(raw) {
   const issues = new Map();
@@ -106,6 +114,8 @@ export function flatten(raw) {
           labels: i.labels.nodes.map((l) => l.name),
           assignees: i.assignees.totalCount,
           blockedBy: i.issueDependenciesSummary?.blockedBy ?? 0,
+          author: i.author?.login ?? null,
+          outside: isOutside(i.authorAssociation, i.author?.__typename),
         });
       }
       for (const p of r.pullRequests?.nodes ?? []) {
@@ -116,12 +126,17 @@ export function flatten(raw) {
       }
     }
   }
-  return { issues: [...issues.values()], prs: [...prs.values()], milestones: [...milestones.values()], doc };
+  const advisories = (raw.advisories ?? []).map((a) => ({ repo: a.repo, id: a.ghsa_id, url: a.html_url, createdAt: a.created_at }));
+  return { issues: [...issues.values()], prs: [...prs.values()], milestones: [...milestones.values()], doc, advisories };
 }
 
 /** The state of one target: pure, so tests run on fixture JSON. */
 export function plan(target, raw, now = new Date()) {
-  const { issues, prs, milestones, doc } = flatten({ ...raw, tracker: target.tracker });
+  const flat = flatten({ ...raw, tracker: target.tracker });
+  const { prs, milestones, doc, advisories } = flat;
+  // Issues on a code repo are stray: the intake moves them to the tracker (intake §3).
+  const issues = flat.issues.filter((i) => target.issueRepos.includes(i.repo));
+  const strayIssues = flat.issues.filter((i) => !target.issueRepos.includes(i.repo));
   const L = target.labels;
   const workflow = new Set(['ready-for-agent', L['needs-decision'], L['ready-for-human'], 'blocked', 'wontfix', ...L.workflow]);
   const t = now.getTime();
@@ -150,6 +165,7 @@ export function plan(target, raw, now = new Date()) {
   const short = (i) => ({
     repo: i.repo, number: i.number, title: i.title, url: i.url, milestone: i.milestone,
     labels: i.labels, createdAt: i.createdAt, updatedAt: i.updatedAt,
+    ...(i.outside ? { outside: true, author: i.author } : {}),
   });
 
   // §7 candidates.
@@ -188,6 +204,14 @@ export function plan(target, raw, now = new Date()) {
   const staleBuilding = issues.filter((i) => i.labels.includes('agent:building') && age(i.updatedAt) >= 24).map(short);
   const factoryPRs = prs.filter((p) => p.branch.startsWith(target.branchPrefix)).sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
 
+  const stray = strayIssues.map(short).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const intake = {
+    sources: target.intake.map((x) => ({ ...x, by: x.by ?? 'run' })),
+    stray,
+    outside: triage.filter((i) => i.outside).length,
+    security: advisories,
+  };
+
   return {
     target: target.name,
     tracker: target.tracker,
@@ -205,6 +229,7 @@ export function plan(target, raw, now = new Date()) {
     recent,
     triage,
     mzList,
+    intake,
     counts: {
       open: issues.length,
       candidates: candidates.length,
@@ -215,6 +240,8 @@ export function plan(target, raw, now = new Date()) {
       review: review.length,
       staleBuilding: staleBuilding.length,
       failed: failed.length,
+      stray: stray.length,
+      security: advisories.length,
     },
   };
 }
@@ -235,10 +262,14 @@ export function reportSkeleton(state) {
   lines.push('## Didn\'t do', '', `${c.candidates} candidates at the start, ${c.recent} held back (a person touched them in the last 2 hours), ${c.staleBuilding} stale agent:building claims.`, '');
   lines.push('## Defaults chosen', '', '');
   lines.push('## Questions queued', '', '');
+  const runs = state.intake.sources.filter((x) => x.by === 'run').map((x) => x.source);
+  lines.push('## Intake', '', `${c.stray} stray issues on code repos, ${state.intake.outside} untriaged from outside, ${c.security} private security reports. Sources this run reads: ${runs.length ? runs.join(', ') : 'GitHub only'}.`, '');
   lines.push('## Triaged', '', `${c.triage} untriaged at the start; this run takes up to 5.`, '');
   lines.push('## Changelog', '', '');
   return lines.join('\n');
 }
+
+const ISSUE_FIELDS = 'number title url createdAt updatedAt authorAssociation author { login __typename } milestone { title } labels(first: 30) { nodes { name } } assignees { totalCount } issueDependenciesSummary { blockedBy }';
 
 const ISSUES_QUERY = `query($owner: String!, $name: String!, $doc: String!, $endCursor: String) {
   repository(owner: $owner, name: $name) {
@@ -247,13 +278,15 @@ const ISSUES_QUERY = `query($owner: String!, $name: String!, $doc: String!, $end
     pullRequests(first: 100, states: OPEN) { nodes { number title url headRefName isDraft updatedAt commits(last: 1) { nodes { commit { statusCheckRollup { state } } } } } }
     issues(first: 100, states: OPEN, after: $endCursor) {
       pageInfo { hasNextPage endCursor }
-      nodes { number title url createdAt updatedAt milestone { title } labels(first: 30) { nodes { name } } assignees { totalCount } issueDependenciesSummary { blockedBy } }
+      nodes { ${ISSUE_FIELDS} }
     }
   }
 }`;
 
+// A code repo: its open PRs, and its open issues, which are stray (intake §3).
 const PRS_QUERY = `query($owner: String!, $name: String!, $endCursor: String) {
   repository(owner: $owner, name: $name) {
+    issues(first: 100, states: OPEN) { nodes { ${ISSUE_FIELDS} } }
     pullRequests(first: 100, states: OPEN, after: $endCursor) {
       pageInfo { hasNextPage endCursor }
       nodes { number title url headRefName isDraft updatedAt commits(last: 1) { nodes { commit { statusCheckRollup { state } } } } }
@@ -278,7 +311,17 @@ export function fetchRaw(target) {
   for (const repo of target.codeRepos.filter((r) => !target.issueRepos.includes(r))) {
     repos.push({ repo, pages: graphql(repo, PRS_QUERY, {}) });
   }
-  return { repos };
+  return { repos, advisories: [...new Set([...target.issueRepos, ...target.codeRepos])].flatMap(advisoriesOf) };
+}
+
+/** Private vulnerability reports that wait for triage. Needs admin; a repo that refuses gives none. */
+function advisoriesOf(repo) {
+  try {
+    const out = execFileSync('gh', ['api', `repos/${repo}/security-advisories?state=triage&per_page=100`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    return JSON.parse(out).map((a) => ({ repo, ghsa_id: a.ghsa_id, html_url: a.html_url, created_at: a.created_at }));
+  } catch {
+    return [];
+  }
 }
 
 function main(argv) {

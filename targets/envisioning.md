@@ -129,7 +129,15 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     "hours": 2,
     "tracks": 1,
     "tokens": 30000000
-  }
+  },
+  "intake": [
+    {
+      "source": "tasks",
+      "system": "septena",
+      "area": "envisioning",
+      "by": "run"
+    }
+  ]
 }
 ```
 
@@ -373,11 +381,7 @@ Workspace `envisioning`. Fallback: the file in the block (standard §13).
 
 ## Intake
 
-Septena tasks in area `envisioning`, up to 5 per run besides the issues,
-with the same rules as the Septena target's Intake (the septena-tasks
-connector; never complete a task). A task about the site, the MCP or a
-public research surface becomes an envisioning.com issue. Sales, lead and
-strategy tasks stay in Septena: skip them.
+Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. A task about the site, the MCP or a public research surface becomes an envisioning.com issue. Sales, lead and strategy tasks stay in Septena: skip them.
 
 ### Vox Silici
 

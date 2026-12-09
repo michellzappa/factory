@@ -48,8 +48,12 @@ test('plan: active milestone, §7 order, skips and carry-over', () => {
   // gated issues are out.
   assert.deepEqual(nums(s.candidates), ['#12', '#11', '#13', '#10', 'site#3', '#21', '#22', '#19']);
   assert.deepEqual(nums(s.recent), ['#17']);
-  assert.deepEqual(nums(s.triage), ['#23', '#24']);
+  assert.deepEqual(nums(s.triage), ['#23', '#28', '#29', '#24']);
   assert.ok(s.triage.every((i) => i.take));
+  assert.deepEqual(s.triage.filter((i) => i.outside).map((i) => i.author), ['stranger']);
+  assert.deepEqual(nums(s.intake.stray), ['lib#5']);
+  assert.equal(s.intake.outside, 1);
+  assert.deepEqual(s.intake.security, [{ repo: 'o/site', id: 'GHSA-x', url: 'a1', createdAt: '2026-11-30T00:00:00Z' }]);
   assert.deepEqual(nums(s.mzList), ['#25']);
   assert.deepEqual(nums(s.carryOver.review), ['#26']);
   assert.deepEqual(nums(s.carryOver.staleBuilding), ['#14', '#27']);
@@ -64,7 +68,7 @@ test('plan: a track label goes first', () => {
 
 test('report skeleton has the §10 headings with counts', () => {
   const out = reportSkeleton(plan(target, raw, now));
-  for (const h of ['Failed or skipped', 'Milestone', 'Shipped', 'Test by hand', "Didn't do", 'Defaults chosen', 'Questions queued', 'Triaged', 'Changelog']) {
+  for (const h of ['Failed or skipped', 'Milestone', 'Shipped', 'Test by hand', "Didn't do", 'Defaults chosen', 'Questions queued', 'Intake', 'Triaged', 'Changelog']) {
     assert.match(out, new RegExp(`^## ${h}$`, 'm'));
   }
   assert.match(out, /Active: M1 Ship it\. Open 7, closed 2\. mz's list: 1\./);

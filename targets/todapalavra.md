@@ -91,7 +91,27 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     "hours": 3,
     "tracks": 1,
     "tokens": 40000000
-  }
+  },
+  "intake": [
+    {
+      "source": "file",
+      "repo": "michellzappa/toda-palavra",
+      "path": "docs/roadmap.md",
+      "by": "run"
+    },
+    {
+      "source": "file",
+      "repo": "michellzappa/toda-palavra",
+      "path": "docs/workplan.md",
+      "by": "run"
+    },
+    {
+      "source": "inbox",
+      "workspace": "todapalavra",
+      "by": "planned",
+      "issue": "https://github.com/michellzappa/toda-palavra/issues/116"
+    }
+  ]
 }
 ```
 
@@ -258,10 +278,7 @@ Default (6 issues or 3 hours). One track.
 
 ## Intake
 
-`docs/roadmap.md` and `docs/workplan.md` are plans, not issue lists. Triage
-turns an item into an issue only when it belongs to the active milestone.
-The `todapalavra` workspace holds ideas and partner work: the run does not
-triage it.
+Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. `docs/roadmap.md` and `docs/workplan.md` are plans, not issue lists: only an item for the active milestone becomes an issue, and the file keeps the item with the link. The `todapalavra` workspace holds ideas and partner work: the run does not read it.
 
 ## Never
 

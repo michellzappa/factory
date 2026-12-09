@@ -105,7 +105,21 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     "hours": 2,
     "tracks": 1,
     "tokens": 30000000
-  }
+  },
+  "intake": [
+    {
+      "source": "tasks",
+      "system": "septena",
+      "area": "septena",
+      "by": "run"
+    },
+    {
+      "source": "inbox",
+      "workspace": "septena",
+      "by": "planned",
+      "issue": "https://github.com/septena/septena/issues/1190"
+    }
+  ]
 }
 ```
 
@@ -298,9 +312,7 @@ Workspace `septena`. Fallback: the file in the block (standard §13).
 
 ## Intake
 
-Septena tasks in area `septena`, up to 5 per run besides the issues. Intake
-needs the septena-tasks connector (api.septena.app). A harness without it
-skips intake and says so in the report.
+Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. Septena tasks: up to 5 per run, with the septena-tasks connector. A harness without it skips them and says so in the report.
 
 - **Answered thread** with no linked issue: open the build ticket with mz's
   choice, attach the issue to the task as a GitHub-issue artifact, set the

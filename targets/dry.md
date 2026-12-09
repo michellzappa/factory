@@ -73,7 +73,8 @@ The block below is the machine-readable part of this section.
     "hours": 2,
     "tracks": 1,
     "tokens": 30000000
-  }
+  },
+  "intake": []
 }
 ```
 
@@ -195,9 +196,7 @@ Default per-run cap: 6 issues, 2 hours, 1 track, 30,000,000 tokens.
 
 ## Intake
 
-Turn confirmed bugs and scoped tasks into issues under `docs/MILESTONES.md`.
-Do not file unrequested features for speculative public accounts or external
-integrations without mz's approval.
+Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. None besides GitHub. Turn confirmed bugs and scoped tasks into issues under `docs/MILESTONES.md`. Do not file unrequested features for speculative public accounts or external integrations without mz's approval.
 
 ## Never
 
