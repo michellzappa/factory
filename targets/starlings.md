@@ -105,18 +105,27 @@ The block below is the machine-readable part of this section. `tools/factory-sta
       "workspace": "hq",
       "project": "Starlings",
       "by": "skill",
-      "skill": "starlings-tasks-triage"
+      "skill": "starlings-tasks-triage",
+      "auto": "mz-mini scheduled task starlings-tasks-triage-auto, hourly"
+    },
+    {
+      "source": "tasks",
+      "system": "septena",
+      "area": "r8p2",
+      "by": "run",
+      "why": "Septena area Starlings. Product tasks only: the Sovereign government pilot project is strategy, skip it."
+    },
+    {
+      "source": "screenshots",
+      "by": "skill",
+      "skill": "desktop-triage",
+      "auto": "mz-mini scheduled task desktop-triage-auto, hourly"
     },
     {
       "source": "inbox",
       "workspace": "hq",
       "by": "planned",
-      "issue": "https://github.com/envisioning/starlings/issues/1436"
-    },
-    {
-      "source": "screenshots",
-      "by": "skill",
-      "skill": "desktop-triage"
+      "issue": "https://github.com/envisioning/starlings/issues/1507"
     }
   ]
 }
@@ -285,7 +294,7 @@ run one gate at a time.
 
 ## Intake
 
-Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. The HQ `Starlings` project tasks go through the `starlings-tasks-triage` skill on its own schedule, and screenshots through `desktop-triage`. The support line (every app's inbox) is not readable by a run yet.
+Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. HQ `Starlings` project tasks go through the `starlings-tasks-triage` skill and screenshots through `desktop-triage`, both hourly on mz-mini. The run reads the Septena area Starlings. The support line (every app's inbox) is not readable by a run yet.
 
 ## Never
 

@@ -109,7 +109,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
       "source": "inbox",
       "workspace": "todapalavra",
       "by": "planned",
-      "issue": "https://github.com/michellzappa/toda-palavra/issues/116"
+      "issue": "https://github.com/envisioning/starlings/issues/1507"
     }
   ]
 }

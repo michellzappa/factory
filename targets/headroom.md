@@ -96,7 +96,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
       "source": "inbox",
       "workspace": "hq",
       "by": "planned",
-      "issue": "https://github.com/michellzappa/headroom/issues/49"
+      "issue": "https://github.com/envisioning/starlings/issues/1507"
     }
   ]
 }

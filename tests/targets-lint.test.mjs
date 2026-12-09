@@ -79,4 +79,7 @@ test('lintTarget: the intake field', () => {
   assert.match(lintTarget('headroom', swap([{ source: 'inbox', workspace: 'hq', by: 'planned' }])).join('\n'), /needs issue/);
   assert.match(lintTarget('headroom', swap([{ source: 'tasks', system: 'septena', by: 'run' }])).join('\n'), /tasks needs/);
   assert.match(lintTarget('headroom', swap([{ source: 'file', repo: 'a/b', path: 'x.md', by: 'run', color: 1 }])).join('\n'), /unknown key color/);
+  assert.match(lintTarget('headroom', swap([{ source: 'notes', by: 'planned', issue: 'https://github.com/a/b/issues/1' }])).join('\n'), /notes needs note/);
+  assert.match(lintTarget('headroom', swap([{ source: 'screenshots', by: 'run', auto: 'hourly' }])).join('\n'), /only with by skill/);
+  assert.deepEqual(lintTarget('headroom', swap([{ source: 'notes', note: 'Bugs', by: 'skill', skill: 'x', auto: 'mz-mini, hourly' }])), []);
 });
