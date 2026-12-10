@@ -123,7 +123,7 @@ export const FIELDS = {
   },
   budget: (v) => (isObj(v) && Number.isInteger(v.issues) && v.issues > 0 && v.hours > 0 && Number.isInteger(v.tracks) && v.tracks > 0 && Number.isInteger(v.tokens) && v.tokens > 0 ? null : 'must be { issues, hours, tracks, tokens }, each > 0'),
 };
-const OPTIONAL = new Set(['toolchains', 'skipMilestones']);
+const OPTIONAL = new Set(['toolchains', 'skipMilestones', 'mediumMerge']);
 
 /** Names that only one harness has. RUN.md and the standard speak of capabilities, not these. */
 export const BANNED = [
@@ -159,6 +159,10 @@ export function lintTarget(name, md) {
     if (e) p.push(`factory-target.${k}: ${e}`);
   }
   for (const k of Object.keys(t)) if (!(k in FIELDS) && !OPTIONAL.has(k)) p.push(`factory-target: unknown field ${k}`);
+  if ('mediumMerge' in t) {
+    const repos = new Set([...t.issueRepos ?? [], ...t.codeRepos ?? []]);
+    if (!Array.isArray(t.mediumMerge) || !t.mediumMerge.every((r) => repos.has(r))) p.push('factory-target: mediumMerge must list repos of the target');
+  }
   p.push(...banned(md));
   p.push(...handSteps(md));
   return p;

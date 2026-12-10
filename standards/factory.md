@@ -453,7 +453,7 @@ The score decides the merge:
 | Risk | Merge when |
 | --- | --- |
 | `low` | CI is green and the independent reviewer passes (RUN.md, factory#113). |
-| `medium` | CI is green, the reviewer passes, and the target's `deployCheck` (§11) lists the repo, so the post-deploy check with automatic revert (Deploy check, below) guards the merge. A repo with no deploy check: the PR waits for mz. Leave it open with `agent:review` and say so in the report. |
+| `medium` | CI is green, the reviewer passes, and the target's `deployCheck` (§11) lists the repo, so the post-deploy check with automatic revert (Deploy check, below) guards the merge. A repo with no deploy check: the PR waits for mz. Leave it open with `agent:review` and say so in the report. Exception: a repo in the target's `mediumMerge` (mz's decision, dated in the playbook) merges on green CI and a passing review; after the deploy the run requests the changed pages and reverts on an error. |
 | `high` | Never by the agent. Leave the PR open, label the issue `needs-decision`, and queue the question: the PR link, the score and its reasons. When mz answers yes on the issue, the next run merges the PR. |
 
 - Never lower a score by hand. A score that looks wrong is an issue on this
@@ -631,6 +631,7 @@ standard. Every playbook has every section, in that order.
 | `intake` | The sources that are not GitHub, each `{ source, by, ... }` ([intake.md](intake.md) §2, §5). Empty when GitHub is the only source. |
 | `budget` | `issues`, `hours`, `tracks`, `tokens` (the token total of one run). `budgetHours` and `budgetTokens` in `ops/schedule.json` must be the same as `hours` and `tokens`. |
 | `deployCheck` | `null` when no repo of the target has a health route that reports its commit. Else `{ checks: [{ repo, url, commit }], tries?, delaySeconds? }`: `url` is an https health route, `commit` is the JSON field (a dot path) that holds the live commit. `tools/deploy-check.mjs` reads it (§9, Deploy check). A repo with no check cannot merge a `medium` PR. |
+| `mediumMerge` | Optional. Repos whose `medium` PRs merge without a deploy check (§9, Risk). Only on mz's decision, dated in the playbook. |
 | `riskPaths` | Rules `{ match, why, repo? }`. A changed path that matches `match` (a regular expression, case ignored) makes a PR `high` (§9, Risk). Fill it from the Model floor section's `model:deep` list. `repo` limits a rule to one repo. |
 
 ## 12. Decisions
