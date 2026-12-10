@@ -91,11 +91,18 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     },
     {
       "repo": "septena/septena",
+      "match": "^registry/(plans|entitlements?|pricing)[^/]*\\.json$",
+      "why": "plans and prices in the registry"
+    },
+    {
+      "repo": "septena/septena",
       "match": "^registry/",
+      "level": "medium",
       "why": "registry changes that deploy"
     }
   ],
   "deployCheck": null,
+  "mediumMerge": ["septena/septena"],
   "modelFloor": {
     "code": "standard",
     "docs": "small"
@@ -216,6 +223,12 @@ pushes (2026-11-27).
 
 - Branch: `wt/factory-<N>-<slug>`. The repo allows no other branch prefix.
 - **Never `gh pr merge --auto`** here: it merges at once.
+- Risk (mz, 2026-12-10): a `registry/` change is `medium`; plans and prices
+  in the registry, auth and sign-in, and entitlements stay `high`.
+  `septena/septena` is in `mediumMerge`: a `medium` PR merges on green CI and
+  a passing review. The API has no health route that reports its commit, so
+  after a merge that deploys the Worker, check that the Deploy job passed and
+  that https://api.septena.app/health answers; revert on a failure.
 - Site: the same, with its own `Fixes septena/site#N`.
 
 ## Deploy and release
@@ -308,7 +321,7 @@ Workspace `septena`. Fallback: the file in the block (standard §13).
 - App code (Swift, Android, web): `model:standard` at least. `core/` (Rust,
   CI is the only gate): `model:standard` at least.
 - `model:deep`: `backend/` migrations, auth and sign-in, entitlements and
-  paid sync, `registry/` changes that deploy, and any change to both repos.
+  paid sync, plans and prices in the registry, and any change to both repos.
 - `model:small` allowed for docs and for site copy and pages.
 
 ## Intake
