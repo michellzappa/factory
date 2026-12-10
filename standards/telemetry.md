@@ -192,6 +192,11 @@ and `research:trending` in `envisioning/core`, `docs/research-loop/LOOP.md`,
 - Anything public shows only relative indexes, such as a rank or a trend
   score. Never a raw count or a raw query.
 - The read path has no write access to the analytics service.
+- An agent that wants a site's numbers asks the one reader that holds the
+  keys, never the keys. Across brands that reader is Murmur's
+  `get_property_performance` (web, Search Console and store numbers per
+  project, 7d and 30d). A property it does not cover gets its keys added to
+  Murmur, not a second reader. [En] [Se]
 
 ## 10. Docs agree
 
