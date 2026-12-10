@@ -1,21 +1,33 @@
-// The factory scheduler (standards/factory.md §12.20, §13.4). One LaunchAgent
-// on mz-mini (`work.mz.factory-cron`) calls this file every 15 minutes. It
+// The factory scheduler (standards/factory.md §12.20, §13.4). A timer on each
+// factory machine calls this file every 15 minutes: a LaunchAgent
+// (`work.mz.factory-cron`) on mz-mini, a crontab line on a Linux machine. It
 // pulls ~/Dev/factory, reads ops/schedule.json, and starts the run that is
-// due: the run's harness (ops/harnesses.json) headless, with a prompt that
-// says "read RUN.md, target X".
+// due on this machine: the run's harness (ops/harnesses.json) headless, with
+// a prompt that says "read RUN.md, target X".
 //
 // Usage: node tools/factory-cron.mjs              one tick: start the due run, if any, and wait for it
 //        node tools/factory-cron.mjs --status     each run: schedule, last start, last outcome, next due
 //        node tools/factory-cron.mjs --check      validate ops/schedule.json (exit 1 on a problem)
 //        node tools/factory-cron.mjs --run <id>   start run <id> now (takes the lock, ignores the clock)
 //        node tools/factory-cron.mjs --dry-run [--harness <h>|all]   print the command of each run; start nothing
-//        node tools/factory-cron.mjs --install    write the LaunchAgent plist and load it (idempotent)
+//        node tools/factory-cron.mjs --install    macOS: write the LaunchAgent plist and load it;
+//                                                 Linux: write the crontab line (needs FACTORY_HOST). Idempotent.
 //        node tools/factory-cron.mjs --pause      stop starting runs on this machine (a local flag)
 //        node tools/factory-cron.mjs --resume     remove the local flag
 //
+// Machines. A run with `host` starts only on the machine with that name. A
+// run without `host` starts only on the default machine: a machine without
+// FACTORY_HOST in its environment (mz-mini). The name of a machine is
+// FACTORY_HOST, else os.hostname(). Every other machine sets FACTORY_HOST
+// (the --install crontab line does), so it starts only the runs that name it.
+// Example: the cmux VM "cmux-envisioning" has the hostname "cmux", like every
+// cmux VM; its crontab sets FACTORY_HOST=cmux-envisioning.
+//
 // Two pause switches: `paused` in ops/schedule.json stops every machine
-// through git; --pause writes ~/.factory/cron/paused and stops only this
-// machine at once, without a dirty checkout that blocks the next pull.
+// through git, except the run ids in the optional `pauseExcept` list; --pause
+// writes ~/.factory/cron/paused and stops every run on this machine at once,
+// without a dirty checkout that blocks the next pull. `pauseExcept` does not
+// pass the local flag.
 //
 // The lock (~/.factory/cron/lock) allows one factory run at a time on the
 // machine. The scheduler never takes the build lock
@@ -38,7 +50,7 @@
 
 import { spawn, spawnSync } from 'node:child_process';
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, readSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { homedir, hostname } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readTarget } from './factory-state.mjs';
@@ -48,13 +60,26 @@ export const LABEL = 'work.mz.factory-cron';
 export const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 export const TIERS = ['small', 'standard', 'deep'];
 const WEEK = 7 * 1440;
-const RUN_KEYS = new Set(['target', 'job', 'time', 'days', 'budgetHours', 'budgetTokens', 'harness', 'tier', 'allowPrivate', 'cwd', 'enabled', 'note']);
+const RUN_KEYS = new Set(['target', 'job', 'time', 'days', 'budgetHours', 'budgetTokens', 'harness', 'tier', 'allowPrivate', 'cwd', 'host', 'enabled', 'note']);
 /** Runs that are not a factory run. Each names the file in the run's cwd that holds its procedure. */
 export const JOBS = { 'research-loop': { procedure: 'docs/research-loop/LOOP.md', section: 'The nightly run' } };
 
 /** The id of a run: the target, or `<target>:<job>` for a job run. */
 export const runId = (r) => (r.job ? `${r.target}:${r.job}` : r.target);
-const TOP_KEYS = new Set(['timezone', 'paused', 'gapMinutes', 'graceMinutes', 'runs']);
+const TOP_KEYS = new Set(['timezone', 'paused', 'pauseExcept', 'gapMinutes', 'graceMinutes', 'runs']);
+
+/** This machine: { name, named }. `named` is true when FACTORY_HOST sets the name. */
+export function machine(env = process.env) {
+  return env.FACTORY_HOST ? { name: env.FACTORY_HOST, named: true } : { name: hostname(), named: false };
+}
+/** The default machine (mz-mini): no FACTORY_HOST. */
+export const DEFAULT_MACHINE = { name: '', named: false };
+
+/** Whether a run starts on a machine: its `host`, or the default machine for a run without one. */
+export const runsOn = (run, m) => (run.host ? run.host === m.name : !m.named);
+
+/** Whether the git pause stops a run: `paused`, unless `pauseExcept` lists the run. */
+export const pausedFor = (schedule, run) => schedule.paused === true && !(schedule.pauseExcept ?? []).includes(runId(run));
 
 export const home = () => process.env.FACTORY_CRON_HOME || join(homedir(), '.factory', 'cron');
 const expand = (p) => (p.startsWith('~/') ? join(homedir(), p.slice(2)) : p);
@@ -80,6 +105,9 @@ export function validate(s, targets, harnesses = loadHarnesses(), isPublic = () 
   }
   if (typeof s.timezone !== 'string') p.push('timezone must be an IANA zone');
   if (typeof s.paused !== 'boolean') p.push('paused must be true or false');
+  const except = s.pauseExcept;
+  if (except != null && (!Array.isArray(except) || except.some((x) => typeof x !== 'string') || new Set(except).size !== except.length))
+    p.push('pauseExcept must be a list of run ids without repeats');
   for (const k of ['gapMinutes', 'graceMinutes']) if (!Number.isInteger(s[k]) || s[k] < 0) p.push(`${k} must be a whole number >= 0`);
   if (!Array.isArray(s.runs) || s.runs.length === 0) return [...p, 'runs must be a list'];
   const seen = new Set();
@@ -106,9 +134,12 @@ export function validate(s, targets, harnesses = loadHarnesses(), isPublic = () 
         p.push(`${at}: harness ${r.harness} sends code to ${h.provider}, and ${r.target} has private repos; only a target with public: true may run on it`);
     }
     if (typeof r.cwd !== 'string' || !/^(~\/|\/)/.test(r.cwd)) p.push(`${at}: cwd must be an absolute or ~/ path`);
+    if (r.host != null && (typeof r.host !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(r.host)))
+      p.push(`${at}: host must be a machine name (letters, digits, . _ -), the FACTORY_HOST of that machine`);
     if (typeof r.enabled !== 'boolean') p.push(`${at}: enabled must be true or false`);
     if (r.note != null && typeof r.note !== 'string') p.push(`${at}: note must be text`);
   }
+  if (Array.isArray(except)) for (const x of except) if (!seen.has(x)) p.push(`pauseExcept: no run ${x}`);
   if (p.length === 0) p.push(...overlaps(s));
   return p;
 }
@@ -122,13 +153,14 @@ export function windows(run, gapMinutes) {
   });
 }
 
-/** One line per pair of enabled runs whose windows overlap (wrapping the week). */
+/** One line per pair of enabled runs on the same machine whose windows overlap (wrapping the week). */
 export function overlaps(s) {
   const on = s.runs.filter((r) => r.enabled);
   const out = [];
   for (let i = 0; i < on.length; i++)
     for (let j = i + 1; j < on.length; j++) {
       const a = on[i], b = on[j];
+      if ((a.host ?? '') !== (b.host ?? '')) continue;
       const hit = windows(a, s.gapMinutes).some(([a0, a1]) =>
         windows(b, s.gapMinutes).some(([b0, b1]) => [-WEEK, 0, WEEK].some((w) => a0 < b1 + w && b0 + w < a1)));
       if (hit) out.push(`${runId(a)} ${a.time} (${a.budgetHours} h + ${s.gapMinutes} min gap) overlaps ${runId(b)} ${b.time}`);
@@ -202,17 +234,18 @@ export function nextSlot(run, now) {
 /**
  * What this tick does. Pure: no clock, no files.
  * Returns { paused, start: { run, slot } | null, missed: [{ target, slot, lateness }] }.
+ * Only enabled runs of this machine (`runsOn`) that the git pause does not
+ * stop (`pausedFor`) count. The local flag stops every run.
  * A slot is due when it started at most graceMinutes ago and the target has
  * no later slot in state. An older slot is missed. Slots before state.since
  * (the first tick) are neither: the scheduler does not report what ran
  * before it existed.
  */
-export function decide(schedule, state, now, { localPause = false } = {}) {
-  const paused = schedule.paused || localPause;
-  const res = { paused, start: null, missed: [] };
-  if (paused) return res;
+export function decide(schedule, state, now, { localPause = false, machine: m = DEFAULT_MACHINE } = {}) {
+  const live = localPause ? [] : schedule.runs.filter((r) => r.enabled && runsOn(r, m) && !pausedFor(schedule, r));
+  const res = { paused: localPause || (schedule.paused === true && live.length === 0), start: null, missed: [] };
   const due = [];
-  for (const run of schedule.runs.filter((r) => r.enabled)) {
+  for (const run of live) {
     const last = state.runs?.[runId(run)]?.lastSlot ?? '';
     for (const slot of startedSlots(run, now)) {
       if (slot.key <= last || (state.since && slot.key < state.since)) continue;
@@ -350,7 +383,8 @@ export function dryRun(schedule, harnesses, { harness = null, exists = existsSyn
       const bin = findBin({ ...h, name }, exists);
       const flags = [
         name === run.harness ? 'scheduled' : 'alternative',
-        run.enabled && !schedule.paused ? 'enabled' : schedule.paused ? 'paused' : 'disabled',
+        `host ${run.host ?? 'default'}`,
+        !run.enabled ? 'disabled' : pausedFor(schedule, run) ? 'paused' : 'enabled',
         h.verified ? 'verified' : 'NOT verified',
         bin.found ? '' : 'binary not on this machine',
         h.privateCode === false && !isPublic(run.target) ? `private target, ${h.provider} not allowed` : '',
@@ -506,10 +540,10 @@ async function tick(manualTarget) {
     if (!run) throw new Error(`no run ${manualTarget} in ops/schedule.json (an id is the target, or <target>:<job>)`);
     start = { run, slot: `${now.key} manual` };
   } else {
-    const d = decide(schedule, state, now, { localPause: existsSync(join(dir, 'paused')) });
+    const d = decide(schedule, state, now, { localPause: existsSync(join(dir, 'paused')), machine: machine() });
     for (const m of d.missed) {
       record(state, m.target, { lastSlot: m.slot, lastOutcome: 'missed', lastDetail: `${m.lateness} min late` });
-      event(state, { target: m.target, kind: 'missed', detail: `the mini was off or busy; ${m.lateness} min late, grace is ${schedule.graceMinutes}`, slot: m.slot });
+      event(state, { target: m.target, kind: 'missed', detail: `the machine was off or busy; ${m.lateness} min late, grace is ${schedule.graceMinutes}`, slot: m.slot });
     }
     writeState(dir, state);
     if (d.paused || !d.start) return;
@@ -536,6 +570,7 @@ export function statusRows(schedule, state, now) {
     const s = state.runs?.[runId(r)] ?? {};
     return {
       target: runId(r),
+      host: r.host ?? 'default',
       on: r.enabled ? 'on' : 'off',
       time: r.time,
       days: r.days.length === 7 ? 'daily' : r.days.join(','),
@@ -543,7 +578,7 @@ export function statusRows(schedule, state, now) {
       harness: `${r.harness}/${r.tier ?? 'standard'}`,
       lastStart: s.lastStart ? s.lastStart.slice(0, 16).replace('T', ' ') + 'Z' : '-',
       outcome: s.lastOutcome ? `${s.lastOutcome}${s.lastDetail ? ` (${s.lastDetail})` : ''}` : '-',
-      next: r.enabled && !schedule.paused ? nextSlot(r, now) ?? '-' : '-',
+      next: r.enabled && !pausedFor(schedule, r) ? nextSlot(r, now) ?? '-' : '-',
     };
   });
 }
@@ -555,14 +590,24 @@ function status() {
   const now = localParts(new Date(), schedule.timezone);
   const state = readState(dir);
   const localPause = existsSync(join(dir, 'paused'));
-  console.log(`now ${now.key} ${schedule.timezone}; schedule ${schedule.paused ? 'PAUSED in git' : 'active'}; this machine ${localPause ? 'PAUSED (--resume)' : 'active'}`);
+  const m = machine();
+  const except = schedule.pauseExcept?.length ? ` except ${schedule.pauseExcept.join(', ')}` : '';
+  console.log(`now ${now.key} ${schedule.timezone}; schedule ${schedule.paused ? `PAUSED in git${except}` : 'active'}; this machine ${localPause ? 'PAUSED (--resume)' : 'active'}`);
+  const mine = schedule.runs.filter((r) => runsOn(r, m)).map(runId);
+  console.log(`this machine: ${m.named ? `${m.name} (FACTORY_HOST)` : `${m.name} (hostname; default machine, no FACTORY_HOST)`}; its runs: ${mine.join(', ') || 'none'}`);
   if (problems.length) console.log(`schedule INVALID: ${problems.join('; ')}`);
   const h = lockHolder(join(dir, 'lock'));
   console.log(h ? `running: ${h.target ?? h.what} slot ${h.slot ?? '?'} pid ${h.pid} since ${h.startedAt ?? '?'}` : 'running: none');
-  const loaded = spawnSync('launchctl', ['print', `gui/${process.getuid?.()}/${LABEL}`], { encoding: 'utf8' }).status === 0;
-  console.log(`launchd ${LABEL}: ${loaded ? 'loaded' : 'NOT loaded (--install)'}`);
+  if (process.platform === 'linux') {
+    const tab = spawnSync('crontab', ['-l'], { encoding: 'utf8' });
+    const line = (tab.stdout ?? '').split('\n').find((l) => l.includes(`# ${LABEL}`));
+    console.log(`crontab ${LABEL}: ${line ? 'installed' : 'NOT installed (FACTORY_HOST=<name> --install)'}`);
+  } else {
+    const loaded = spawnSync('launchctl', ['print', `gui/${process.getuid?.()}/${LABEL}`], { encoding: 'utf8' }).status === 0;
+    console.log(`launchd ${LABEL}: ${loaded ? 'loaded' : 'NOT loaded (--install)'}`);
+  }
   const rows = statusRows(schedule, state, now);
-  const cols = ['target', 'on', 'time', 'days', 'budget', 'harness', 'lastStart', 'outcome', 'next'];
+  const cols = ['target', 'host', 'on', 'time', 'days', 'budget', 'harness', 'lastStart', 'outcome', 'next'];
   const w = cols.map((c) => Math.max(c.length, ...rows.map((r) => String(r[c]).length)));
   console.log(cols.map((c, i) => c.padEnd(w[i])).join('  '));
   for (const r of rows) console.log(cols.map((c, i) => String(r[c]).padEnd(w[i])).join('  '));
@@ -592,7 +637,41 @@ export function plist({ node, script, path, logFile }) {
 `;
 }
 
+/**
+ * The crontab line of a Linux factory machine: every 15 minutes, with the
+ * PATH and FACTORY_HOST that cron does not give. CMUX_CLAUDE_AUTH and
+ * CMUX_CODEX_AUTH pin a cmux VM to the user's own sign-in: the cmux "team"
+ * mode sends model calls through its CodeRouter gateway. Other machines
+ * ignore them. The trailing comment marks the line for --install and --status.
+ */
+export function cronLine({ node, script, path, host, logFile }) {
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(host ?? '')) throw new Error('a Linux factory machine needs FACTORY_HOST=<name> (the `host` of its runs)');
+  const env = [`PATH=${path}`, `FACTORY_HOST=${host}`, 'CMUX_CLAUDE_AUTH=own', 'CMUX_CODEX_AUTH=own'];
+  return `*/15 * * * * ${env.join(' ')} ${node} ${script} >> ${logFile} 2>&1 # ${LABEL}`;
+}
+
+function installCron() {
+  const dir = home();
+  mkdirSync(join(dir, 'logs'), { recursive: true });
+  const h = homedir();
+  const line = cronLine({
+    node: process.execPath,
+    script: join(ROOT, 'tools', 'factory-cron.mjs'),
+    path: `${h}/.local/bin:${dirname(process.execPath)}:/usr/local/bin:/usr/bin:/bin`,
+    host: process.env.FACTORY_HOST,
+    logFile: join(dir, 'cron.log'),
+  });
+  const old = spawnSync('crontab', ['-l'], { encoding: 'utf8' });
+  if (old.error) throw new Error(`no crontab command (${old.error.code}); install cron first (Debian: sudo apt-get install -y cron)`);
+  const keep = (old.status === 0 ? old.stdout : '').split('\n').filter((l) => l && !l.includes(`# ${LABEL}`));
+  if ((old.stdout ?? '').split('\n').includes(line)) return console.log(`${LABEL}: crontab line already installed`);
+  const r = spawnSync('crontab', ['-'], { input: [...keep, line, ''].join('\n'), encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`crontab failed: ${(r.stderr ?? '').trim()}`);
+  console.log(`${LABEL}: crontab line written (every 15 minutes):\n${line}`);
+}
+
 function install() {
+  if (process.platform === 'linux') return installCron();
   const dir = home();
   mkdirSync(join(dir, 'logs'), { recursive: true });
   const file = join(homedir(), 'Library', 'LaunchAgents', `${LABEL}.plist`);

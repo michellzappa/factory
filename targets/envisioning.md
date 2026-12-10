@@ -335,15 +335,35 @@ adoption issue.
 The research loop keeps the open radars current: refresh, judge, prune and
 extend, one batch a night. It is a job run, not a factory run
 (`standards/factory.md` §13, "Job runs"): `envisioning:research-loop` in
-`ops/schedule.json`, at 09:00 with a 2-hour budget, in the mini folder
-`~/Dev/.factory/envisioning-core`. The procedure, the scope registry and the
-write rules are in `docs/research-loop/LOOP.md` in `envisioning/core`.
+`ops/schedule.json`, every day at 09:00 with a 2-hour budget. The procedure,
+the scope registry and the write rules are in `docs/research-loop/LOOP.md` in
+`envisioning/core`.
+
+- **The machine** (mz, 2026-12-10). The run starts on the cmux cloud VM
+  `cmux-envisioning` (Linux x86_64, user `cmux`), not on the mini. Its
+  `host` in `ops/schedule.json` is `cmux-envisioning`. The VM's crontab line
+  sets `FACTORY_HOST=cmux-envisioning`, because the hostname of every cmux VM
+  is `cmux`. The run's folder is `~/Dev/.factory/envisioning-core` on the VM:
+  a detached worktree of `~/work/core-web`, with `.env` linked from there.
+- **The pause** (mz, 2026-12-10). `pauseExcept` in `ops/schedule.json` lists
+  this run, so it runs while `paused: true` stops every other run.
+- **Model use is subscription only** (mz, 2026-12-10). Every model call of
+  the run goes through `claude -p`, through Vox Silici (the claude, codex and
+  agy CLIs on mz's subscription logins), or through a key that a
+  subscription includes. Never a gateway (OpenRouter, Vercel AI Gateway, the
+  cmux CodeRouter "team" mode) and never a metered API key. The crontab line
+  sets `CMUX_CLAUDE_AUTH=own` and `CMUX_CODEX_AUTH=own`, so the cmux
+  launchers use mz's own sign-in and never CodeRouter.
+- **Known exception.** The www embeddings and graph scripts still call
+  metered keys: `OPENROUTER_API_KEY` and `OPENAI_API_KEY` in
+  `envisioning/envisioning.com` (`lib/cms/technology-connections.ts`,
+  `scripts/*embeddings*`). [envisioning.com#308](https://github.com/envisioning/envisioning.com/issues/308) tracks them. The loop must not
+  call them until that issue moves them to a subscription path.
 
 - Every loop write goes through the loop's one write path and is logged as
   a revision. A batch is undone with `pnpm research:revert <batch>`.
 - mz decided on 2026-12-05: writes are direct, with a weekly digest and a
   revert. Scope is the published hubs; client hubs stay out.
-- The model sessions run on mz's subscriptions on the mini. No API spend.
 - The run writes `~/Dev/factory-reports/research-loop-<YYYY-MM-DD>.md`.
 - The loop's issues are the "Research loop" milestone on
   `envisioning/envisioning.com`.

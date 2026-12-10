@@ -4,8 +4,8 @@ import { mkdtempSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  acquireLock, decide, dryRun, findBin, harnessArgs, loadHarnesses, loadSchedule, localParts, lockHolder, nextSlot, outcome, overlaps,
-  plist, prompt, releaseLock, startedSlots, statusRows, targetNames, validate,
+  acquireLock, cronLine, decide, dryRun, findBin, harnessArgs, loadHarnesses, loadSchedule, localParts, lockHolder, machine, nextSlot, outcome, overlaps,
+  pausedFor, plist, prompt, releaseLock, runsOn, startedSlots, statusRows, targetNames, validate,
 } from '../tools/factory-cron.mjs';
 
 const ALL = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -180,7 +180,7 @@ test('dryRun: one header and one command per run and harness; nothing runs', () 
   const lines = dryRun(sched([run(), run({ target: 'headroom', time: '21:00' })]), h, { harness: 'all', exists: () => true, isPublic: (t) => t === 'headroom' });
   assert.equal(lines.length, 2 * 2 * Object.keys(h).filter((k) => !k.startsWith('_')).length);
   assert.ok(lines.some((l) => /^bipe \[pi, tier standard = minimax\/MiniMax-M4\].*private target, minimax not allowed/.test(l)));
-  assert.ok(lines.some((l) => /^headroom \[pi.*\((alternative), enabled, verified\)$/.test(l)));
+  assert.ok(lines.some((l) => /^headroom \[pi.*\((alternative), host default, enabled, verified\)$/.test(l)));
   assert.ok(lines.some((l) => l.startsWith('  cd ~/Dev/Bipe && ') && l.includes("--model sonnet")));
   assert.ok(lines.some((l) => /codex.*NOT verified/.test(l)));
 });
@@ -222,4 +222,60 @@ test('findBin skips the cmux shim folder (factory#179)', () => {
     assert.equal(findBin({ name: 'zz', bin: ['pi'] }, seen).path, '/opt/bin/pi');
     assert.equal(findBin({ name: 'zz', bin: ['pi'] }, (p) => p.includes('cmux')).found, false);
   } finally { process.env.PATH = old; }
+});
+
+test('host: a run with host starts only on that machine; a run without host only on the default machine', () => {
+  const vm = { name: 'cmux-envisioning', named: true };
+  const mini = { name: 'Mini.local', named: false };
+  const job = run({ job: 'research-loop', time: '09:00', budgetHours: 2, host: 'cmux-envisioning' });
+  assert.equal(runsOn(job, vm), true);
+  assert.equal(runsOn(job, mini), false);
+  assert.equal(runsOn(run(), mini), true);
+  assert.equal(runsOn(run(), vm), false, 'a machine with FACTORY_HOST never starts a run without host');
+  assert.deepEqual(machine({ FACTORY_HOST: 'cmux-envisioning' }), vm);
+  assert.equal(machine({}).named, false);
+  const s = sched([run(), job]);
+  const now = at('2026-12-03', '09:10');
+  assert.equal(decide(s, { runs: {} }, now, { machine: vm }).start.run.job, 'research-loop');
+  assert.equal(decide(s, { runs: {} }, now, { machine: mini }).start, null);
+  // A run of another machine is never reported missed here.
+  assert.deepEqual(decide(s, { since: '2026-12-03 00:00', runs: {} }, at('2026-12-03', '23:00'), { machine: mini }).missed.map((m) => m.target), ['bipe']);
+  assert.deepEqual(decide(s, { since: '2026-12-03 00:00', runs: {} }, at('2026-12-03', '23:00'), { machine: vm }).missed.map((m) => m.target), ['bipe:research-loop']);
+  // Two machines never share a window, so runs on different machines may overlap.
+  assert.deepEqual(overlaps(sched([run(), { ...job, time: '02:00' }])), []);
+  assert.equal(overlaps(sched([run({ host: 'x' }), { ...job, time: '02:00', host: 'x' }])).length, 1);
+  assert.match(validate(sched([run({ host: 'bad host' })]), TARGETS)[0], /host must be a machine name/);
+  assert.match(validate(sched([run({ host: 3 })]), TARGETS)[0], /host must be a machine name/);
+});
+
+test('pauseExcept: the git pause stops every run but the listed ones; the local flag stops all', () => {
+  const vm = { name: 'cmux-envisioning', named: true };
+  const job = run({ job: 'research-loop', time: '09:00', budgetHours: 2, host: 'cmux-envisioning' });
+  const s = sched([run(), job], { paused: true, pauseExcept: ['bipe:research-loop'] });
+  assert.equal(pausedFor(s, run()), true);
+  assert.equal(pausedFor(s, job), false);
+  assert.equal(decide(s, { runs: {} }, at('2026-12-03', '09:10'), { machine: vm }).start.run.job, 'research-loop');
+  assert.equal(decide(s, { runs: {} }, at('2026-12-03', '01:10')).start, null, 'the default machine starts nothing');
+  assert.equal(decide(s, { runs: {} }, at('2026-12-03', '01:10')).paused, true);
+  assert.equal(decide(s, { runs: {} }, at('2026-12-03', '09:10'), { machine: vm, localPause: true }).start, null);
+  // pauseExcept means nothing while paused is false.
+  assert.equal(pausedFor(sched([run()], { pauseExcept: [] }), run()), false);
+  const rows = statusRows(s, {}, at('2026-12-03', '08:00'));
+  assert.deepEqual(rows.map((r) => [r.target, r.host, r.next]), [['bipe', 'default', '-'], ['bipe:research-loop', 'cmux-envisioning', '2026-12-03 09:00']]);
+  assert.deepEqual(validate(s, TARGETS), []);
+  assert.match(validate(sched([run()], { pauseExcept: ['nope'] }), TARGETS)[0], /pauseExcept: no run nope/);
+  assert.match(validate(sched([run()], { pauseExcept: 'bipe' }), TARGETS)[0], /pauseExcept must be a list/);
+});
+
+test('ops/schedule.json: while paused, only the research loop may start, and only on its VM', () => {
+  const s = loadSchedule();
+  const live = s.runs.filter((r) => r.enabled && !pausedFor(s, r));
+  if (s.paused) assert.deepEqual(live.map((r) => `${r.target}${r.job ? `:${r.job}` : ''}@${r.host ?? 'default'}`), ['envisioning:research-loop@cmux-envisioning']);
+});
+
+test('cronLine: every 15 minutes, PATH, FACTORY_HOST, own sign-in; refuses a machine without a name', () => {
+  const l = cronLine({ node: '/n/node', script: '/f/tools/factory-cron.mjs', path: '/a:/b', host: 'cmux-envisioning', logFile: '/h/cron.log' });
+  assert.equal(l, '*/15 * * * * PATH=/a:/b FACTORY_HOST=cmux-envisioning CMUX_CLAUDE_AUTH=own CMUX_CODEX_AUTH=own /n/node /f/tools/factory-cron.mjs >> /h/cron.log 2>&1 # work.mz.factory-cron');
+  assert.doesNotMatch(l, /%/, 'cron reads % as a newline');
+  assert.throws(() => cronLine({ node: '/n', script: '/s', path: '/p', host: undefined, logFile: '/l' }), /FACTORY_HOST/);
 });

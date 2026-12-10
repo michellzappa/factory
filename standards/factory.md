@@ -783,8 +783,16 @@ overhead"):
      `budgetHours`, `budgetTokens`, `harness` (a name in
      [`ops/harnesses.json`](../ops/harnesses.json)), `tier` (the
      orchestrator's tier, default `standard`), `cwd`, `enabled`, and the
-     optional `note`. The top level has `paused`,
-     `gapMinutes` and `graceMinutes`.
+     optional `host` and `note`. The top level has `paused`, the optional
+     `pauseExcept`, `gapMinutes` and `graceMinutes`.
+   - **Machines** (2026-12-10). A run with `host` starts only on the
+     machine with that name. A run without `host` starts only on the
+     default machine, the mini. The name of a machine is its
+     `FACTORY_HOST` environment variable, else its hostname. The mini has
+     no `FACTORY_HOST`. Every other factory machine sets one (its crontab
+     line does), so it never starts a run without `host`. The one run with
+     `host` is `envisioning:research-loop` on the cmux VM
+     `cmux-envisioning` (targets/envisioning.md).
    - **Job runs.** A run with `job` is not a factory run. It has its own
      prompt: "read the job's procedure file in `cwd` and do its steps"
      (`JOBS` in `tools/factory-cron.mjs`). Its id is `<target>:<job>`,
@@ -800,20 +808,27 @@ overhead"):
      tier (§10, Guardrails). `tools/targets-lint.mjs` refuses a harness
      without them.
    - **No overlap.** An enabled run starts at least `gapMinutes` (1 hour)
-     after the budget of the run before it ends, so two runs never share
-     the mini. `tests/factory-cron.test.mjs` refuses an overlap and an
+     after the budget of the run before it ends on the same machine, so two
+     runs never share a machine. Runs on different machines may overlap. `tests/factory-cron.test.mjs` refuses an overlap and an
      unknown target. A disabled run is not checked: move it to a free slot
      before you enable it.
-   - **The scheduler.** One LaunchAgent on the mini,
-     `work.mz.factory-cron`, calls `tools/factory-cron.mjs` every 15
-     minutes. It pulls `~/Dev/factory` (`--ff-only`), reads the file, and
+   - **The scheduler.** On each factory machine a timer calls
+     `tools/factory-cron.mjs` every 15 minutes: the LaunchAgent
+     `work.mz.factory-cron` on the mini, a crontab line marked
+     `# work.mz.factory-cron` on a Linux machine. `--install` writes either
+     one. On Linux it needs `FACTORY_HOST` and a `crontab` command (Debian:
+     `sudo apt-get install -y cron`). The crontab line sets `PATH`
+     (`~/.local/bin`, the folder of node, `/usr/local/bin`),
+     `FACTORY_HOST`, and `CMUX_CLAUDE_AUTH=own` and `CMUX_CODEX_AUTH=own`,
+     which keep a cmux VM on mz's own sign-in instead of the cmux CodeRouter
+     gateway. It pulls `~/Dev/factory` (`--ff-only`), reads the file, and
      starts the due run: the harness's command in the run's `cwd`, with a
      prompt that says "read RUN.md, target X". For `claude` that is
      `claude -p` with `--permission-mode auto`, the mode the Claude app
      tasks used. Never give a scheduled run a broader mode. `--dry-run`
      prints the command of each run and starts nothing; `--dry-run
      --harness all` prints it for every harness.
-   - **One run at a time.** The run holds `~/.factory/cron/lock`. A due run
+   - **One run at a time** on a machine. The run holds `~/.factory/cron/lock`. A due run
      waits for the lock until the next tick. The scheduler does not take
      the build lock; each heavy build inside the run takes it (mz's global
      rules).
@@ -828,13 +843,18 @@ overhead"):
      `~/Dev/factory-reports/scheduler-<YYYY-MM-DD>.md`. The next run that
      starts, of any target, gets the open lines in its prompt and puts
      them first in its report (§10, "Failed or skipped").
-   - **State and logs** stay on the mini: `~/.factory/cron/state.json`,
+   - **State and logs** stay on the machine that ran the run: `~/.factory/cron/state.json`,
      `~/.factory/cron/logs/<date>-<target>.log`, `~/.factory/cron/cron.log`.
-   - **Commands** (on the mini): `node ~/Dev/factory/tools/factory-cron.mjs`
-     `--status` (schedule, last start, last outcome, next due), `--run
-     <target>` (start now), `--install` (write and load the LaunchAgent),
-     `--pause` and `--resume` (this machine only, at once). `paused: true`
-     in the file stops every machine through git.
+   - **Commands** (on a factory machine): `node ~/Dev/factory/tools/factory-cron.mjs`
+     `--status` (this machine and its runs, schedule, last start, last
+     outcome, next due), `--run <target>` (start now, on any machine),
+     `--install` (write and load the LaunchAgent or the crontab line),
+     `--pause` and `--resume` (this machine only, at once).
+   - **Pause.** `paused: true` in the file stops every run on every machine
+     through git, except the run ids in `pauseExcept`. The local flag
+     (`--pause`, `~/.factory/cron/paused`) stops every run on its machine,
+     the `pauseExcept` runs too. A tick of a paused run reports no missed
+     slot.
    - **Change the schedule** with a PR on this repo. The next tick after
      the merge uses it. Never add a factory run as a Claude app scheduled
      task: the app keeps its list outside git, and on 2026-12-03 it dropped

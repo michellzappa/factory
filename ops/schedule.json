@@ -1,6 +1,7 @@
 {
   "timezone": "Europe/Amsterdam",
   "paused": true,
+  "pauseExcept": ["envisioning:research-loop"],
   "gapMinutes": 60,
   "graceMinutes": 120,
   "runs": [
@@ -54,8 +55,9 @@
       "budgetTokens": 30000000,
       "harness": "claude",
       "cwd": "~/Dev/.factory/envisioning-core",
+      "host": "cmux-envisioning",
       "enabled": true,
-      "note": "The research loop (envisioning/envisioning.com#142): docs/research-loop/LOOP.md in envisioning/core. 09:00 because the night is taken: headroom 21:00 and bipe 01:00 run to 05:00, and septena 05:30 runs to 08:30 once it is on."
+      "note": "The research loop (envisioning/envisioning.com#142): docs/research-loop/LOOP.md in envisioning/core. mz decided on 2026-12-10: it runs every day on the cmux VM cmux-envisioning (crontab, FACTORY_HOST=cmux-envisioning), on mz's subscription logins only (targets/envisioning.md), and pauseExcept lets it through the git pause. 09:00 is the slot it had on the mini; the VM runs nothing else, so no other run limits it."
     },
     {
       "target": "starlings",
