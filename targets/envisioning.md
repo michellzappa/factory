@@ -120,6 +120,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     }
   ],
   "deployCheck": null,
+  "mediumMerge": ["envisioning/envisioning.com"],
   "modelFloor": {
     "code": "standard",
     "docs": "small"
@@ -224,6 +225,10 @@ PR, merged by the agent when CI is green. Squash.
   parent by default. Always pass `--repo envisioning/envisioning.com --base main`
   to `gh pr create`, and `--repo envisioning/envisioning.com` to every other
   `gh pr` call.
+- **Medium PRs merge.** mz decided on 2026-12-10: an envisioning.com PR
+  scored `medium` merges on green CI and a passing review, with no deploy
+  check (`mediumMerge`). After the deploy, request each changed page; on a
+  5xx or a missing page, revert the merge at once.
 - `main` cannot be protected (the fork's plan). No required checks hold a
   merge. **Never `gh pr merge --auto`**: it merges at once.
 - CODEOWNERS asks mz to review PRs on the risky paths (`app/api/`,
