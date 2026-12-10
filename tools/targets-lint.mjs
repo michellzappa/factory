@@ -74,13 +74,14 @@ export const FIELDS = {
   report: (v) => (isObj(v) && v.channel === 'workspace' && typeof v.fallback === 'string' && v.fallback.includes('<target>') ? null : 'must be { channel: "workspace", fallback: a path with <target> }'),
   modelFloor: (v) => (isObj(v) && TIERS.includes(v.code) && TIERS.includes(v.docs) && Object.keys(v).length === 2 ? null : `must be { code, docs }, each one of ${TIERS.join(', ')}`),
   riskPaths: (v, t) => {
-    if (!Array.isArray(v)) return 'must list rules { match, why, repo? } (can be empty)';
+    if (!Array.isArray(v)) return 'must list rules { match, why, repo?, level? } (can be empty)';
     const repos = new Set([...t.issueRepos ?? [], ...t.codeRepos ?? [], ...Object.keys(t.worktrees ?? {})]);
     for (const [i, r] of v.entries()) {
       if (!isObj(r) || typeof r.match !== 'string' || typeof r.why !== 'string' || !r.why) return `[${i}]: needs match and why`;
       try { new RegExp(r.match, 'i'); } catch { return `[${i}]: match is not a regular expression`; }
       if (r.repo != null && !repos.has(r.repo)) return `[${i}]: repo ${r.repo} is not a repo of the target`;
-      const extra = Object.keys(r).filter((k) => !['match', 'why', 'repo'].includes(k));
+      if (r.level != null && !['high', 'medium'].includes(r.level)) return `[${i}]: level must be high or medium`;
+      const extra = Object.keys(r).filter((k) => !['match', 'why', 'repo', 'level'].includes(k));
       if (extra.length) return `[${i}]: unknown key ${extra.join(', ')}`;
     }
     return null;
