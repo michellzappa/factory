@@ -312,6 +312,10 @@ tool arguments.
   Stats API key (not the Sites API). Both keys live only in the CMS script
   environment. `research:demand` and `research:trending` in
   `envisioning/core` use them (`docs/research-loop/LOOP.md`, "Demand").
+  Agents that ask "how is the site doing" use Murmur's
+  `get_property_performance` for project `envisioning`, which reads the same
+  property with its own copies of the keys (`GSC_CREDENTIALS_ENVISIONING`,
+  `ANALYTICS_SECRET_ENVISIONING`).
 
 ## Operations
 
