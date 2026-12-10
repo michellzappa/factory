@@ -96,11 +96,11 @@ export function kind(path) {
   return 'code';
 }
 
-/** Compiles a target's riskPaths ({ match, why, repo? }) for one repo. Matching ignores case. */
+/** Compiles a target's riskPaths ({ match, why, repo?, level? }) for one repo. Matching ignores case. `level` is `high` (default) or `medium`. */
 export function targetRules(riskPaths = [], repo) {
   return riskPaths
     .filter((r) => !r.repo || !repo || r.repo === repo)
-    .map((r) => ({ match: new RegExp(r.match, 'i'), why: `target risk path: ${r.why}` }));
+    .map((r) => ({ match: new RegExp(r.match, 'i'), why: `target risk path: ${r.why}`, level: r.level === 'medium' ? 'medium' : 'high' }));
 }
 
 const uniq = (xs) => [...new Set(xs)];
@@ -125,7 +125,7 @@ export function score(files, { riskPaths = [], repo } = {}) {
       const re = new RegExp(rule.match.source, 'i');
       if (paths(f).some((p) => re.test(p))) add('high', rule.why, [f.path]);
     }
-    for (const rule of targetRules(riskPaths, repo)) if (paths(f).some((p) => rule.match.test(p))) add('high', rule.why, [f.path]);
+    for (const rule of targetRules(riskPaths, repo)) if (paths(f).some((p) => rule.match.test(p))) add(rule.level, rule.why, [f.path]);
     if (/(^|\/)package\.json$/.test(f.path) && f.lines.some((l) => DEP_LINE.test(l) && !/^\s*"(version|name)"/.test(l))) add('high', 'changes a dependency in package.json', [f.path]);
     if (/(^|\/)(Package\.swift|Cargo\.toml|build\.gradle(\.kts)?|requirements[\w.-]*\.txt|pyproject\.toml|go\.mod|Podfile|Gemfile)$/.test(f.path)) add('high', 'changes a dependency manifest', [f.path]);
   }

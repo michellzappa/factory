@@ -632,7 +632,7 @@ standard. Every playbook has every section, in that order.
 | `budget` | `issues`, `hours`, `tracks`, `tokens` (the token total of one run). `budgetHours` and `budgetTokens` in `ops/schedule.json` must be the same as `hours` and `tokens`. |
 | `deployCheck` | `null` when no repo of the target has a health route that reports its commit. Else `{ checks: [{ repo, url, commit }], tries?, delaySeconds? }`: `url` is an https health route, `commit` is the JSON field (a dot path) that holds the live commit. `tools/deploy-check.mjs` reads it (§9, Deploy check). A repo with no check cannot merge a `medium` PR. |
 | `mediumMerge` | Optional. Repos whose `medium` PRs merge without a deploy check (§9, Risk). Only on mz's decision, dated in the playbook. |
-| `riskPaths` | Rules `{ match, why, repo? }`. A changed path that matches `match` (a regular expression, case ignored) makes a PR `high` (§9, Risk). Fill it from the Model floor section's `model:deep` list. `repo` limits a rule to one repo. |
+| `riskPaths` | Rules `{ match, why, repo?, level? }`. A changed path that matches `match` (a regular expression, case ignored) makes a PR `high` (§9, Risk), or `medium` when `level` is `medium`. Fill it from the Model floor section's `model:deep` list. `repo` limits a rule to one repo. |
 
 ## 12. Decisions
 

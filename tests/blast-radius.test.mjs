@@ -78,3 +78,14 @@ test('kind and render', () => {
   assert.equal(kind('src/a.ts'), 'code');
   assert.match(render(score(fx('new-workflow'))), /^high\n- high: adds a CI workflow/);
 });
+
+test('a riskPath with level medium makes a path medium; a high rule still wins (septena registry)', () => {
+  const riskPaths = [
+    { match: '^registry/plans[^/]*\\.json$', why: 'plans' },
+    { match: '^registry/', level: 'medium', why: 'registry' },
+  ];
+  const copy = [{ path: 'registry/l10n/en.json', status: 'M', added: 1, removed: 1, lines: [] }];
+  assert.equal(score(copy, { riskPaths }).level, 'medium');
+  const plans = [{ path: 'registry/plans.json', status: 'M', added: 1, removed: 1, lines: [] }];
+  assert.equal(score(plans, { riskPaths }).level, 'high');
+});
