@@ -120,7 +120,7 @@ It adopts these standards by link and adds its lanes: who decides in each repo.
   playbook. CI runs the offline part.
 - `tools/factory-cron.mjs [--status | --run <t> | --dry-run [--harness
   <h>|all] | --install | --pause | --resume | --check]`: the scheduler of the
-  factory runs on mz-mini. It reads [ops/schedule.json](ops/schedule.json)
+  factory runs, on mz-mini and on each machine a run names in `host`. It reads [ops/schedule.json](ops/schedule.json)
   and builds each command from [ops/harnesses.json](ops/harnesses.json). See
   [standards/factory.md](standards/factory.md) §13.
 - `lib/app-intake.ts`: the Starlings app channel (sign, verify, validate) for
