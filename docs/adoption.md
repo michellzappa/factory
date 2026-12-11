@@ -1,6 +1,6 @@
 # Adoption: where each app stands
 
-Status: 2026-12-03.
+Status: 2026-12-11.
 
 The standards describe the end state for every app the house builds. An app
 is never "done" with the factory: a target playbook lists what it does
@@ -17,12 +17,13 @@ Not every standard fits every app. The tier says which ones apply.
 | **service** | Apps with accounts, a backend and users who are not mz | All of them. |
 | **client** | Apps with no backend of their own: Mac helpers, games, ambient apps | changelog, versioning, gates, store, factory run, alerts for CI. Feedback §2 and §3 through HouseKit, sent to the app's support page. Telemetry §5 only, if any. A page on michellzappa.com/apps instead of a site. |
 | **object** | Firmware for a device | changelog, versioning, gates. Plus the hardware rules in mz's CLAUDE.md. |
+| **light** | Repos that are not targets: no scheduled run (`ops/light.json`, [factory §15](../standards/factory.md#15-light-repos)) | agents (an `AGENTS.md` pointer to the factory), changelog, versioning, gates, and privacy when the repo ships to people who are not mz. A content site or a library skips changelog and versioning. |
 | **team** | Envisioning team products (Core, Signals, Research, envisioning.com) | envisioning.com is a target since 2026-12-05 (`targets/envisioning.md`). The others are not: the Envisioning team runs them with `envisioning/factory`, which adopts these standards by link. |
 
 ## 2. Service apps (targets today)
 
 <!-- adoption:start -->
-Generated 2026-12-09 by `node tools/adoption.mjs --write`. A link is an open adoption issue: the gap. "done" means the adoption issue is closed. "—" means no adoption issue: the app follows the standard, or the standard does not apply.
+Generated 2026-12-11 by `node tools/adoption.mjs --write`. A link is an open adoption issue: the gap. "done" means the adoption issue is closed. "—" means no adoption issue: the app follows the standard, or the standard does not apply.
 
 | Standard | Starlings | Septena | Bipe | Headroom | Envisioning | Cargo | Toda Palavra | Dry |
 |---|---|---|---|---|---|---|---|---|
@@ -32,7 +33,7 @@ Generated 2026-12-09 by `node tools/adoption.mjs --write`. A link is an open ado
 | every-platform | [#1454](https://github.com/envisioning/starlings/issues/1454) | [#1290](https://github.com/septena/septena/issues/1290) | [#1655](https://github.com/bipe-chat/bipe/issues/1655) | [#68](https://github.com/michellzappa/headroom/issues/68) | — | done ([#219](https://github.com/michellzappa/cargo/issues/219)) | — | — |
 | factory | — | — | — | — | — | — | — | — |
 | feature-map | [#1453](https://github.com/envisioning/starlings/issues/1453) | done ([#1289](https://github.com/septena/septena/issues/1289)) | [#1654](https://github.com/bipe-chat/bipe/issues/1654) | [#67](https://github.com/michellzappa/headroom/issues/67) | — | — | — | — |
-| feedback | [#1436](https://github.com/envisioning/starlings/issues/1436) | [#1190](https://github.com/septena/septena/issues/1190) | [#1632](https://github.com/bipe-chat/bipe/issues/1632) | [#49](https://github.com/michellzappa/headroom/issues/49) | — | — | [#116](https://github.com/michellzappa/toda-palavra/issues/116) | — |
+| feedback | [#1436](https://github.com/envisioning/starlings/issues/1436) | [#1190](https://github.com/septena/septena/issues/1190) | [#1632](https://github.com/bipe-chat/bipe/issues/1632) | [#49](https://github.com/michellzappa/headroom/issues/49) | — | — | done ([#116](https://github.com/michellzappa/toda-palavra/issues/116)) | — |
 | gates | [#1435](https://github.com/envisioning/starlings/issues/1435) | [site#227](https://github.com/septena/site/issues/227) | [#1631](https://github.com/bipe-chat/bipe/issues/1631) | [#48](https://github.com/michellzappa/headroom/issues/48) | [#128](https://github.com/envisioning/envisioning.com/issues/128) | — | [#171](https://github.com/michellzappa/toda-palavra/issues/171) | — |
 | haptics | [#1475](https://github.com/envisioning/starlings/issues/1475) | [#1446](https://github.com/septena/septena/issues/1446) | [#1666](https://github.com/bipe-chat/bipe/issues/1666) | [#70](https://github.com/michellzappa/headroom/issues/70) | — | done ([#443](https://github.com/michellzappa/cargo/issues/443)) | — | — |
 | house | [#1442](https://github.com/envisioning/starlings/issues/1442) | [#1203](https://github.com/septena/septena/issues/1203) | [#1639](https://github.com/bipe-chat/bipe/issues/1639) | [#57](https://github.com/michellzappa/headroom/issues/57) | — | — | [#180](https://github.com/michellzappa/toda-palavra/issues/180) | — |
@@ -44,8 +45,8 @@ Generated 2026-12-09 by `node tools/adoption.mjs --write`. A link is an open ado
 | stack | — | — | — | — | — | — | — | — |
 | store | [#1434](https://github.com/envisioning/starlings/issues/1434) | [#1143](https://github.com/septena/septena/issues/1143) | [#1630](https://github.com/bipe-chat/bipe/issues/1630) | [#47](https://github.com/michellzappa/headroom/issues/47) | — | — | [#176](https://github.com/michellzappa/toda-palavra/issues/176) | — |
 | telemetry | [#1437](https://github.com/envisioning/starlings/issues/1437) | [#1191](https://github.com/septena/septena/issues/1191) | [#1633](https://github.com/bipe-chat/bipe/issues/1633) | [#50](https://github.com/michellzappa/headroom/issues/50) | — | — | done ([#118](https://github.com/michellzappa/toda-palavra/issues/118)) | — |
-| versioning | — | done ([#1142](https://github.com/septena/septena/issues/1142)) | [#1628](https://github.com/bipe-chat/bipe/issues/1628) | [#45](https://github.com/michellzappa/headroom/issues/45) | — | — | [#175](https://github.com/michellzappa/toda-palavra/issues/175) | — |
-| **open gaps** | 13 | 12 | 13 | 13 | 5 | 1 | 8 | 0 |
+| versioning | — | done ([#1142](https://github.com/septena/septena/issues/1142)) | [#1628](https://github.com/bipe-chat/bipe/issues/1628) | [#45](https://github.com/michellzappa/headroom/issues/45) | — | — | done ([#175](https://github.com/michellzappa/toda-palavra/issues/175)) | — |
+| **open gaps** | 13 | 12 | 13 | 13 | 5 | 1 | 6 | 0 |
 
 Open security issues (each target's security label):
 
@@ -53,7 +54,7 @@ Open security issues (each target's security label):
 |---|---|---|
 | Starlings | 52 | [envisioning/starlings](https://github.com/envisioning/starlings/issues?q=is%3Aissue+is%3Aopen+label%3Aarea%3Asecurity) |
 | Septena | 0 | [septena/septena](https://github.com/septena/septena/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity), [septena/site](https://github.com/septena/site/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
-| Bipe | 178 | [bipe-chat/bipe](https://github.com/bipe-chat/bipe/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
+| Bipe | 179 | [bipe-chat/bipe](https://github.com/bipe-chat/bipe/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
 | Headroom | 0 | [michellzappa/headroom](https://github.com/michellzappa/headroom/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
 | Envisioning | 0 | [envisioning/envisioning.com](https://github.com/envisioning/envisioning.com/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity), [envisioning/vox-silici](https://github.com/envisioning/vox-silici/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
 | Cargo | 0 | [michellzappa/cargo](https://github.com/michellzappa/cargo/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity) |
@@ -63,19 +64,36 @@ Open security issues (each target's security label):
 
 Shared code adoption is tracked in [shared-code.md](shared-code.md) §5.
 
-## 3. Other apps
+## 3. Light repos
+
+<!-- light:start -->
+Generated 2026-12-11 by `node tools/adoption.mjs --write` from `ops/light.json`. A link is an open adoption issue. "—" means the repo meets the standard. "n/a" means the standard does not apply (standards/factory.md §15).
+
+| Repo | agents | changelog | versioning | gates | privacy | open gaps |
+|---|---|---|---|---|---|---|
+| [Murmur](https://github.com/michellzappa/murmur) | — | [#43](https://github.com/michellzappa/murmur/issues/43) | [#45](https://github.com/michellzappa/murmur/issues/45) | [#44](https://github.com/michellzappa/murmur/issues/44) | n/a | 3 |
+| [Sift](https://github.com/michellzappa/sift) | [#55](https://github.com/michellzappa/sift/issues/55) | [#53](https://github.com/michellzappa/sift/issues/53) | [#53](https://github.com/michellzappa/sift/issues/53) | [#53](https://github.com/michellzappa/sift/issues/53) | [#56](https://github.com/michellzappa/sift/issues/56) | 5 |
+| [Games](https://github.com/michellzappa/games) | — | [#3](https://github.com/michellzappa/games/issues/3) | [#3](https://github.com/michellzappa/games/issues/3) | [#3](https://github.com/michellzappa/games/issues/3) | [#3](https://github.com/michellzappa/games/issues/3) | 4 |
+| [HouseKit](https://github.com/michellzappa/housekit) | [#15](https://github.com/michellzappa/housekit/issues/15) | n/a | n/a | — | n/a | 1 |
+| [Tessellate](https://github.com/michellzappa/tessellate) | [housekit#15](https://github.com/michellzappa/housekit/issues/15) | [#4](https://github.com/michellzappa/tessellate/issues/4) | [#4](https://github.com/michellzappa/tessellate/issues/4) | [#4](https://github.com/michellzappa/tessellate/issues/4) | [#4](https://github.com/michellzappa/tessellate/issues/4) | 5 |
+| [Lift](https://github.com/michellzappa/lift) | [housekit#15](https://github.com/michellzappa/housekit/issues/15) | [#6](https://github.com/michellzappa/lift/issues/6) | [#6](https://github.com/michellzappa/lift/issues/6) | [#6](https://github.com/michellzappa/lift/issues/6) | [#6](https://github.com/michellzappa/lift/issues/6) | 5 |
+| [Clip](https://github.com/michellzappa/clip) | [housekit#15](https://github.com/michellzappa/housekit/issues/15) | [#3](https://github.com/michellzappa/clip/issues/3) | [#3](https://github.com/michellzappa/clip/issues/3) | [#3](https://github.com/michellzappa/clip/issues/3) | — | 4 |
+| [Easy Subs](https://github.com/michellzappa/easysubs) | [housekit#15](https://github.com/michellzappa/housekit/issues/15) | [#4](https://github.com/michellzappa/easysubs/issues/4) | [#4](https://github.com/michellzappa/easysubs/issues/4) | [#4](https://github.com/michellzappa/easysubs/issues/4) | — | 4 |
+| [TinyAppie](https://github.com/michellzappa/tinyappie) | [#84](https://github.com/michellzappa/tinyappie/issues/84) | [#85](https://github.com/michellzappa/tinyappie/issues/85) | [#87](https://github.com/michellzappa/tinyappie/issues/87) | [#86](https://github.com/michellzappa/tinyappie/issues/86) | n/a | 4 |
+| [michellzappa.com](https://github.com/michellzappa/blog) | [#148](https://github.com/michellzappa/blog/issues/148) | n/a | n/a | — | [#149](https://github.com/michellzappa/blog/issues/149) | 2 |
+| [Cartogram](https://github.com/michellzappa/cartogram) | [#3](https://github.com/michellzappa/cartogram/issues/3) | [#2](https://github.com/michellzappa/cartogram/issues/2) | [#2](https://github.com/michellzappa/cartogram/issues/2) | [#2](https://github.com/michellzappa/cartogram/issues/2) | — | 4 |
+| [StarPath](https://github.com/michellzappa/StarPath-iOS) | [#6](https://github.com/michellzappa/StarPath-iOS/issues/6) | [#5](https://github.com/michellzappa/StarPath-iOS/issues/5) | [#5](https://github.com/michellzappa/StarPath-iOS/issues/5) | [#5](https://github.com/michellzappa/StarPath-iOS/issues/5) | [#5](https://github.com/michellzappa/StarPath-iOS/issues/5) | 5 |
+| [Athanor](https://github.com/michellzappa/athanor) | [#2](https://github.com/michellzappa/athanor/issues/2) | [#1](https://github.com/michellzappa/athanor/issues/1) | [#1](https://github.com/michellzappa/athanor/issues/1) | [#1](https://github.com/michellzappa/athanor/issues/1) | [#1](https://github.com/michellzappa/athanor/issues/1) | 5 |
+| [Labs](https://github.com/envisioning/labs) | [#35](https://github.com/envisioning/labs/issues/35) | n/a | n/a | — | [#36](https://github.com/envisioning/labs/issues/36) | 2 |
+<!-- light:end -->
+
+## 4. Other apps
 
 | App | Tier | Repo | Next step |
 |---|---|---|---|
-| Murmur | service | michellzappa/murmur | Become a target when it has users who are not mz. |
-| Sift | client | michellzappa/sift | Uses HouseKit. Adopt changelog and versioning when next touched. |
-| Tessellate, Clip, Lift, Subs | client | michellzappa/* | Use HouseKit. Adopt changelog when next touched. |
-| EST | client | michellzappa/games | Its feedback and telemetry copies move to HouseKit (#8). |
-| Cartogram, Starpath, Athanor | client | michellzappa/* | Raise the platform floor to use HouseKit (Cartogram). |
 | tinyarcana, tinytram, Lofi Air | object | michellzappa/* | Changelog when next touched. |
 | Core, Signals, Research | team | envisioning/* | Not a target. |
-| Cargo | client | michellzappa/cargo | A target since 2026-12-05 (`targets/cargo.md`), because it has a factory run. |
 
-A client app becomes a target (a file in `targets/`) when it gets a backend
-or a scheduled factory run. A new app of any tier starts from the standards
+A light repo or a client app becomes a target (a file in `targets/`) when it
+gets a backend or a scheduled factory run. A new app of any tier starts from the standards
 and the checklists at the end of each one.

@@ -29,6 +29,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 |---|---|---|---|
 | The factory run: triage, implement, review, morning report | St, Se, Bi | | **standard** ([factory](standards/factory.md)) |
 | Factory schedule: one file in git, one scheduler on the mini and on each machine a run names in `host` (`ops/schedule.json`, `tools/factory-cron.mjs`) | St, Se, Bi, He | | **standard** ([factory](standards/factory.md) §13) |
+| Light repos: repos that are not targets get no scheduled run, only five standards (agents pointer, changelog, versioning, gates, privacy when they ship); registry `ops/light.json` | Murmur, Sift, games, HouseKit and its apps, TinyAppie, michellzappa.com, Cartogram, StarPath, Athanor, Labs | | **standard** ([factory](standards/factory.md) §15) |
 | `AGENTS.md` layout, with `CLAUDE.md` as `@AGENTS.md`, plus `docs/agents/` playbooks | all | | candidate |
 | One global instructions file for every harness: `claude-home/CLAUDE.md`, linked by its `bin/sync` as `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.pi/agent/AGENTS.md` and `~/.gemini/config/AGENTS.md` | all | claude-home | candidate |
 | Worktrees per session, sweep of old worktrees | St (`worktrees-sweep`), Se (`wt-new`, `wt-done`) | St | candidate |

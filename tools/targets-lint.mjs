@@ -2,7 +2,8 @@
 // §11): the same `## ` sections in the same order, and a `json
 // factory-target` block with the same fields and types. It also refuses
 // harness-only tool names in the playbooks and the factory standard, and a
-// schedule budget that differs from the target's budget.
+// schedule budget that differs from the target's budget, and checks the
+// light repo registry ops/light.json (standards/factory.md §15).
 //
 // Usage: node tools/targets-lint.mjs            the offline checks (CI runs these)
 //        node tools/targets-lint.mjs --live     also: the labels exist in each issue repo, and each
@@ -228,6 +229,50 @@ export function harnessProblems(harnesses) {
   return p;
 }
 
+/** The light standards, in order (standards/factory.md §15). */
+export const LIGHT = ['agents', 'changelog', 'versioning', 'gates', 'privacy'];
+const LIGHT_ALWAYS = ['agents', 'gates'];
+const LIGHT_REF = /^(?:[\w.-]+\/[\w.-]+)?#\d+$/;
+
+/**
+ * ops/light.json (standards/factory.md §15): each light repo has a valid
+ * shape, privacy applies exactly when it ships, and no target names it.
+ */
+export function lightProblems(light, targets) {
+  const p = [];
+  const at = (r, i) => `ops/light.json ${r?.repo ?? `repos[${i}]`}`;
+  if (!isObj(light) || !Array.isArray(light.repos)) return ['ops/light.json: must be { standards, repos: [...] }'];
+  if (!isStrList(light.standards) || light.standards.join('|') !== LIGHT.join('|')) p.push(`ops/light.json: standards must be ${LIGHT.join(', ')}`);
+  const owned = new Map();
+  for (const [name, t] of Object.entries(targets)) {
+    for (const r of [...t.issueRepos ?? [], ...t.codeRepos ?? [], ...Object.keys(t.worktrees ?? {})]) owned.set(r.toLowerCase(), name);
+  }
+  const seen = new Set();
+  light.repos.forEach((r, i) => {
+    if (!isObj(r)) { p.push(`${at(null, i)}: must be an object`); return; }
+    const extra = Object.keys(r).filter((k) => !['name', 'repo', 'path', 'ships', 'apply', 'issues'].includes(k));
+    if (extra.length) p.push(`${at(r, i)}: unknown key ${extra.join(', ')}`);
+    if (typeof r.name !== 'string' || !r.name) p.push(`${at(r, i)}: needs name`);
+    if (typeof r.repo !== 'string' || !REPO.test(r.repo)) { p.push(`${at(r, i)}: repo must be owner/repo`); return; }
+    const key = r.repo.toLowerCase();
+    if (seen.has(key)) p.push(`${at(r, i)}: listed twice`);
+    seen.add(key);
+    if (owned.has(key)) p.push(`${at(r, i)}: is a repo of target ${owned.get(key)}; a repo is a target or a light repo, never both`);
+    if (r.path !== null && !(typeof r.path === 'string' && /^(~\/|\/)/.test(r.path))) p.push(`${at(r, i)}: path must be an absolute or ~/ path, or null`);
+    if (typeof r.ships !== 'boolean') p.push(`${at(r, i)}: ships must be true or false`);
+    if (!isStrList(r.apply) || r.apply.some((n) => !LIGHT.includes(n))) { p.push(`${at(r, i)}: apply must list light standards (${LIGHT.join(', ')})`); return; }
+    for (const n of LIGHT_ALWAYS) if (!r.apply.includes(n)) p.push(`${at(r, i)}: apply must include ${n}`);
+    if (r.ships === true && !r.apply.includes('privacy')) p.push(`${at(r, i)}: ships, so apply must include privacy`);
+    if (r.ships === false && r.apply.includes('privacy')) p.push(`${at(r, i)}: privacy applies only when ships is true`);
+    if (!isObj(r.issues)) { p.push(`${at(r, i)}: issues must map a standard to #n or owner/repo#n (can be empty)`); return; }
+    for (const [n, ref] of Object.entries(r.issues)) {
+      if (!r.apply.includes(n)) p.push(`${at(r, i)}: issues.${n} names a standard that is not in apply`);
+      if (typeof ref !== 'string' || !LIGHT_REF.test(ref)) p.push(`${at(r, i)}: issues.${n} must be #n or owner/repo#n`);
+    }
+  });
+  return p;
+}
+
 // ---------- live checks ----------
 
 /** The labels every issue repo needs (standards/factory.md §3). */
@@ -288,10 +333,11 @@ function main(argv) {
   const run = banned(readFileSync(join(ROOT, 'RUN.md'), 'utf8')).map((l) => `RUN.md ${l}`);
   const sched = scheduleProblems(JSON.parse(readFileSync(join(ROOT, 'ops', 'schedule.json'), 'utf8')), blocks);
   const harn = harnessProblems(JSON.parse(readFileSync(join(ROOT, 'ops', 'harnesses.json'), 'utf8')));
+  const light = lightProblems(JSON.parse(readFileSync(join(ROOT, 'ops', 'light.json'), 'utf8')), blocks);
   if (argv.includes('--live')) for (const [name, t] of Object.entries(blocks)) if (!result[name].length) result[name].push(...live(name, t));
   const names = (dir) => readdirSync(join(ROOT, dir)).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
   const readme = readmeProblems(readFileSync(join(ROOT, 'README.md'), 'utf8'), names('standards'), names('targets'));
-  const general = [...std, ...run, ...sched, ...harn, ...readme];
+  const general = [...std, ...run, ...sched, ...harn, ...light, ...readme];
   if (argv.includes('--json')) console.log(JSON.stringify({ targets: result, general }, null, 2));
   else {
     for (const [name, p] of Object.entries(result)) console.log(p.length ? `${name}: FAIL\n${p.map((x) => `  - ${x}`).join('\n')}` : `${name}: ok`);
