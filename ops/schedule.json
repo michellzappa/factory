@@ -1,6 +1,6 @@
 {
   "timezone": "Europe/Amsterdam",
-  "paused": true,
+  "paused": false,
   "pauseExcept": ["envisioning:research-loop"],
   "gapMinutes": 60,
   "graceMinutes": 120,
