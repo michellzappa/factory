@@ -4,8 +4,8 @@ Follow [../standards/factory.md](../standards/factory.md). This file holds
 only the slots and what is different for Envisioning.
 
 **Status: ready to run** (2026-12-05, envisioning/envisioning.com#117).
-Labels, the GitHub milestones and `docs/MILESTONES.md` exist. The factory
-worktrees exist on the mini. The first target in the Envisioning org: the
+Labels, the GitHub milestones and `docs/MILESTONES.md` exist. The run
+starts on the cmux VM `cmux-envisioning` since 2026-12-11 (Worktrees). The first target in the Envisioning org: the
 org's own map of repos and lanes is `MAP.md` in the private repo
 `envisioning/factory`. This playbook adopts the standards by link, as that
 map says.
@@ -63,7 +63,8 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     {
       "repo": "envisioning/envisioning.com",
       "match": ".",
-      "gate": "pnpm install --frozen-lockfile --silent && rm -rf .next/types .next/dev/types && pnpm typecheck && pnpm build"
+      "gate": "pnpm install --frozen-lockfile --silent && rm -rf .next/types .next/dev/types && pnpm typecheck",
+      "ci": "typecheck, lockfile and research registry, secrets scan; the Vercel preview build (check \"Vercel\") is the build gate"
     },
     {
       "repo": "envisioning/core",
@@ -182,12 +183,28 @@ No queue script. Use the standard `gh issue list`.
 
 ## Worktrees
 
-All on the mini, made once on 2026-12-05 and reused:
+**The machine.** mz decided on 2026-12-11: the factory run starts on the
+cmux VM `cmux-envisioning`, the same machine as the research loop
+(Research loop).
+The machine setup is in [docs/machines.md](../docs/machines.md).
 
-- envisioning.com: `~/Dev/.factory/envisioning-www`. `pnpm build` needs the
-  untracked `.env`: the worktree holds a symlink to
-  `~/Dev/Envisioning/www/.env`. `git clean -fd` keeps it (it is ignored);
-  if it is gone, make it again with `ln -s`. Never commit it.
+- The checkouts are in `~/work`. `~/Dev/Envisioning/<name>` and
+  `~/Dev/_/vox-silici` are links to them, so the paths in this playbook
+  are the same as on the mini.
+- `git fetch` uses the read-only deploy keys. `git push` and `gh` use the
+  machine's GitHub token: a fine-grained token of the `envisioning` org for
+  the five repos in the block only. An issue that needs another repo
+  waits: the run reports it, and the next interactive session adds the
+  repo to the token.
+- The envisioning.com `.env` is not on the machine. The local gate is
+  `pnpm typecheck`; the Vercel preview build on the PR is the build gate.
+- The research loop and the factory run share the machine. Their slots are
+  in [ops/schedule.json](../ops/schedule.json).
+
+The worktrees are all on `cmux-envisioning`, made on 2026-12-11 and
+reused (core's worktree is the research loop's, made on 2026-12-10):
+
+- envisioning.com: `~/Dev/.factory/envisioning-www`.
 - core: `~/Dev/.factory/envisioning-core`.
 - foresight-skill: `~/Dev/.factory/envisioning-foresight-skill`.
 - vox-silici: `~/Dev/.factory/envisioning-vox-silici` (added 2026-12-06).
@@ -199,12 +216,12 @@ Make a missing one with
 
 ## Gate
 
-| Change | Local gate (on the mini) | CI on the PR |
+| Change | Local gate (on `cmux-envisioning`) | CI on the PR |
 | --- | --- | --- |
-| envisioning.com | `pnpm typecheck && pnpm build`, after a frozen lockfile install | typecheck, lockfile and research registry, secrets scan |
+| envisioning.com | `pnpm typecheck`, after a frozen lockfile install | typecheck, lockfile and research registry, secrets scan, and the Vercel preview build: wait for the `Vercel` check before the merge |
 | core | `pnpm verify` (lint, typecheck, test, registry check) | `pr.yml` |
 | foresight-skill | Each `SKILL.md` has frontmatter | None |
-| vox-silici | None: the mini has Python 3.9 and the engine needs 3.11 (`tomllib`). Do not install Python to fix this. | `test.yml` (unittest, 3.11 and 3.13) |
+| vox-silici | None |  `test.yml` (unittest, 3.11 and 3.13) |
 | hindsight | `pnpm typecheck && pnpm build`, after a frozen lockfile install. Read its `AGENTS.md` and `docs/HANDOFF.md` first: the repo is public, so no client names and no unpublished data. | secrets scan only |
 
 - A frozen lockfile install is allowed (standard §2).

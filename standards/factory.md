@@ -791,9 +791,9 @@ overhead"):
      default machine, the mini. The name of a machine is its
      `FACTORY_HOST` environment variable, else its hostname. The mini has
      no `FACTORY_HOST`. Every other factory machine sets one (its crontab
-     line does), so it never starts a run without `host`. The one run with
-     `host` is `envisioning:research-loop` on the cmux VM
-     `cmux-envisioning` (targets/envisioning.md).
+     line does), so it never starts a run without `host`.
+     [`docs/machines.md`](../docs/machines.md) lists the machines, which
+     runs each one holds, and how to set up a new one.
    - **Job runs.** A run with `job` is not a factory run. It has its own
      prompt: "read the job's procedure file in `cwd` and do its steps"
      (`JOBS` in `tools/factory-cron.mjs`). Its id is `<target>:<job>`,

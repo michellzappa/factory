@@ -5,9 +5,7 @@ only the slots and what is different for Toda Palavra.
 
 **Status: scheduled** (2026-12-09). mz made Toda Palavra a target on
 2026-12-07. Labels, GitHub milestones, `docs/MILESTONES.md`, `features.json`,
-`scripts/verify` and `changelog/updates/` exist. The run has the 12:00 slot
-on Thursdays ([ops/schedule.json](../ops/schedule.json)). It starts on its
-own only when the schedule is not paused.
+`scripts/verify` and `changelog/updates/` exist. Its slot is in [ops/schedule.json](../ops/schedule.json).
 
 ## Trigger words
 
