@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { agentsPointer, banned, handSteps, harnessProblems, lintTarget, readmeProblems, requiredLabels, scheduleProblems, SECTIONS } from '../tools/targets-lint.mjs';
+import { agentsPointer, banned, handSteps, harnessProblems, lightProblems, LIGHT, lintTarget, readmeProblems, requiredLabels, scheduleProblems, SECTIONS } from '../tools/targets-lint.mjs';
 
 const md = (name) => readFileSync(new URL(`../targets/${name}.md`, import.meta.url), 'utf8');
 const names = readdirSync(new URL('../targets/', import.meta.url)).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
@@ -82,4 +82,27 @@ test('lintTarget: the intake field', () => {
   assert.match(lintTarget('headroom', swap([{ source: 'notes', by: 'planned', issue: 'https://github.com/a/b/issues/1' }])).join('\n'), /notes needs note/);
   assert.match(lintTarget('headroom', swap([{ source: 'screenshots', by: 'run', auto: 'hourly' }])).join('\n'), /only with by skill/);
   assert.deepEqual(lintTarget('headroom', swap([{ source: 'notes', note: 'Bugs', by: 'skill', skill: 'x', auto: 'mz-mini, hourly' }])), []);
+});
+
+test('lightProblems: the registry passes; bad entries are caught', () => {
+  const light = JSON.parse(readFileSync(new URL('../ops/light.json', import.meta.url), 'utf8'));
+  const blocks = Object.fromEntries(names.map((n) => [n, JSON.parse(/```json factory-target\n([\s\S]*?)\n```/.exec(md(n))[1])]));
+  assert.deepEqual(lightProblems(light, blocks), []);
+  const bad = {
+    standards: LIGHT,
+    repos: [
+      { name: 'T', repo: 'o/t', path: null, ships: false, apply: ['agents', 'gates'], issues: {} },
+      { name: 'P', repo: 'o/p', path: 'Dev/p', ships: true, apply: ['agents', 'gates'], issues: { changelog: '12' } },
+      { name: 'Q', repo: 'o/p', path: null, ships: false, apply: ['agents', 'privacy'], issues: {} },
+    ],
+  };
+  const p = lightProblems(bad, { t: { issueRepos: ['o/t'], codeRepos: [] } });
+  assert.ok(p.some((x) => /o\/t: is a repo of target t/.test(x)));
+  assert.ok(p.some((x) => /path must be/.test(x)));
+  assert.ok(p.some((x) => /ships, so apply must include privacy/.test(x)));
+  assert.ok(p.some((x) => /issues.changelog names a standard that is not in apply/.test(x)));
+  assert.ok(p.some((x) => /issues.changelog must be #n/.test(x)));
+  assert.ok(p.some((x) => /listed twice/.test(x)));
+  assert.ok(p.some((x) => /apply must include gates/.test(x)));
+  assert.ok(p.some((x) => /privacy applies only when ships is true/.test(x)));
 });

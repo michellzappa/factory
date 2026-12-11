@@ -1,0 +1,20 @@
+{
+  "_note": "Light repos (standards/factory.md §15): repos that are not targets. No scheduled run, only the light standards in apply. path is the checkout on mz's laptop (null: none there). ships is true when people who are not mz use it; privacy applies only then. issues maps a standard to an adoption issue whose title is not \"Adopt the factory <name> standard\": #n in this repo, or owner/repo#n elsewhere. tools/adoption.mjs reads this file; tools/targets-lint.mjs checks it.",
+  "standards": ["agents", "changelog", "versioning", "gates", "privacy"],
+  "repos": [
+    { "name": "Murmur", "repo": "michellzappa/murmur", "path": "~/Dev/Murmur/murmur", "ships": false, "apply": ["agents", "changelog", "versioning", "gates"], "issues": {} },
+    { "name": "Sift", "repo": "michellzappa/sift", "path": "~/Dev/_/sift", "ships": true, "apply": ["agents", "changelog", "versioning", "gates", "privacy"], "issues": { "changelog": "#53", "versioning": "#53", "gates": "#53" } },
+    { "name": "Games", "repo": "michellzappa/games", "path": "~/Dev/_/ios-est", "ships": true, "apply": ["agents", "changelog", "versioning", "gates", "privacy"], "issues": { "changelog": "#3", "versioning": "#3", "gates": "#3", "privacy": "#3" } },
+    { "name": "HouseKit", "repo": "michellzappa/housekit", "path": "~/Dev/_/housekit", "ships": false, "apply": ["agents", "gates"], "issues": {} },
+    { "name": "Tessellate", "repo": "michellzappa/tessellate", "path": "~/Dev/_/tessellate", "ships": true, "apply": ["agents", "changelog", "versioning", "gates", "privacy"], "issues": { "agents": "michellzappa/housekit#15", "changelog": "#4", "versioning": "#4", "gates": "#4", "privacy": "#4" } },
+    { "name": "Lift", "repo": "michellzappa/lift", "path": null, "ships": true, "apply": ["agents", "changelog", "versioning", "gates", "privacy"], "issues": { "agents": "michellzappa/housekit#15", "changelog": "#6", "versioning": "#6", "gates": "#6", "privacy": "#6" } },
+    { "name": "Clip", "repo": "michellzappa/clip", "path": null, "ships": true, "apply": ["agents", "changelog", "versioning", "gates", "privacy"], "issues": { "agents": "michellzappa/housekit#15", "changelog": "#3", "versioning": "#3", "gates": "#3" } },
+    { "name": "Easy Subs", "repo": "michellzappa/easysubs", "path": "~/Dev/_/easysubs", "ships": true, "apply": ["agents", "changelog", "versioning", "gates", "privacy"], "issues": { "agents": "michellzappa/housekit#15", "changelog": "#4", "versioning": "#4", "gates": "#4" } },
+    { "name": "TinyAppie", "repo": "michellzappa/tinyappie", "path": "~/Dev/Receipts", "ships": false, "apply": ["agents", "changelog", "versioning", "gates"], "issues": {} },
+    { "name": "michellzappa.com", "repo": "michellzappa/blog", "path": "~/Dev/michellzappa.com", "ships": true, "apply": ["agents", "gates", "privacy"], "issues": {} },
+    { "name": "Cartogram", "repo": "michellzappa/cartogram", "path": "~/Dev/_/ios-cartogram", "ships": true, "apply": ["agents", "changelog", "versioning", "gates", "privacy"], "issues": { "changelog": "#2", "versioning": "#2", "gates": "#2" } },
+    { "name": "StarPath", "repo": "michellzappa/StarPath-iOS", "path": "~/Dev/_/ios-starpath", "ships": true, "apply": ["agents", "changelog", "versioning", "gates", "privacy"], "issues": { "changelog": "#5", "versioning": "#5", "gates": "#5", "privacy": "#5" } },
+    { "name": "Athanor", "repo": "michellzappa/athanor", "path": "~/Dev/_/athanor", "ships": true, "apply": ["agents", "changelog", "versioning", "gates", "privacy"], "issues": { "changelog": "#1", "versioning": "#1", "gates": "#1", "privacy": "#1" } },
+    { "name": "Labs", "repo": "envisioning/labs", "path": "~/Dev/Envisioning/labs", "ships": true, "apply": ["agents", "gates", "privacy"], "issues": {} }
+  ]
+}

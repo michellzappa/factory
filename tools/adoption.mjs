@@ -1,6 +1,8 @@
 // Writes the adoption tables in docs/adoption.md from GitHub issues.
-// The tables sit between <!-- adoption:start --> and <!-- adoption:end -->;
-// the rest of the file is written by hand.
+// The target tables sit between <!-- adoption:start --> and <!-- adoption:end -->,
+// the light repo table (ops/light.json, standards/factory.md §15) between
+// <!-- light:start --> and <!-- light:end -->; the rest of the file is
+// written by hand.
 //
 // Usage: node tools/adoption.mjs          print the tables
 //        node tools/adoption.mjs --write  update docs/adoption.md
@@ -72,6 +74,49 @@ export function render({ targets, names, adoption, security, date }) {
   ].join('\n');
 }
 
+/** The light repos, from ops/light.json. */
+export function lightRepos(file = join(ROOT, 'ops', 'light.json')) {
+  return JSON.parse(readFileSync(file, 'utf8'));
+}
+
+/** A ref in light.json issues: "#12" (the repo itself) or "owner/repo#12". */
+export function parseRef(ref, repo) {
+  const m = /^(?:([\w.-]+\/[\w.-]+))?#(\d+)$/.exec(ref);
+  return m ? { repo: m[1] ?? repo, number: Number(m[2]) } : null;
+}
+
+/**
+ * The light repo table. adoption: issues titled "Adopt the factory <name>
+ * standard" in the light repos; refs: [{ repo, number, state, url }] for the
+ * issues that light.json names.
+ */
+export function renderLight({ light, adoption, refs, date }) {
+  const names = light.standards;
+  const link = (repo, i) => `[${i.repo === repo ? '' : i.repo.split('/')[1]}#${i.number}](${i.url})`;
+  const found = (r, n) => {
+    const titled = adoption.filter((i) => i.repo === r.repo && TITLE.exec(i.title)?.[1].toLowerCase() === n);
+    const ref = r.issues?.[n] && parseRef(r.issues[n], r.repo);
+    const named = ref ? refs.filter((i) => i.repo === ref.repo && i.number === ref.number) : [];
+    return [...titled, ...named];
+  };
+  const cell = (r, n) => {
+    if (!r.apply.includes(n)) return 'n/a';
+    const all = found(r, n);
+    if (!all.length) return '—';
+    const open = all.filter((i) => i.state === 'OPEN');
+    if (!open.length) return `done (${all.map((i) => link(r.repo, i)).join(', ')})`;
+    return open.map((i) => link(r.repo, i)).join(', ');
+  };
+  const gaps = (r) => r.apply.filter((n) => found(r, n).some((i) => i.state === 'OPEN')).length;
+  return [
+    `Generated ${date} by \`node tools/adoption.mjs --write\` from \`ops/light.json\`. A link is an open adoption issue. "—" means the repo meets the standard. "n/a" means the standard does not apply (standards/factory.md §15).`,
+    '',
+    `| Repo | ${names.join(' | ')} | open gaps |`,
+    `|---|${names.map(() => '---|').join('')}---|`,
+    ...light.repos.map((r) => `| [${r.name}](https://github.com/${r.repo}) | ${names.map((n) => cell(r, n)).join(' | ')} | ${gaps(r)} |`),
+  ].join('\n');
+}
+
 function gh(args) {
   return JSON.parse(execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }));
 }
@@ -90,17 +135,43 @@ function fetchAll(targets) {
   return { adoption, security };
 }
 
+function fetchLight(light) {
+  const adoption = [];
+  const refs = [];
+  for (const r of light.repos) {
+    const rows = gh(['issue', 'list', '-R', r.repo, '--state', 'all', '--limit', '200', '--search', 'Adopt the factory in:title', '--json', 'number,title,state,url']);
+    adoption.push(...rows.filter((x) => TITLE.test(x.title)).map((x) => ({ ...x, repo: r.repo })));
+  }
+  const seen = new Set();
+  for (const r of light.repos) {
+    for (const ref of Object.values(r.issues ?? {}).map((x) => parseRef(x, r.repo))) {
+      const key = `${ref.repo}#${ref.number}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      refs.push({ ...gh(['issue', 'view', String(ref.number), '-R', ref.repo, '--json', 'number,state,url']), repo: ref.repo });
+    }
+  }
+  return { adoption, refs };
+}
+
+function replaceBlock(text, tag, out) {
+  const re = new RegExp(`<!-- ${tag}:start -->[\\s\\S]*<!-- ${tag}:end -->`);
+  if (!re.test(text)) throw new Error(`docs/adoption.md has no <!-- ${tag}:start --> / <!-- ${tag}:end --> markers`);
+  return text.replace(re, () => `<!-- ${tag}:start -->\n${out}\n<!-- ${tag}:end -->`);
+}
+
 function main(argv) {
+  const date = new Date().toISOString().slice(0, 10);
   const list = targets();
   const { adoption, security } = fetchAll(list);
-  const out = render({ targets: list, names: standards(), adoption, security, date: new Date().toISOString().slice(0, 10) });
-  if (!argv.includes('--write')) return console.log(out);
+  const out = render({ targets: list, names: standards(), adoption, security, date });
+  const light = lightRepos();
+  const fetched = fetchLight(light);
+  const lightOut = renderLight({ light, ...fetched, date });
+  if (!argv.includes('--write')) return console.log(`${out}\n\n${lightOut}`);
   const file = join(ROOT, 'docs', 'adoption.md');
-  const text = readFileSync(file, 'utf8');
-  const re = /<!-- adoption:start -->[\s\S]*<!-- adoption:end -->/;
-  if (!re.test(text)) throw new Error('docs/adoption.md has no <!-- adoption:start --> / <!-- adoption:end --> markers');
-  writeFileSync(file, text.replace(re, `<!-- adoption:start -->\n${out}\n<!-- adoption:end -->`));
-  console.log(`adoption: wrote ${adoption.length} adoption and ${security.length} security issues into docs/adoption.md`);
+  writeFileSync(file, replaceBlock(replaceBlock(readFileSync(file, 'utf8'), 'adoption', out), 'light', lightOut));
+  console.log(`adoption: wrote ${adoption.length} adoption and ${security.length} security issues, and ${light.repos.length} light repos, into docs/adoption.md`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2));

@@ -19,6 +19,7 @@ The changelog has its own standard: [changelog.md](changelog.md).
 | --- | --- |
 | Target | One app and its repos (Starlings, Bipe, Septena, Headroom, Envisioning, Cargo). |
 | Tracker | The GitHub repo that holds the target's issues. |
+| Light repo | A repo that is not a target: no scheduled run, only the five light standards (§15). [`ops/light.json`](../ops/light.json) lists them. |
 | Workspace | The Starlings workspace where the run queues questions and posts the report. |
 | Ship path | How a change reaches `main`: a pull request that the agent merges, or a land queue. |
 | Gate | The check that must be green before a change ships: CI on the PR, or a named local command. |
@@ -912,3 +913,37 @@ The tool is `tools/evals.mjs`.
 - **Contamination.** Each case records its merge date. Prefer cases merged
   after the tested model's training cutoff.
 
+## 15. Light repos
+
+A light repo is a repo that the house keeps but that is not a target. It has
+no playbook in `targets/`, no entry in `ops/schedule.json` and no factory
+run. Agents work in it only when mz asks. It still follows five standards,
+so that an agent who opens it finds the same shape as in a target.
+
+[`ops/light.json`](../ops/light.json) is the registry. Each entry names the
+repo (`owner/name`), its local checkout on mz's laptop (`path`, `null` when
+there is none), whether it ships to people who are not mz (`ships`), the
+standards that apply (`apply`), and the adoption issues that live outside the
+"Adopt the factory <name> standard" title (`issues`).
+
+| Standard | What a light repo must have | Applies to |
+| --- | --- | --- |
+| `agents` | `AGENTS.md` (with `CLAUDE.md` as `@AGENTS.md`) that links `michellzappa/factory`, says the repo is a light repo, and names the standards in its `apply` list. | every light repo |
+| `changelog` | [changelog](changelog.md): `vendor/factory/changelog.mjs`, `changelog/config.json`, one file per visible change in `changelog/updates/`, `--check` in CI. | apps and services; not a content site or a library |
+| `versioning` | [versioning](versioning.md) §2 and §3: one `VERSION` file, `vendor/factory/version.mjs`, the build reads the version from it. A release cut (§5) only when the repo makes releases. | apps and services; not a content site or a library |
+| `gates` | [gates](gates.md) §8: CI runs on every pull request and every push to `main`. It runs the build and, where they apply, the changelog and version checks. | every light repo |
+| `privacy` | [privacy](privacy.md) §2 and §3: a privacy page at one stable URL that lists what the repo stores about a person. A zero-item policy when it stores nothing. | only when `ships` is true |
+
+Rules:
+
+- A repo is a target or a light repo, never both. `tools/targets-lint.mjs`
+  refuses a light repo that a target names.
+- Each gap is one issue in the repo, titled "Adopt the factory <name>
+  standard". One older issue can cover several standards (for example an
+  "Adopt the factory client tier" issue): record it in `issues` and do not
+  file a second one. A fix that lives in a shared repo (HouseKit) is one
+  issue there; the apps record it in `issues` as `owner/repo#n`.
+- `node tools/adoption.mjs --write` writes the light table in
+  `docs/adoption.md` from the registry and the issues.
+- A light repo becomes a target when it gets a scheduled run (§13). Move it
+  from `ops/light.json` to a playbook in `targets/` in the same PR.
