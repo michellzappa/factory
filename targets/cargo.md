@@ -4,9 +4,7 @@ Follow [../standards/factory.md](../standards/factory.md). This file holds
 only the slots and what is different for Cargo.
 
 **Status: scheduled** (2026-12-09). Labels, the GitHub milestones and
-`docs/MILESTONES.md` exist. The run has the 12:00 slot on Tuesdays and
-Saturdays ([ops/schedule.json](../ops/schedule.json)). It starts on its own
-only when the schedule is not paused.
+`docs/MILESTONES.md` exist. Its slot is in [ops/schedule.json](../ops/schedule.json).
 
 ## Trigger words
 

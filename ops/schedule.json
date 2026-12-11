@@ -44,7 +44,9 @@
       "budgetTokens": 30000000,
       "harness": "claude",
       "cwd": "~/Dev/Envisioning",
-      "enabled": true
+      "enabled": true,
+      "host": "cmux-envisioning",
+      "note": "mz decided on 2026-12-11: it runs on the cmux VM cmux-envisioning (targets/envisioning.md, Worktrees), with the research loop. The 17:00 slot on the mini is free since then."
     },
     {
       "target": "envisioning",
@@ -57,40 +59,40 @@
       "cwd": "~/Dev/.factory/envisioning-core",
       "host": "cmux-envisioning",
       "enabled": true,
-      "note": "The research loop (envisioning/envisioning.com#142): docs/research-loop/LOOP.md in envisioning/core. mz decided on 2026-12-10: it runs every day on the cmux VM cmux-envisioning (crontab, FACTORY_HOST=cmux-envisioning), on mz's subscription logins only (targets/envisioning.md), and pauseExcept lets it through the git pause. 09:00 is the slot it had on the mini; the VM runs nothing else, so no other run limits it."
+      "note": "The research loop (envisioning/envisioning.com#142): docs/research-loop/LOOP.md in envisioning/core. mz decided on 2026-12-10: it runs every day on the cmux VM cmux-envisioning (crontab, FACTORY_HOST=cmux-envisioning), on mz's subscription logins only (targets/envisioning.md), and pauseExcept lets it through the git pause. 09:00 is the slot it had on the mini. The Envisioning factory run shares the VM since 2026-12-11, at 17:00."
     },
     {
       "target": "starlings",
-      "time": "12:00",
-      "days": ["mon", "wed", "fri", "sun"],
+      "time": "17:00",
+      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
       "budgetHours": 3,
       "budgetTokens": 50000000,
       "harness": "claude",
       "cwd": "~/Dev/Starlings",
       "enabled": true,
-      "note": "mz turned it on (2026-12-09). The 12:00 slot rotates: Starlings mon, wed, fri, sun; Cargo tue, sat; Toda Palavra thu. No free 3-hour daily slot is left once the 60-minute gaps count."
+      "note": "Daily at 17:00 since 2026-12-11: the Envisioning run left the mini for cmux-envisioning and freed the slot. mz turned the target on on 2026-12-09."
     },
     {
       "target": "cargo",
       "time": "12:00",
-      "days": ["tue", "sat"],
+      "days": ["tue", "thu", "sat"],
       "budgetHours": 3,
       "budgetTokens": 40000000,
       "harness": "claude",
       "cwd": "~/Dev/House/cargo",
       "enabled": true,
-      "note": "mz turned it on (2026-12-09). Shares the 12:00 slot with Starlings and Toda Palavra (see the Starlings note)."
+      "note": "mz turned it on (2026-12-09). Shares the 12:00 slot with Toda Palavra since 2026-12-11 (Starlings moved to 17:00)."
     },
     {
       "target": "todapalavra",
       "time": "12:00",
-      "days": ["thu"],
+      "days": ["mon", "wed", "fri", "sun"],
       "budgetHours": 3,
       "budgetTokens": 40000000,
       "harness": "claude",
       "cwd": "~/Dev/TodaPalavra/toda-palavra",
       "enabled": true,
-      "note": "mz turned it on (2026-12-09). Shares the 12:00 slot with Starlings and Cargo (see the Starlings note). The checkout on mz-mini exists since 2026-12-09."
+      "note": "mz turned it on (2026-12-09). Shares the 12:00 slot with Cargo since 2026-12-11 (Starlings moved to 17:00). The checkout on mz-mini exists since 2026-12-09."
     },
     {
       "target": "dry",
