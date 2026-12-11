@@ -127,12 +127,6 @@ The block below is the machine-readable part of this section. `tools/factory-sta
       "why": "Septena area Bipe. Admin and payment tasks are mz's: skip them."
     },
     {
-      "source": "screenshots",
-      "by": "skill",
-      "skill": "desktop-triage",
-      "auto": "mz-mini scheduled task desktop-triage-auto, hourly"
-    },
-    {
       "source": "inbox",
       "workspace": "bipe",
       "by": "planned",
@@ -197,7 +191,6 @@ paid pilot". Never start a `paused` row: fork work is frozen.
   keys stay off in the org.
 - The VM has no Xcode and no xcodegen. The Xcode project is not in git; CI
   generates it. Skip the `xcodegen generate` step below on this machine.
-- The screenshot intake stays on the mini (`desktop-triage`).
 
 One worktree per repo in `$BIPE/.factory/<repo>`, outside every repo:
 
@@ -350,7 +343,7 @@ overrule.
 
 ## Intake
 
-Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. The public code repos (`bipe-app`, `bipe-web`, `bipe-api`, `bipe-shared`) take issues. They are stray: the run transfers them to `bipe-chat/bipe`. Collaborators with the triage role file in `bipe-chat/bipe` directly. Screenshots go through `desktop-triage`, hourly on mz-mini. The support DM and `Report a problem` reach the `bipe` inbox, which a run cannot read yet.
+Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. The public code repos (`bipe-app`, `bipe-web`, `bipe-api`, `bipe-shared`) take issues. They are stray: the run transfers them to `bipe-chat/bipe`. Collaborators with the triage role file in `bipe-chat/bipe` directly. The support DM and `Report a problem` reach the `bipe` inbox, which a run cannot read yet.
 
 ## Never
 

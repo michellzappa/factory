@@ -32,7 +32,7 @@ const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isStrList = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string');
 
 /** Intake source kinds and their own fields (standards/intake.md §5). */
-export const INTAKE_KINDS = { tasks: ['system', 'area', 'workspace', 'project'], inbox: ['workspace'], file: ['repo', 'path'], screenshots: [], notes: ['note'] };
+export const INTAKE_KINDS = { tasks: ['system', 'area', 'workspace', 'project'], inbox: ['workspace'], file: ['repo', 'path'], notes: ['note'] };
 
 /** The fields of a factory-target block: name -> check that returns a problem or null. */
 export const FIELDS = {
