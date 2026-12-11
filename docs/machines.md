@@ -61,7 +61,10 @@ machine of another. Do the steps in this order.
    the command of each run that names it. Then set `host` on the run in
    `ops/schedule.json`, update the target playbook, and add the machine
    here.
-8. **Keep it on.** A paused VM runs nothing. Do not pause a factory
+8. **No CI runner.** A runner on the machine runs the code of every PR
+   next to the token and the Claude login ([gates](../standards/gates.md)
+   §8). CI stays on GitHub's runners.
+9. **Keep it on.** A paused VM runs nothing. Do not pause a factory
    machine.
 
 ## Token expiry
