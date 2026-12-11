@@ -10,6 +10,7 @@ the mini.
 | --- | --- | --- | --- | --- |
 | Mac mini | hostname (none set) | macOS, always on | every run without `host` | 2026-12 |
 | cmux VM `envisioning` | `cmux-envisioning` | Linux x86_64, 16 GB | `envisioning`, `envisioning:research-loop` | 2026-12-10 |
+| cmux VM `bipe` | `cmux-bipe` | Linux x86_64, 8 GB | `bipe` | 2026-12-11 |
 
 `ops/schedule.json` is the source for which run starts where. This table
 names the machines only.
@@ -62,4 +63,6 @@ machine of another. Do the steps in this order.
 
 ## Token expiry
 
-The tokens expire after 366 days. `cmux-envisioning`: 2027-12-12.
+The tokens expire after about a year: `cmux-envisioning` on 2027-12-12,
+`cmux-bipe` on 2027-12-11. The `bipe-chat` org approves each token by an
+admin (mz).

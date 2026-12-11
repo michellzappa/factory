@@ -23,7 +23,9 @@
       "budgetTokens": 40000000,
       "harness": "claude",
       "cwd": "~/Dev/Bipe",
-      "enabled": true
+      "enabled": true,
+      "host": "cmux-bipe",
+      "note": "mz decided on 2026-12-11: it runs on the cmux VM cmux-bipe (targets/bipe.md, Worktrees). The 01:00 slot on the mini is free since then."
     },
     {
       "target": "septena",
@@ -74,25 +76,25 @@
     },
     {
       "target": "cargo",
-      "time": "12:00",
-      "days": ["tue", "thu", "sat"],
+      "time": "01:00",
+      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
       "budgetHours": 3,
       "budgetTokens": 40000000,
       "harness": "claude",
       "cwd": "~/Dev/House/cargo",
       "enabled": true,
-      "note": "mz turned it on (2026-12-09). Shares the 12:00 slot with Toda Palavra since 2026-12-11 (Starlings moved to 17:00)."
+      "note": "mz turned it on (2026-12-09). Daily at 01:00 since 2026-12-11: the Bipe run left the mini for cmux-bipe and freed the slot."
     },
     {
       "target": "todapalavra",
       "time": "12:00",
-      "days": ["mon", "wed", "fri", "sun"],
+      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
       "budgetHours": 3,
       "budgetTokens": 40000000,
       "harness": "claude",
       "cwd": "~/Dev/TodaPalavra/toda-palavra",
       "enabled": true,
-      "note": "mz turned it on (2026-12-09). Shares the 12:00 slot with Cargo since 2026-12-11 (Starlings moved to 17:00). The checkout on mz-mini exists since 2026-12-09."
+      "note": "mz turned it on (2026-12-09). Daily at 12:00 since 2026-12-11 (Cargo moved to 01:00). The checkout on mz-mini exists since 2026-12-09."
     },
     {
       "target": "dry",
