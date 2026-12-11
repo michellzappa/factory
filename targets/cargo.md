@@ -191,8 +191,8 @@ PR, merged by the agent when green.
 
 - Branch `factory/<N>-<slug>`. Merge method: squash.
 - The repo has no required checks, no branch protection and auto-merge off.
-  `gh pr merge --auto` would merge at once, before CI. Wait for green with
-  `gh pr checks <PR> --watch`, then merge. Never `--auto`.
+  `gh pr merge --auto` would merge at once, before CI. Wait for green
+  (RUN.md step 7), then merge. Never `--auto`.
 - PR body: the surfaces from `PLAN.md` the change touches, and the
   `features.json` rows it changed (or `Parity: none`).
 

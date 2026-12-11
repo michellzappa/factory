@@ -188,8 +188,10 @@ Take `candidates` from the top. For each issue, until the budget stops you
      chosen; the merge order for a change across repos.
    - `shipPath: "land-queue"`: the playbook's Ship path section.
 7. **Wait, score and merge.** Wait in one shell call:
-   `gh pr checks <PR> -R <repo> --watch --fail-fast`. If it says that no
-   checks are reported yet, run `sleep 30` and the command again. Red: fix it on the same
+   `node ~/Dev/factory/tools/pr-checks.mjs <repo> <PR> --watch`. It works
+   with every GitHub token, also a fine-grained one that cannot read check
+   runs. If it says that no checks are reported yet, run `sleep 30` and the
+   command again. Red: fix it on the same
    branch and push again, before any other issue. Green: score the risk
    (standard §9, Risk):
 
