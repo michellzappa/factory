@@ -169,13 +169,25 @@ last checked it. Best today: Starlings (`check-docs.mjs`,
 
 - **Mac jobs run on the mini for same-repo work.** Pushes and pull requests
   from a branch in the same repo use the self-hosted runner with the label
-  `mz-mini`. A pull request from a fork uses a GitHub-hosted Mac, so outside
-  code never runs on the mini:
+  `mz-mini`. A pull request from a fork uses a GitHub-hosted Mac:
 
   ```yaml
   runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'mz-mini' || 'macos-26' }}
   ```
 
+- **The `runs-on` line is not a guard.** A pull request from a fork runs
+  the workflow files of the fork, and the fork can name `mz-mini`. The job
+  then runs on the mini as mz, next to every login and token on it. These
+  rules are the guard:
+  - A public repo with a self-hosted runner requires approval of every
+    run from an outside contributor: `approval_policy`
+    `all_external_contributors`
+    (`gh api -X PUT repos/<repo>/actions/permissions/fork-pr-contributor-approval -f approval_policy=all_external_contributors`).
+    Septena and Cargo have it since 2026-12-11.
+  - An agent never approves a workflow run from a fork. mz approves it
+    after reading the whole diff, `.github/` and build scripts included.
+  - A cloud factory machine ([docs/machines.md](../docs/machines.md)) has
+    no runner.
 - **No sudo** in a job that can land on the mini. Guard hosted-only steps
   with `if: runner.environment == 'github-hosted'`. Install tools with
   `command -v <tool> || brew install <tool>`.
@@ -228,6 +240,7 @@ These choices are reversible. mz can overrule each one.
 - `SECURITY.md`, `.gitleaks.toml`, secret scanning on.
 - Docs with `verified` and `owns`, checked in the gate.
 - CI: Linux for PRs, path filters, PR-only cancel, Mac jobs on `mz-mini`
-  with the fork fallback, no sudo on the mini.
+  with the fork fallback, no sudo on the mini, and fork approval for all
+  outside contributors in a public repo.
 - The target playbook's Gate section names the local gate command and what
   CI covers.
