@@ -354,8 +354,8 @@ pick.
   allows. Never a third attempt on the same tier. `model:deep` that fails
   twice: `agent:failed`.
 - **CI waits are shell loops, not model turns.** Wait with
-  `gh pr checks <pr> --watch` (or the target's land status command) in one
-  shell call. Do not poll in model turns.
+  `node tools/pr-checks.mjs <repo> <pr> --watch` (or the target's land
+  status command) in one shell call. Do not poll in model turns.
 
 **Ledger.** After each issue attempt on a tier, the orchestrator appends one
 line to the run ledger:

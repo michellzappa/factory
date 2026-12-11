@@ -42,6 +42,9 @@ machine of another. Do the steps in this order.
    the machine with `cmux vm push --secret <vm-id> <file> --mode 600`, run
    `gh auth login --with-token` and `gh auth setup-git`, then delete the
    file on both sides. The token never goes through chat or a log.
+   GitHub gives fine-grained tokens no Checks permission, so `gh pr checks`
+   fails on the machine; runs wait with `tools/pr-checks.mjs`, which reads
+   what the token can read.
 3. **Checkouts.** Clone into `~/work`. Link `~/Dev/<path>` to them so the
    paths of the target playbook work as on the mini. A private repo fetches
    with its read-only deploy key and pushes over HTTPS with the token:
