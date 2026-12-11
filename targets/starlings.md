@@ -116,12 +116,6 @@ The block below is the machine-readable part of this section. `tools/factory-sta
       "why": "Septena area Starlings. Product tasks only: the Sovereign government pilot project is strategy, skip it."
     },
     {
-      "source": "screenshots",
-      "by": "skill",
-      "skill": "desktop-triage",
-      "auto": "mz-mini scheduled task desktop-triage-auto, hourly"
-    },
-    {
       "source": "inbox",
       "workspace": "hq",
       "by": "planned",
@@ -294,7 +288,7 @@ run one gate at a time.
 
 ## Intake
 
-Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. HQ `Starlings` project tasks go through the `starlings-tasks-triage` skill and screenshots through `desktop-triage`, both hourly on mz-mini. The run reads the Septena area Starlings. The support line (every app's inbox) is not readable by a run yet.
+Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. HQ `Starlings` project tasks go through the `starlings-tasks-triage` skill, hourly on mz-mini. The run reads the Septena area Starlings. The support line (every app's inbox) is not readable by a run yet.
 
 ## Never
 

@@ -2,7 +2,8 @@
 
 Status: standard, 2026-12-09. Source: Septena tasks intake [Se], the feedback
 loop of [feedback.md](feedback.md) §7, the `starlings-tasks-triage`,
-`septena-tasks-triage` and `desktop-triage` skills, and the stray issues on
+`septena-tasks-triage` and `desktop-triage` skills (screenshots, dropped
+2026-12-11, Decisions), and the stray issues on
 the Bipe code repos that no run saw.
 
 Each rule names the app that does it today, in brackets: **[St]** Starlings,
@@ -101,7 +102,6 @@ the `intake` field.
 | `tasks` | `system` (`septena` or `starlings`), `area` (Septena) or `workspace` and `project` (Starlings) | Open tasks with no linked issue. [Se] [St] | Attach the issue to the task. Set the task's end state when the system has one. Never complete a task: mz does. [Se] |
 | `inbox` | `workspace` | Support messages in status `new` in the app's Starlings inbox. [Se] [B] [St] | Link the issue on the message ([feedback.md](feedback.md) §7, step 2). The fix notice follows from there. |
 | `file` | `repo`, `path` | Items in a backlog file. Only items for the active milestone become issues. [He] | Replace the item in the file with the issue link, in a PR. |
-| `screenshots` | none | Screenshots on mz's desktop. [St] [B] | The skill removes the file after the issue holds the image. |
 | `notes` | `note` (the note's name) | A shared Apple Notes note: text and images that mz and others add. It needs a Mac with Notes access. Snapshot the note before you read or edit it. | Write the issue link in the companion note, then remove exactly the entries that were filed. Keep newer edits and entries that wait. |
 
 A new kind is a PR on this standard and on `tools/targets-lint.mjs`.
@@ -143,3 +143,6 @@ skipped**.
    that the report already gives.
 4. **5 per source per run.** The same cap as triage. Reason: a flood from
    one source does not starve the others.
+5. **No screenshot intake** (mz, 2026-12-11). Marked-up Desktop
+   screenshots were one person on one Mac, and a run on a cloud machine
+   cannot see the Desktop. Report an app issue as a task or an issue.

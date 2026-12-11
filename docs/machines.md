@@ -24,7 +24,7 @@ mini. These do:
 
 - a ship path that runs on the mini (the Starlings land queue);
 - a local gate that only the mini runs (`swift test`, `remote-build`);
-- an intake that reads a Mac app (Apple Notes, the Desktop).
+- an intake that reads a Mac app (Apple Notes).
 
 ## Set up a cmux VM
 
