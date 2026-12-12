@@ -300,3 +300,21 @@ test('intake job: target all, several times a day, no lock, outside the overlap 
   assert.equal(statusRows(sched([intake]), {}, at('2026-12-03', '09:10'))[0].time, '03:00,09:00,15:00,21:00');
   assert.match(prompt('all', [], 'claude', 'intake'), /job `intake`, target `all`.*INTAKE\.md.*"The intake run"/s);
 });
+
+test('decide: a run new to the machine reports no missed slots from before it was first seen', () => {
+  const intake = run({ target: 'all', job: 'intake', time: ['03:00', '09:00', '15:00'], budgetHours: 1, cwd: '~/Dev/factory' });
+  const state = { since: '2026-12-01 00:00', runs: { 'all:intake': { firstSeen: '2026-12-03 15:05' } } };
+  const d = decide(sched([intake]), state, at('2026-12-03', '15:05'));
+  assert.deepEqual(d.missed, []);
+  assert.equal(d.start, null);
+  assert.equal(decide(sched([intake]), state, at('2026-12-04', '03:10')).start.slot, '2026-12-04 03:00');
+});
+
+test('plist: a one-shot start agent has its own label, the --run arguments and no interval', () => {
+  const p = plist({ node: '/n', script: '/s.mjs', path: '/bin', logFile: '/l', label: 'work.mz.factory-cron.start', extraArgs: ['--run', 'cargo'], interval: null });
+  assert.match(p, /<string>work\.mz\.factory-cron\.start<\/string>/);
+  assert.match(p, /<string>\/s\.mjs<\/string><string>--run<\/string><string>cargo<\/string>/);
+  assert.doesNotMatch(p, /StartInterval/);
+  assert.match(p, /--start cargo/);
+  assert.match(plist({ node: '/n', script: '/s.mjs', path: '/bin', logFile: '/l' }), /<integer>900<\/integer>/);
+});

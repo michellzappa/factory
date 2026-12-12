@@ -119,7 +119,7 @@ It adopts these standards by link and adds its lanes: who decides in each repo.
   RUN.md name no harness-only tool. `--live` also checks the labels of each
   tracker and that each issue repo's `AGENTS.md` points at the factory and its
   playbook. CI runs the offline part.
-- `tools/factory-cron.mjs [--status | --run <t> | --dry-run [--harness
+- `tools/factory-cron.mjs [--status | --run <t> | --start <t> | --dry-run [--harness
   <h>|all] | --install | --pause | --resume | --check]`: the scheduler of the
   factory runs, on mz-mini and on each machine a run names in `host`. It reads [ops/schedule.json](ops/schedule.json)
   and builds each command from [ops/harnesses.json](ops/harnesses.json). See

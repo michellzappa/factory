@@ -851,7 +851,10 @@ overhead"):
      `~/.factory/cron/logs/<date>-<target>.log`, `~/.factory/cron/cron.log`.
    - **Commands** (on a factory machine): `node ~/Dev/factory/tools/factory-cron.mjs`
      `--status` (this machine and its runs, schedule, last start, last
-     outcome, next due), `--run <target>` (start now, on any machine),
+     outcome, next due), `--run <target>` (start now, on any machine, in
+     this shell), `--start <target>` (start now, detached, in the login
+     session: use it over ssh, where the harness cannot reach its Keychain
+     sign-in),
      `--install` (write and load the LaunchAgent or the crontab line),
      `--pause` and `--resume` (this machine only, at once).
    - **Pause.** `paused: true` in the file stops every run on every machine
