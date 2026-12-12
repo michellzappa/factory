@@ -37,8 +37,13 @@
 //
 // A run is a factory run unless it names a `job` (JOBS below). A job run has
 // its own prompt and its id is `<target>:<job>`; the id keys the state, the
-// log and --run. Today the one job is `research-loop`: it reads
-// docs/research-loop/LOOP.md in the run's cwd.
+// log and --run. `research-loop` reads docs/research-loop/LOOP.md in the
+// run's cwd. `intake` reads INTAKE.md in ~/Dev/factory for every target at
+// once: its target is `all`. A job with `lock: false` only reads and files
+// issues; it never builds, so it does not take the machine lock and does not
+// count in the overlap check.
+//
+// `time` is one HH:MM or a list of them (a job that runs several times a day).
 //
 // State, logs and alerts stay on the machine, not in this public repo:
 //   ~/.factory/cron/state.json        last slot, start, outcome per target; events not yet reported
@@ -62,7 +67,17 @@ export const TIERS = ['small', 'standard', 'deep'];
 const WEEK = 7 * 1440;
 const RUN_KEYS = new Set(['target', 'job', 'time', 'days', 'budgetHours', 'budgetTokens', 'harness', 'tier', 'allowPrivate', 'cwd', 'host', 'enabled', 'note']);
 /** Runs that are not a factory run. Each names the file in the run's cwd that holds its procedure. */
-export const JOBS = { 'research-loop': { procedure: 'docs/research-loop/LOOP.md', section: 'The nightly run' } };
+export const JOBS = {
+  'research-loop': { procedure: 'docs/research-loop/LOOP.md', section: 'The nightly run' },
+  intake: { procedure: 'INTAKE.md', section: 'The intake run', allTargets: true, lock: false },
+};
+/** The target name of a job that works on every target. */
+export const ALL_TARGETS = 'all';
+
+/** The start times of a run: `time` is one HH:MM or a list. */
+export const timesOf = (r) => (Array.isArray(r.time) ? r.time : [r.time]);
+/** Whether a run takes the machine lock and counts in the overlap check. */
+export const takesLock = (r) => !(r.job && JOBS[r.job]?.lock === false);
 
 /** The id of a run: the target, or `<target>:<job>` for a job run. */
 export const runId = (r) => (r.job ? `${r.target}:${r.job}` : r.target);
@@ -115,11 +130,15 @@ export function validate(s, targets, harnesses = loadHarnesses(), isPublic = () 
     const at = `runs[${i}]${r?.target ? ` (${runId(r)})` : ''}`;
     if (typeof r !== 'object' || r === null) { p.push(`${at}: not an object`); continue; }
     for (const k of Object.keys(r)) if (!RUN_KEYS.has(k)) p.push(`${at}: unknown field ${k}`);
-    if (!targets.includes(r.target)) p.push(`${at}: target must be one of ${targets.join(', ')} (targets/<name>.md)`);
+    const allJob = r.job != null && JOBS[r.job]?.allTargets === true;
+    if (allJob ? r.target !== ALL_TARGETS : !targets.includes(r.target))
+      p.push(allJob ? `${at}: job ${r.job} works on every target: target must be ${ALL_TARGETS}` : `${at}: target must be one of ${targets.join(', ')} (targets/<name>.md)`);
     if (r.job != null && !Object.hasOwn(JOBS, r.job)) p.push(`${at}: job must be one of ${Object.keys(JOBS).join(', ')}`);
     if (seen.has(runId(r))) p.push(`${at}: target listed twice`);
     seen.add(runId(r));
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time ?? '')) p.push(`${at}: time must be HH:MM`);
+    const times = timesOf(r);
+    if (times.length === 0 || times.some((t) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(t ?? '')) || new Set(times).size !== times.length)
+      p.push(`${at}: time must be HH:MM, or a list of HH:MM without repeats`);
     if (!Array.isArray(r.days) || r.days.length === 0 || r.days.some((d) => !DAYS.includes(d)) || new Set(r.days).size !== r.days.length)
       p.push(`${at}: days must be a list of ${DAYS.join(', ')} without repeats`);
     if (typeof r.budgetHours !== 'number' || !(r.budgetHours > 0) || r.budgetHours > 12) p.push(`${at}: budgetHours must be > 0 and <= 12`);
@@ -147,15 +166,15 @@ export function validate(s, targets, harnesses = loadHarnesses(), isPublic = () 
 /** Week-minute windows [start, end) of a run: its budget plus the gap. */
 export function windows(run, gapMinutes) {
   const len = Math.round(run.budgetHours * 60) + gapMinutes;
-  return run.days.map((d) => {
-    const start = DAYS.indexOf(d) * 1440 + toMin(run.time);
+  return run.days.flatMap((d) => timesOf(run).map((t) => {
+    const start = DAYS.indexOf(d) * 1440 + toMin(t);
     return [start, start + len];
-  });
+  }));
 }
 
 /** One line per pair of enabled runs on the same machine whose windows overlap (wrapping the week). */
 export function overlaps(s) {
-  const on = s.runs.filter((r) => r.enabled);
+  const on = s.runs.filter((r) => r.enabled && takesLock(r));
   const out = [];
   for (let i = 0; i < on.length; i++)
     for (let j = i + 1; j < on.length; j++) {
@@ -163,7 +182,7 @@ export function overlaps(s) {
       if ((a.host ?? '') !== (b.host ?? '')) continue;
       const hit = windows(a, s.gapMinutes).some(([a0, a1]) =>
         windows(b, s.gapMinutes).some(([b0, b1]) => [-WEEK, 0, WEEK].some((w) => a0 < b1 + w && b0 + w < a1)));
-      if (hit) out.push(`${runId(a)} ${a.time} (${a.budgetHours} h + ${s.gapMinutes} min gap) overlaps ${runId(b)} ${b.time}`);
+      if (hit) out.push(`${runId(a)} ${timesOf(a).join(',')} (${a.budgetHours} h + ${s.gapMinutes} min gap) overlaps ${runId(b)} ${timesOf(b).join(',')}`);
     }
   return out;
 }
@@ -214,8 +233,10 @@ export function startedSlots(run, now) {
   for (const back of [1, 0]) {
     const date = addDays(now.date, -back);
     if (!run.days.includes(dowOf(date))) continue;
-    const lateness = now.minutes + back * 1440 - toMin(run.time);
-    if (lateness >= 0) out.push({ key: `${date} ${run.time}`, lateness });
+    for (const t of [...timesOf(run)].sort()) {
+      const lateness = now.minutes + back * 1440 - toMin(t);
+      if (lateness >= 0) out.push({ key: `${date} ${t}`, lateness });
+    }
   }
   return out;
 }
@@ -225,8 +246,8 @@ export function nextSlot(run, now) {
   for (let n = 0; n <= 7; n++) {
     const date = addDays(now.date, n);
     if (!run.days.includes(dowOf(date))) continue;
-    if (n === 0 && toMin(run.time) <= now.minutes) continue;
-    return `${date} ${run.time}`;
+    const t = [...timesOf(run)].sort().find((x) => n > 0 || toMin(x) > now.minutes);
+    if (t) return `${date} ${t}`;
   }
   return null;
 }
@@ -549,6 +570,7 @@ async function tick(manualTarget) {
     if (d.paused || !d.start) return;
     start = d.start;
   }
+  if (!takesLock(start.run)) return startRun(dir, readState(dir), schedule, start.run, start.slot, loadHarnesses());
   const owner = { pid: process.pid, target: runId(start.run), slot: start.slot, startedAt: new Date().toISOString() };
   if (!acquireLock(lockDir, owner)) {
     const h = lockHolder(lockDir);
@@ -572,7 +594,7 @@ export function statusRows(schedule, state, now) {
       target: runId(r),
       host: r.host ?? 'default',
       on: r.enabled ? 'on' : 'off',
-      time: r.time,
+      time: timesOf(r).join(','),
       days: r.days.length === 7 ? 'daily' : r.days.join(','),
       budget: `${r.budgetHours}h`,
       harness: `${r.harness}/${r.tier ?? 'standard'}`,

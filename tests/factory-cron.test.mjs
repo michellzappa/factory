@@ -279,3 +279,24 @@ test('cronLine: every 15 minutes, PATH, FACTORY_HOST, own sign-in; refuses a mac
   assert.doesNotMatch(l, /%/, 'cron reads % as a newline');
   assert.throws(() => cronLine({ node: '/n', script: '/s', path: '/p', host: undefined, logFile: '/l' }), /FACTORY_HOST/);
 });
+
+test('intake job: target all, several times a day, no lock, outside the overlap check', () => {
+  const intake = run({ target: 'all', job: 'intake', time: ['03:00', '09:00', '15:00', '21:00'], budgetHours: 1, cwd: '~/Dev/factory' });
+  assert.deepEqual(validate(sched([run(), intake]), TARGETS), []);
+  assert.match(validate(sched([{ ...intake, target: 'bipe' }]), TARGETS)[0], /job intake works on every target: target must be all/);
+  assert.match(validate(sched([run({ target: 'all' })]), TARGETS)[0], /target must be one of/);
+  assert.match(validate(sched([{ ...intake, time: ['03:00', '03:00'] }]), TARGETS)[0], /list of HH:MM without repeats/);
+  assert.match(validate(sched([{ ...intake, time: [] }]), TARGETS)[0], /HH:MM/);
+  // bipe 01:00 + 3 h would overlap 03:00, but intake takes no lock.
+  assert.deepEqual(overlaps(sched([run(), intake])), []);
+  // A list of times on a run that takes the lock still counts every time.
+  assert.equal(overlaps(sched([run({ time: ['01:00', '13:00'] }), run({ target: 'septena', time: '14:00' })])).length, 1);
+  assert.deepEqual(startedSlots(intake, at('2026-12-03', '09:10')).map((s) => s.key), ['2026-12-02 03:00', '2026-12-02 09:00', '2026-12-02 15:00', '2026-12-02 21:00', '2026-12-03 03:00', '2026-12-03 09:00']);
+  const d = decide(sched([intake]), { since: '2026-12-01 00:00', runs: { 'all:intake': { lastSlot: '2026-12-03 03:00' } } }, at('2026-12-03', '09:10'));
+  assert.equal(d.start.slot, '2026-12-03 09:00');
+  assert.deepEqual(d.missed, []);
+  assert.equal(nextSlot(intake, at('2026-12-03', '09:10')), '2026-12-03 15:00');
+  assert.equal(nextSlot(intake, at('2026-12-03', '21:10')), '2026-12-04 03:00');
+  assert.equal(statusRows(sched([intake]), {}, at('2026-12-03', '09:10'))[0].time, '03:00,09:00,15:00,21:00');
+  assert.match(prompt('all', [], 'claude', 'intake'), /job `intake`, target `all`.*INTAKE\.md.*"The intake run"/s);
+});

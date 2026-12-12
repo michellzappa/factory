@@ -87,6 +87,13 @@ The block below is the machine-readable part of this section. `tools/factory-sta
   },
   "intake": [
     {
+      "source": "tasks",
+      "system": "septena",
+      "project": "zprzeh",
+      "by": "intake",
+      "why": "Septena project Headroom in the Apps area. Its GitHub repo is the tracker."
+    },
+    {
       "source": "file",
       "repo": "michellzappa/headroom",
       "path": "docs/backlog.md",

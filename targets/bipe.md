@@ -113,18 +113,18 @@ The block below is the machine-readable part of this section. `tools/factory-sta
   "intake": [
     {
       "source": "tasks",
+      "system": "septena",
+      "project": "acgzqc",
+      "by": "intake",
+      "why": "Septena project Bipe in the Apps area. Its GitHub repo is the tracker."
+    },
+    {
+      "source": "tasks",
       "system": "starlings",
       "workspace": "bipe",
       "project": "Bipe",
       "by": "run",
       "why": "Product notes in the bipe workspace. Grant, partner and outreach tasks are mz's: skip them."
-    },
-    {
-      "source": "tasks",
-      "system": "septena",
-      "area": "bdqc",
-      "by": "run",
-      "why": "Septena area Bipe. Admin and payment tasks are mz's: skip them."
     },
     {
       "source": "inbox",

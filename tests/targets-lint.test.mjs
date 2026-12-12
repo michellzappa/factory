@@ -82,6 +82,10 @@ test('lintTarget: the intake field', () => {
   assert.match(lintTarget('headroom', swap([{ source: 'notes', by: 'planned', issue: 'https://github.com/a/b/issues/1' }])).join('\n'), /notes needs note/);
   assert.match(lintTarget('headroom', swap([{ source: 'notes', note: 'Bugs', by: 'run', auto: 'hourly' }])).join('\n'), /only with by skill/);
   assert.deepEqual(lintTarget('headroom', swap([{ source: 'notes', note: 'Bugs', by: 'skill', skill: 'x', auto: 'mz-mini, hourly' }])), []);
+  assert.deepEqual(lintTarget('headroom', swap([{ source: 'tasks', system: 'septena', project: 'zprzeh', by: 'intake' }])), []);
+  assert.match(lintTarget('headroom', swap([{ source: 'tasks', system: 'septena', area: 'septena', by: 'run' }])).join('\n'), /system septena with project/);
+  assert.match(lintTarget('headroom', swap([{ source: 'file', repo: 'a/b', path: 'x.md', by: 'intake' }])).join('\n'), /by intake is only for Septena tasks/);
+  assert.match(lintTarget('headroom', swap([{ source: 'notes', note: 'Bugs', by: 'daily' }])).join('\n'), /by must be run, intake, skill or planned/);
 });
 
 test('lightProblems: the registry passes; bad entries are caught', () => {
