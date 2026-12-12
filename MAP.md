@@ -15,7 +15,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 
 | Practice | Seen in | Best today | Status |
 |---|---|---|---|
-| Intake: every source (tasks, support inbox, backlog files, stray issues on code repos, outside authors, security reports) ends in one tracker | St, Se, Bi, He, TP | Se (tasks intake in the run) | **standard** ([intake](standards/intake.md)) |
+| Intake: every source (tasks, support inbox, backlog files, stray issues on code repos, outside authors, security reports) ends in one tracker | St, Se, Bi, He, TP | Se (Septena Apps projects, intake job every 6 hours) | **standard** ([intake](standards/intake.md)) |
 | Issue lifecycle and labels: triage, ready-for-agent, blocked | St, Se, Bi | | next (factory) |
 | Milestones and the milestone review | St, Bi, He, Se (`docs/ROADMAP.md`) | St (`docs/MILESTONES.md`) | next (factory) |
 | Decisions: ADRs for hard-to-undo choices, specs for features | Bi (numbered ADRs), Se (`*_SPEC.md`), St (`docs/`) | Bi | candidate |

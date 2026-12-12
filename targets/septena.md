@@ -117,9 +117,9 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     {
       "source": "tasks",
       "system": "septena",
-      "area": "septena",
-      "by": "run",
-      "why": "The septena-tasks-triage skill reads it too, by hand. The key check (intake §4) keeps the two from filing twice."
+      "project": "aq3ts8",
+      "by": "intake",
+      "why": "Septena project Septena in the Apps area. Its GitHub repo is the tracker."
     },
     {
       "source": "inbox",
@@ -326,7 +326,7 @@ Workspace `septena`. Fallback: the file in the block (standard §13).
 
 ## Intake
 
-Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. Septena tasks: up to 5 per run, with the septena-tasks connector. A harness without it skips them and says so in the report.
+Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. Septena tasks in the project Septena (Apps area) go through the intake job ([INTAKE.md](../INTAKE.md)), not the run.
 
 - **Answered thread** with no linked issue: open the build ticket with mz's
   choice, attach the issue to the task as a GitHub-issue artifact, set the

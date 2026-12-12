@@ -92,6 +92,13 @@ The block below is the machine-readable part of this section. `tools/factory-sta
   },
   "intake": [
     {
+      "source": "tasks",
+      "system": "septena",
+      "project": "pmhtyn",
+      "by": "intake",
+      "why": "Septena project Cargo in the Apps area. Its GitHub repo is the tracker."
+    },
+    {
       "source": "notes",
       "note": "Cargo Bugs",
       "by": "planned",

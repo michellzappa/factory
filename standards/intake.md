@@ -1,6 +1,6 @@
 # Intake: the house standard
 
-Status: standard, 2026-12-09. Source: Septena tasks intake [Se], the feedback
+Status: standard, 2026-12-09; Septena front door 2026-12-12. Source: Septena tasks intake [Se], the feedback
 loop of [feedback.md](feedback.md) §7, the `starlings-tasks-triage`,
 `septena-tasks-triage` and `desktop-triage` skills (screenshots, dropped
 2026-12-11, Decisions), and the stray issues on
@@ -32,6 +32,8 @@ report that intake does not carry over is a report the factory never sees.
   its kind (§5). `tools/targets-lint.mjs` checks them.
 - `by` says who reads the source:
   - `run`: the factory run reads it, in RUN.md step 7.
+  - `intake`: the intake job reads it ([INTAKE.md](../INTAKE.md)), several
+    times a day, for every target at once. Only Septena tasks (§5a).
   - `skill`: a skill reads it, outside the run. `skill` names it. The skill
     follows §4 and §6. When the skill also runs unattended, `auto` says
     where and how often (for example a scheduled task on mz-mini, hourly).
@@ -99,12 +101,44 @@ the `intake` field.
 
 | `source` | Fields | What intake reads | Close the loop (§6) |
 |---|---|---|---|
-| `tasks` | `system` (`septena` or `starlings`), `area` (Septena) or `workspace` and `project` (Starlings) | Open tasks with no linked issue. [Se] [St] | Attach the issue to the task. Set the task's end state when the system has one. Never complete a task: mz does. [Se] |
+| `tasks` | `system` (`septena` or `starlings`), `project` (Septena: the app's project in the Apps area), or `workspace` and `project` (Starlings) | Open tasks with no linked issue. [Se] [St] | Septena: §5a. Starlings: attach the issue to the task. Never complete a Starlings task: mz does. |
 | `inbox` | `workspace` | Support messages in status `new` in the app's Starlings inbox. [Se] [B] [St] | Link the issue on the message ([feedback.md](feedback.md) §7, step 2). The fix notice follows from there. |
 | `file` | `repo`, `path` | Items in a backlog file. Only items for the active milestone become issues. [He] | Replace the item in the file with the issue link, in a PR. |
 | `notes` | `note` (the note's name) | A shared Apple Notes note: text and images that mz and others add. It needs a Mac with Notes access. Snapshot the note before you read or edit it. | Write the issue link in the companion note, then remove exactly the entries that were filed. Keep newer edits and entries that wait. |
 
 A new kind is a PR on this standard and on `tools/targets-lint.mjs`.
+
+## 5a. Septena: the front door
+
+Septena is where mz starts every piece of app work. [Se]
+
+1. **One area, one project per app.** The Septena area `Apps` holds one
+   project per target. The project's GitHub repo is the target's tracker.
+   The target's `intake` field names the project id. A project in `Apps`
+   without a GitHub repo (marketing, journal, beta, a pilot) is mz's work:
+   the factory never reads it.
+2. **The intake job reads it.** `by: "intake"`. The job runs several times a
+   day ([INTAKE.md](../INTAKE.md), `ops/schedule.json`). It never builds.
+3. **Never claim.** Septena refuses to let an agent complete a task that an
+   agent claimed or that is assigned to an agent. The intake job reads and
+   writes without a claim, so it can complete the task at the end.
+4. **Ask in the task.** When the job cannot write a buildable issue, it asks
+   in the task's conversation: one turn with 1 to 4 questions, each with 2 to
+   4 options and the recommended one first. It files nothing until mz
+   answers. A later run reads the answer. Questions about an issue that
+   exists stay on the issue ([factory.md](factory.md) §2).
+5. **Read the attachments.** A screenshot or a file on the task is part of
+   the report. The job reads each attachment that the connector serves and
+   copies each image onto the issue, so triage and the build see it. When the
+   connector cannot serve the bytes, the issue lists the attachment by name
+   with the task link, and the report counts it.
+6. **Close the loop.** File the issue (§4), add the issue link to the task as
+   a reference, then complete the task. When Septena refuses the completion
+   (the task is assigned to an agent, waits in Review or had a claim), set
+   the end state `decomposed` instead: the task moves to Review ▸ Tracked
+   and mz closes it.
+7. **What stays.** A task that asks mz to act in person (§4 rule 8) stays
+   open, with one turn that says why.
 
 ## 6. Close the loop
 
@@ -143,6 +177,15 @@ skipped**.
    that the report already gives.
 4. **5 per source per run.** The same cap as triage. Reason: a flood from
    one source does not starve the others.
-5. **No screenshot intake** (mz, 2026-12-11). Marked-up Desktop
+5. **No Desktop screenshot intake** (mz, 2026-12-11). Marked-up Desktop
    screenshots were one person on one Mac, and a run on a cloud machine
-   cannot see the Desktop. Report an app issue as a task or an issue.
+   cannot see the Desktop. A screenshot goes on the Septena task as an
+   attachment (§5a rule 5).
+6. **Septena is the front door; a project, not an area** (mz, 2026-12-12).
+   Reason: a project maps to exactly one target and one repo, Septena stores
+   the repo on the project, and the connector lists a project's open tasks.
+   Areas mixed build work with strategy and marketing, so each target needed
+   skip rules.
+7. **Complete the task when the issue exists** (mz, 2026-12-12). Reason: the
+   issue is the one work list. A task that stays open after it moved is a
+   second copy that drifts.

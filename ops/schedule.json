@@ -6,6 +6,18 @@
   "graceMinutes": 120,
   "runs": [
     {
+      "target": "all",
+      "job": "intake",
+      "time": ["03:00", "09:00", "15:00", "21:00"],
+      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "budgetHours": 1,
+      "budgetTokens": 5000000,
+      "harness": "claude",
+      "cwd": "~/Dev/factory",
+      "enabled": true,
+      "note": "mz decided on 2026-12-12: Septena Apps projects are the front door (standards/intake.md §5a). Every 6 hours on mz-mini, which has the Septena connector. INTAKE.md; it takes no build lock."
+    },
+    {
       "target": "headroom",
       "time": "21:00",
       "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],

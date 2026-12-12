@@ -17,7 +17,8 @@ Most of the text is written for agents, in plain technical English.
 harness. [standards/factory.md](standards/factory.md) holds the rules.
 [ops/harnesses.json](ops/harnesses.json) maps the tiers to the models of
 each harness. [ops/schedule.json](ops/schedule.json) says when each run
-starts.
+starts. [INTAKE.md](INTAKE.md) is the intake job: it moves app work
+from Septena into the trackers as issues, several times a day.
 
 ## The end state
 

@@ -771,8 +771,11 @@ overhead"):
    next report.
 2. **Questions** go on the issue (§2) and, when the harness has the
    connector, also to the target's Starlings workspace. Septena tasks do not
-   take factory questions. Changed on 2026-12-04 (factory#106): the issue is
-   the one place that every harness can write.
+   take factory questions about an issue. Changed on 2026-12-04
+   (factory#106): the issue is the one place that every harness can write.
+   One exception (2026-12-12): the intake job asks about a Septena task that
+   has no issue yet in the task's own conversation
+   ([intake.md](intake.md) §5a).
 3. **Defaults expire** after 7 days without an overrule (§2). Real questions
    never expire.
 4. **The schedule** is [`ops/schedule.json`](../ops/schedule.json) in this

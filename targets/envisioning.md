@@ -136,8 +136,9 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     {
       "source": "tasks",
       "system": "septena",
-      "area": "envisioning",
-      "by": "run"
+      "project": "du96jw",
+      "by": "intake",
+      "why": "Septena project Envisioning.com in the Apps area. Its GitHub repo is the tracker."
     }
   ]
 }
@@ -427,7 +428,7 @@ Workspace `envisioning`. Fallback: the file in the block (standard §13).
 
 ## Intake
 
-Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. A task about the site, the MCP or a public research surface becomes an envisioning.com issue. Sales, lead and strategy tasks stay in Septena: skip them.
+Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. Septena tasks in the project Envisioning.com (Apps area) go through the intake job ([INTAKE.md](../INTAKE.md)). Sales, lead and strategy tasks stay in the Envisioning area, which the factory does not read.
 
 ### Vox Silici
 

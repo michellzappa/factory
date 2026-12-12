@@ -101,19 +101,19 @@ The block below is the machine-readable part of this section. `tools/factory-sta
   "intake": [
     {
       "source": "tasks",
+      "system": "septena",
+      "project": "p6ygyp",
+      "by": "intake",
+      "why": "Septena project Starlings in the Apps area. Its GitHub repo is the tracker."
+    },
+    {
+      "source": "tasks",
       "system": "starlings",
       "workspace": "hq",
       "project": "Starlings",
       "by": "skill",
       "skill": "starlings-tasks-triage",
       "auto": "mz-mini scheduled task starlings-tasks-triage-auto, hourly"
-    },
-    {
-      "source": "tasks",
-      "system": "septena",
-      "area": "r8p2",
-      "by": "run",
-      "why": "Septena area Starlings. Product tasks only: the Sovereign government pilot project is strategy, skip it."
     },
     {
       "source": "inbox",
@@ -288,7 +288,7 @@ run one gate at a time.
 
 ## Intake
 
-Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. HQ `Starlings` project tasks go through the `starlings-tasks-triage` skill, hourly on mz-mini. The run reads the Septena area Starlings. The support line (every app's inbox) is not readable by a run yet.
+Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. HQ `Starlings` project tasks go through the `starlings-tasks-triage` skill, hourly on mz-mini. Septena tasks in the project Starlings (Apps area) go through the intake job ([INTAKE.md](../INTAKE.md)). The support line (every app's inbox) is not readable by a run yet.
 
 ## Never
 

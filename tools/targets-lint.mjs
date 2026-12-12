@@ -109,13 +109,14 @@ export const FIELDS = {
     if (!Array.isArray(v)) return 'must list the sources that are not GitHub (can be empty), standards/intake.md §2';
     for (const [i, x] of v.entries()) {
       if (!isObj(x) || !(x.source in INTAKE_KINDS)) return `[${i}]: source must be one of ${Object.keys(INTAKE_KINDS).join(', ')}`;
-      if (!['run', 'skill', 'planned'].includes(x.by)) return `[${i}]: by must be run, skill or planned`;
+      if (!['run', 'intake', 'skill', 'planned'].includes(x.by)) return `[${i}]: by must be run, intake, skill or planned`;
       if (x.by === 'skill' && !(typeof x.skill === 'string' && x.skill)) return `[${i}]: by skill needs skill (its name)`;
       if (x.by === 'planned' && !(typeof x.issue === 'string' && /^https:\/\/github\.com\//.test(x.issue))) return `[${i}]: by planned needs issue (a GitHub link)`;
       const allowed = new Set(['source', 'by', 'skill', 'auto', 'issue', 'why', ...INTAKE_KINDS[x.source]]);
       const extra = Object.keys(x).filter((k) => !allowed.has(k));
       if (extra.length) return `[${i}]: unknown key ${extra.join(', ')}`;
-      if (x.source === 'tasks' && !(x.system === 'septena' ? typeof x.area === 'string' : x.system === 'starlings' && typeof x.workspace === 'string' && typeof x.project === 'string')) return `[${i}]: tasks needs system septena with area, or system starlings with workspace and project`;
+      if (x.source === 'tasks' && !(x.system === 'septena' ? typeof x.project === 'string' && x.area === undefined && x.workspace === undefined : x.system === 'starlings' && typeof x.workspace === 'string' && typeof x.project === 'string')) return `[${i}]: tasks needs system septena with project (its project in the Apps area), or system starlings with workspace and project`;
+      if (x.by === 'intake' && !(x.source === 'tasks' && x.system === 'septena')) return `[${i}]: by intake is only for Septena tasks (INTAKE.md)`;
       if (x.source === 'inbox' && !(typeof x.workspace === 'string' && x.workspace)) return `[${i}]: inbox needs workspace`;
       if (x.source === 'notes' && !(typeof x.note === 'string' && x.note)) return `[${i}]: notes needs note (the note's name)`;
       if (x.auto !== undefined && !(typeof x.auto === 'string' && x.by === 'skill')) return `[${i}]: auto is a text, only with by skill`;
