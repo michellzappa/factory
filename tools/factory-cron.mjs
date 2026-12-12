@@ -9,6 +9,7 @@
 //        node tools/factory-cron.mjs --status     each run: schedule, last start, last outcome, next due
 //        node tools/factory-cron.mjs --check      validate ops/schedule.json (exit 1 on a problem)
 //        node tools/factory-cron.mjs --run <id>   start run <id> now (takes the lock, ignores the clock)
+//        node tools/factory-cron.mjs --start <id> start run <id> now, detached, in the login session (use this over ssh)
 //        node tools/factory-cron.mjs --dry-run [--harness <h>|all]   print the command of each run; start nothing
 //        node tools/factory-cron.mjs --install    macOS: write the LaunchAgent plist and load it;
 //                                                 Linux: write the crontab line (needs FACTORY_HOST). Idempotent.
@@ -268,8 +269,9 @@ export function decide(schedule, state, now, { localPause = false, machine: m = 
   const due = [];
   for (const run of live) {
     const last = state.runs?.[runId(run)]?.lastSlot ?? '';
+    const since = state.runs?.[runId(run)]?.firstSeen ?? state.since;
     for (const slot of startedSlots(run, now)) {
-      if (slot.key <= last || (state.since && slot.key < state.since)) continue;
+      if (slot.key <= last || (since && slot.key < since)) continue;
       if (slot.lateness <= schedule.graceMinutes) due.push({ run, slot: slot.key, lateness: slot.lateness });
       else res.missed.push({ target: runId(run), slot: slot.key, lateness: slot.lateness });
     }
@@ -553,6 +555,8 @@ async function tick(manualTarget) {
   const now = localParts(new Date(), schedule.timezone);
   const state = readState(dir);
   state.since ??= now.key;
+  // A run new to this machine has no slots before now: none is missed.
+  for (const r of schedule.runs) if (!state.runs?.[runId(r)]) record(state, runId(r), { firstSeen: now.key });
   const lockDir = join(dir, 'lock');
 
   let start;
@@ -637,21 +641,22 @@ function status() {
   if (state.events?.length) console.log(`events waiting for the next report: ${state.events.length}`);
 }
 
-export function plist({ node, script, path, logFile }) {
+export function plist({ node, script, path, logFile, label = LABEL, extraArgs = [], interval = 900 }) {
+  const by = interval ? '--install' : `--start ${extraArgs.at(-1) ?? ''}`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- The factory scheduler. Written by: node ~/Dev/factory/tools/factory-cron.mjs --install
+<!-- The factory scheduler. Written by: node ~/Dev/factory/tools/factory-cron.mjs ${by}
      Schedule: ~/Dev/factory/ops/schedule.json. Rules: standards/factory.md §13. -->
 <plist version="1.0"><dict>
-  <key>Label</key><string>${LABEL}</string>
+  <key>Label</key><string>${label}</string>
   <key>ProgramArguments</key><array>
-    <string>${node}</string><string>${script}</string>
+    <string>${node}</string><string>${script}</string>${extraArgs.map((a) => `<string>${a}</string>`).join('')}
   </array>
   <key>EnvironmentVariables</key><dict>
     <key>PATH</key><string>${path}</string>
   </dict>
-  <key>StartInterval</key><integer>900</integer>
-  <key>RunAtLoad</key><true/>
+${interval ? `  <key>StartInterval</key><integer>${interval}</integer>
+` : ''}  <key>RunAtLoad</key><true/>
   <key>ProcessType</key><string>Background</string>
   <key>StandardOutPath</key><string>${logFile}</string>
   <key>StandardErrorPath</key><string>${logFile}</string>
@@ -715,6 +720,40 @@ function install() {
   console.log(`${LABEL}: written to ${file} and loaded (every 15 minutes)`);
 }
 
+/**
+ * Start one run now, detached, in the machine's login session: `--start <id>`.
+ * macOS: a one-shot LaunchAgent in the gui domain, so the harness reaches its
+ * Keychain sign-in. A plain --run over ssh has no Keychain and fails with
+ * "Not logged in". Linux: a detached --run. The run uses the lock as --run does.
+ */
+function startDetached(id) {
+  const schedule = loadSchedule();
+  if (!schedule.runs.some((r) => runId(r) === id)) throw new Error(`no run ${id} in ops/schedule.json (an id is the target, or <target>:<job>)`);
+  const h = lockHolder(join(home(), 'lock'));
+  const run = schedule.runs.find((r) => runId(r) === id);
+  if (h && takesLock(run)) throw new Error(`the lock is held by ${h.target ?? h.what} (pid ${h.pid}); start ${id} when it ends`);
+  const script = join(ROOT, 'tools', 'factory-cron.mjs');
+  if (process.platform !== 'darwin') {
+    spawn(process.execPath, [script, '--run', id], { detached: true, stdio: 'ignore' }).unref();
+    return console.log(`${id}: started, detached. Log: ~/.factory/cron/logs/`);
+  }
+  const dir = home();
+  mkdirSync(dir, { recursive: true });
+  const label = `${LABEL}.start`;
+  const file = join(dir, 'start.plist');
+  const hd = homedir();
+  writeFileSync(file, plist({
+    node: process.execPath, script, label, extraArgs: ['--run', id], interval: null,
+    path: `${hd}/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin`,
+    logFile: join(dir, 'cron.log'),
+  }));
+  const domain = `gui/${process.getuid?.()}`;
+  spawnSync('launchctl', ['bootout', `${domain}/${label}`]);
+  const r = spawnSync('launchctl', ['bootstrap', domain, file], { encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`launchctl bootstrap failed: ${r.stderr.trim()}`);
+  console.log(`${id}: started in the login session. --status shows it; log in ~/.factory/cron/logs/`);
+}
+
 async function main(args) {
   const [cmd, arg] = args;
   if (cmd === '--status') return status();
@@ -741,6 +780,10 @@ async function main(args) {
   if (cmd === '--resume') {
     rmSync(join(home(), 'paused'), { force: true });
     return console.log('resumed on this machine');
+  }
+  if (cmd === '--start') {
+    if (!arg) throw new Error('--start needs a run id (a target, or <target>:<job>)');
+    return startDetached(arg);
   }
   if (cmd === '--run') {
     if (!arg) throw new Error('--run needs a run id (a target, or <target>:<job>)');
