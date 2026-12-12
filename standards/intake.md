@@ -112,11 +112,12 @@ A new kind is a PR on this standard and on `tools/targets-lint.mjs`.
 
 Septena is where mz starts every piece of app work. [Se]
 
-1. **One area, one project per app.** The Septena area `Apps` holds one
-   project per target. The project's GitHub repo is the target's tracker.
-   The target's `intake` field names the project id. A project in `Apps`
-   without a GitHub repo (marketing, journal, beta, a pilot) is mz's work:
-   the factory never reads it.
+1. **`Apps` holds issue pipelines only.** The Septena area `Apps` holds one
+   project per target, and every project has a GitHub repo: the target's
+   tracker. The target's `intake` field names the project id. Marketing,
+   journal, beta and pilot work stays in the app's own area, which the
+   factory never reads. A project whose repo is no target's tracker (for
+   example this repo) still gets issues; no run triages them.
 2. **The intake job reads it.** `by: "intake"`. The job runs several times a
    day ([INTAKE.md](../INTAKE.md), `ops/schedule.json`). It never builds.
 3. **Never claim.** Septena refuses to let an agent complete a task that an

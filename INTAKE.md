@@ -26,12 +26,18 @@ For each file in `targets/`, read the `intake` field. Each entry with
 `source: "tasks"`, `system: "septena"` and `by: "intake"` maps a Septena
 project id to that target and its `tracker`.
 
-Read the projects of the Septena area `Apps`. A project with a GitHub repo
-that no target maps is a gap: list it in the report. Do not read it.
+Read the projects of the Septena area `Apps`. Every project there is a
+pipeline:
+
+- A project that a target maps: its issues go to the target's tracker.
+- A project with a GitHub repo that no target maps: its issues go to that
+  repo. Name it in the report.
+- A project without a GitHub repo is a gap: list it first in the report. Do
+  not read it.
 
 ### 3. Work each project
 
-For each mapped project, read its notes and its open tasks. Skip a task that
+For each project with a repo, read its notes and its open tasks. Skip a task that
 has a GitHub issue reference, that is in Review, or that mz is doing now.
 Take at most 5 tasks per project, oldest first. Never claim a task.
 
