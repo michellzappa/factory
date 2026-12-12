@@ -24,7 +24,7 @@ are the `starlings` target.
 | `envisioning/core` | Code: the CRM and CMS behind the site. Its own issues are not in this queue. | `~/Dev/Envisioning/core-web` | No |
 | `envisioning/foresight-skill` | Code: the agent skills that the MCP prompts mirror | `~/Dev/Envisioning/foresight-skill` | Yes |
 | `envisioning/vox-silici` | Tracker and code: Vox Silici, the open multi-model panel engine (CLI and MCP). Its issues are in this queue. | `~/Dev/_/vox-silici` | Yes |
-| `envisioning/hindsight` | Code and data: Hindsight, the graded forecast record that envisioning.com and the MCP read through GitHub raw. Its own issues are not in this queue. | `~/Dev/Envisioning/hindsight` | Yes |
+| `envisioning/hindsight` | Code, data and grading: Hindsight, the graded forecast record that envisioning.com and the MCP read through GitHub raw. Its `grading` issues are in this queue (Queue); its other issues are not. | `~/Dev/Envisioning/hindsight` | Yes |
 
 The block below is the machine-readable part of this section. `tools/factory-state.mjs` reads it.
 
@@ -34,12 +34,12 @@ The block below is the machine-readable part of this section. `tools/factory-sta
   "tracker": "envisioning/envisioning.com",
   "issueRepos": [
     "envisioning/envisioning.com",
-    "envisioning/vox-silici"
+    "envisioning/vox-silici",
+    "envisioning/hindsight"
   ],
   "codeRepos": [
     "envisioning/core",
-    "envisioning/foresight-skill",
-    "envisioning/hindsight"
+    "envisioning/foresight-skill"
   ],
   "milestonesDoc": "docs/MILESTONES.md",
   "labels": {
@@ -48,7 +48,8 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     "security": "security",
     "workflow": []
   },
-  "first": [],
+  "first": ["grading"],
+  "issueLabels": { "envisioning/hindsight": "grading" },
   "branchPrefix": "factory/",
   "shipPath": "pr",
   "mergeMethod": "squash",
@@ -181,6 +182,28 @@ to this run. Leave them alone.
 ## Queue
 
 No queue script. Use the standard `gh issue list`.
+
+**Grading track** (mz, 2026-12-12: "ensure that factory grades hindsight
+work as we have lots of ungraded ones"). The track rule is the label
+`grading` on `envisioning/hindsight`: those issues go before the active
+milestone. Take **one** grading issue per run, then the milestone work, so
+the focus milestones keep moving. Of Hindsight's issues, only `grading`
+issues are in this queue; untriaged Hindsight issues are not triaged here.
+
+- Sources: `scripts/refresh-due.mjs` (Hindsight, monthly workflow) opens a
+  `refresh` issue per source with an overdue edition, and on the 1st of
+  January one `Re-grade: claims whose target year closed in <year>` issue.
+  Both carry `grading`, `ready-for-agent` and `model:deep`.
+- Read Hindsight's `AGENTS.md` and `docs/HANDOFF.md` first. The runbook
+  is there: capture, `pnpm normalize`, two blind grader agents, the
+  audit sample and the kappa gate, the final file, `pnpm manifest`.
+- Graders are agents on the subscription (`claude -p`, Vox Silici), never
+  OpenRouter (Model use, below). A wave that fails the kappa gate is
+  reported, not pushed.
+- Hindsight commits to `main` after its gate. A release tag (`#76`) waits
+  for mz: list it in the report.
+- An issue whose window has not closed carries `blocked` (the study posters
+  until 1 January): skip it.
 
 ## Worktrees
 

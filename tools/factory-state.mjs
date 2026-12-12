@@ -134,8 +134,12 @@ export function flatten(raw) {
 export function plan(target, raw, now = new Date()) {
   const flat = flatten({ ...raw, tracker: target.tracker });
   const { prs, milestones, doc, advisories } = flat;
+  // An issue repo listed in `issueLabels` is in the queue only with that label (envisioning:
+  // Hindsight's `grading` issues); its other issues are neither queue nor stray.
+  const only = target.issueLabels ?? {};
+  const inQueue = (i) => target.issueRepos.includes(i.repo) && (!only[i.repo] || i.labels.includes(only[i.repo]));
   // Issues on a code repo are stray: the intake moves them to the tracker (intake §3).
-  const issues = flat.issues.filter((i) => target.issueRepos.includes(i.repo));
+  const issues = flat.issues.filter(inQueue);
   const strayIssues = flat.issues.filter((i) => !target.issueRepos.includes(i.repo));
   const L = target.labels;
   const workflow = new Set(['ready-for-agent', L['needs-decision'], L['ready-for-human'], 'blocked', 'wontfix', ...L.workflow]);
@@ -170,12 +174,13 @@ export function plan(target, raw, now = new Date()) {
 
   // §7 candidates.
   const ready = issues.filter((i) => i.labels.includes('ready-for-agent') && !i.labels.some((l) => STAGE.includes(l)) && i.assignees === 0 && i.blockedBy === 0);
+  const first = new Set(target.first);
+  // A track issue (§11) is pickable without a milestone: the track rule is its rank.
   const pickable = ready.filter((i) => {
     const m = i.milestone ? rankOf.get(i.milestone) : null;
-    return (m && !m.skipped) || isSecurityP1(i);
+    return (m && !m.skipped) || isSecurityP1(i) || i.labels.some((l) => first.has(l));
   });
   const recent = pickable.filter((i) => age(i.updatedAt) < 2);
-  const first = new Set(target.first);
   const issueRepoRank = (repo) => target.issueRepos.indexOf(repo);
   const candidates = pickable.filter((i) => age(i.updatedAt) >= 2).map((i) => ({
     ...short(i),

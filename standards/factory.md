@@ -621,7 +621,8 @@ standard. Every playbook has every section, in that order.
 | `tracker`, `issueRepos`, `codeRepos` | `owner/repo`. `issueRepos` starts with the tracker. |
 | `milestonesDoc` | The milestones document in the tracker. |
 | `labels` | `needs-decision`, `ready-for-human`, `security`: the label of each role. `workflow`: extra workflow labels. |
-| `first` | Track rule labels (Queue). Can be empty. |
+| `first` | Track rule labels (Queue). Can be empty. A track issue is pickable without a milestone. |
+| `issueLabels` | Optional `{ repo: label }`: an issue repo whose issues count only with that label (a track living in a repo whose other issues are not in the queue). |
 | `branchPrefix` | The prefix of factory branches. |
 | `shipPath`, `mergeMethod` | `pr` with `squash`, `merge` or `rebase`; or `land-queue` with `land-queue`. |
 | `worktrees` | The factory worktree path of each repo. |
