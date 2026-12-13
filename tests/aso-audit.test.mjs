@@ -76,3 +76,27 @@ test('auditKeywords sorts open before winnable before crowded and formats markdo
   assert.match(md, /# ASO Incumbent Audit \(BR,/);
   assert.match(md, /\| open \| \*\*open\*\* \| 12 \|/);
 });
+
+test('auditKeywords retries HTTP 429 with backoff', async () => {
+  let calls = 0;
+  const fakeFetch = async () => {
+    calls += 1;
+    if (calls < 3) return { ok: false, status: 429 };
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        results: [{ trackId: 9, trackName: 'Recovered', artistName: 'Solo', averageUserRating: 4.5, userRatingCount: 5, currentVersionReleaseDate: '2026-01-01T00:00:00Z' }],
+      }),
+    };
+  };
+
+  const report = await auditKeywords(['retry-me'], {
+    country: 'us',
+    nowYear: 2026,
+    fetchImpl: fakeFetch,
+    sleepImpl: async () => {},
+  });
+  assert.equal(calls, 3);
+  assert.equal(report.results[0].verdict, 'open');
+});

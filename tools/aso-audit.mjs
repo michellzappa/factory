@@ -96,24 +96,37 @@ export function scoreIncumbents(keyword, apps, nowYear = new Date().getUTCFullYe
   };
 }
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 /**
  * Fetch top App Store apps for a keyword via Apple's public iTunes Search API.
+ * Retries HTTP 429 with exponential backoff.
  */
-export async function fetchItunesSearch(keyword, { country = DEFAULT_COUNTRY, limit = DEFAULT_LIMIT, fetchImpl = fetch } = {}) {
+export async function fetchItunesSearch(
+  keyword,
+  { country = DEFAULT_COUNTRY, limit = DEFAULT_LIMIT, fetchImpl = fetch, maxRetries = 3, baseDelayMs = 1200, sleepImpl = sleep } = {},
+) {
   const url = new URL('https://itunes.apple.com/search');
   url.searchParams.set('term', keyword);
   url.searchParams.set('country', country.toLowerCase());
   url.searchParams.set('entity', 'software');
   url.searchParams.set('limit', String(limit));
 
-  const res = await fetchImpl(url.toString(), {
-    headers: { 'User-Agent': 'michellzappa-factory-aso-audit/1.0' },
-  });
-  if (!res.ok) {
-    throw new Error(`iTunes Search HTTP ${res.status} for "${keyword}" (${country})`);
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const res = await fetchImpl(url.toString(), {
+      headers: { 'User-Agent': 'michellzappa-factory-aso-audit/1.0' },
+    });
+    if (res.status === 429 && attempt < maxRetries) {
+      await sleepImpl(baseDelayMs * (attempt + 1));
+      continue;
+    }
+    if (!res.ok) {
+      throw new Error(`iTunes Search HTTP ${res.status} for "${keyword}" (${country})`);
+    }
+    const data = await res.json();
+    return Array.isArray(data.results) ? data.results : [];
   }
-  const data = await res.json();
-  return Array.isArray(data.results) ? data.results : [];
+  throw new Error(`iTunes Search HTTP 429 for "${keyword}" (${country}) after ${maxRetries} retries`);
 }
 
 /**
@@ -123,10 +136,21 @@ export async function auditKeywords(keywords, opts = {}) {
   const country = (opts.country ?? DEFAULT_COUNTRY).toLowerCase();
   const limit = opts.limit ?? DEFAULT_LIMIT;
   const nowYear = opts.nowYear ?? new Date().getUTCFullYear();
+  const paceMs = opts.paceMs ?? (opts.fetchImpl ? 0 : 400);
+  const sleepImpl = opts.sleepImpl ?? sleep;
   const results = [];
 
-  for (const kw of keywords) {
-    const apps = await fetchItunesSearch(kw, { country, limit, fetchImpl: opts.fetchImpl ?? fetch });
+  for (let i = 0; i < keywords.length; i++) {
+    const kw = keywords[i];
+    if (i > 0 && paceMs > 0) await sleepImpl(paceMs);
+    const apps = await fetchItunesSearch(kw, {
+      country,
+      limit,
+      fetchImpl: opts.fetchImpl ?? fetch,
+      maxRetries: opts.maxRetries ?? 3,
+      baseDelayMs: opts.baseDelayMs ?? 1200,
+      sleepImpl,
+    });
     results.push(scoreIncumbents(kw, apps, nowYear));
   }
 
