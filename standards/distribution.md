@@ -2,9 +2,11 @@
 
 Status: standard, 2026-12-13. Source: portfolio distribution review of
 2026-12-13, [aeo.md](aeo.md), [store.md](store.md), [site.md](site.md),
-[minis.md](minis.md), and the private playbooks in `michellzappa/playbooks`
-(`growth/search-the-first-30-pages`, `growth/app-growth-to-first-5k-mrr`,
-`growth/answer-engine-visibility`).
+[minis.md](minis.md), the repeatable skill `claude-home/skills/keyword-study`,
+and the private playbooks in `michellzappa/playbooks`
+(`playbooks:growth/keyword-study`, `playbooks:growth/search-the-first-30-pages`,
+`playbooks:growth/app-growth-to-first-5k-mrr`,
+`playbooks:growth/answer-engine-visibility`).
 
 This standard covers how the house allocates distribution work across its
 portfolio so that agents spend tokens on compounding, faceless channels without
