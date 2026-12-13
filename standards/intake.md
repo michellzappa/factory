@@ -140,6 +140,13 @@ Septena is where mz starts every piece of app work. [Se]
    and mz closes it.
 7. **What stays.** A task that asks mz to act in person (§4 rule 8) stays
    open, with one turn that says why.
+8. **A link is an idea.** A task that is a link, with or without a few words,
+   is an idea for the app of its project. The job never asks what to do with
+   it. It reads the whole source, checks what the app has today, files one
+   idea issue and closes the loop. The issue says, in the job's own words:
+   what the source says, what the app has now, and the one thing to take. It
+   has the label `idea` ([factory.md](factory.md) §3), so no run builds it
+   before mz picks it. The job asks only when it cannot read the source.
 
 ## 6. Close the loop
 
@@ -190,3 +197,6 @@ skipped**.
 7. **Complete the task when the issue exists** (mz, 2026-12-12). Reason: the
    issue is the one work list. A task that stays open after it moved is a
    second copy that drifts.
+8. **A saved link becomes an idea issue** (mz, 2026-12-13). Reason: mz saves
+   a link because it holds an idea for the app. A question about each link
+   left every one of them unprocessed.

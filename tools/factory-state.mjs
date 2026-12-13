@@ -142,7 +142,7 @@ export function plan(target, raw, now = new Date()) {
   const issues = flat.issues.filter(inQueue);
   const strayIssues = flat.issues.filter((i) => !target.issueRepos.includes(i.repo));
   const L = target.labels;
-  const workflow = new Set(['ready-for-agent', L['needs-decision'], L['ready-for-human'], 'blocked', 'wontfix', ...L.workflow]);
+  const workflow = new Set(['ready-for-agent', L['needs-decision'], L['ready-for-human'], 'blocked', 'idea', 'wontfix', ...L.workflow]);
   const t = now.getTime();
   const age = (iso) => (t - Date.parse(iso)) / HOUR;
 

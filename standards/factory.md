@@ -103,6 +103,7 @@ label says so in its playbook (§11).
 | `needs-decision` | Waits on a question queued for mz. | mz |
 | `ready-for-human` | A step that needs mz in person (§2) or a hand test. Never a key, secret or dashboard setting the agent can reach. The comment says the exact step. | mz |
 | `blocked` | Waits on another issue (a native GitHub dependency) or an outside event. The comment names it. | Nobody |
+| `idea` | An idea that mz saved and has not picked ([intake.md](intake.md) §5a). No triage, no build. mz removes the label to send it to triage. | mz |
 | `wontfix` | Will not be done. Close it as **not planned**. | |
 
 **Stage labels.** The factory's claim. An issue with a stage label or an

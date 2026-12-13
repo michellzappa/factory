@@ -337,7 +337,6 @@ Follow [the intake standard](../standards/intake.md). The sources are the `intak
   question turn with 2 to 4 options.
 - **Linked issue closed** (`decomposed`): set `needs_verify` with how it
   closed. Do not claim it. Not counted in the 5.
-- Never complete a task. mz closes tasks.
 
 ## Never
 
