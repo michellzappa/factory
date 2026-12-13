@@ -70,7 +70,8 @@ const RUN_KEYS = new Set(['target', 'job', 'time', 'days', 'budgetHours', 'budge
 /** Runs that are not a factory run. Each names the file in the run's cwd that holds its procedure. */
 export const JOBS = {
   'research-loop': { procedure: 'docs/research-loop/LOOP.md', section: 'The nightly run' },
-  intake: { procedure: 'INTAKE.md', section: 'The intake run', allTargets: true, lock: false },
+  // allow: the commands this job runs without the permission check.
+  intake: { procedure: 'INTAKE.md', section: 'The intake run', allTargets: true, lock: false, allow: ['Bash(node tools/read-post.mjs:*)'] },
 };
 /** The target name of a job that works on every target. */
 export const ALL_TARGETS = 'all';
@@ -368,7 +369,10 @@ export function modelOf(run, harnesses) {
 /** The argument list of a run, from the harness's args template. */
 export function harnessArgs(run, harnesses, text) {
   const model = modelOf(run, harnesses);
-  return harnesses[run.harness].args.map((a) => (a === '{prompt}' ? text : a.replaceAll('{model}', model)));
+  const h = harnesses[run.harness];
+  const args = h.args.map((a) => (a === '{prompt}' ? text : a.replaceAll('{model}', model)));
+  const allow = JOBS[run.job]?.allow;
+  return allow && h.allowFlag ? [...args, h.allowFlag, ...allow] : args;
 }
 
 /** The binary of a harness on this machine: the first `bin` entry that exists. */
