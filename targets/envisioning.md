@@ -5,7 +5,7 @@ only the slots and what is different for Envisioning.
 
 **Status: ready to run** (2026-12-05, envisioning/envisioning.com#117).
 Labels, the GitHub milestones and `docs/MILESTONES.md` exist. The run
-starts on the cmux VM `cmux-envisioning` since 2026-12-11 (Worktrees). The first target in the Envisioning org: the
+starts on the mini (Worktrees). The first target in the Envisioning org: the
 org's own map of repos and lanes is `MAP.md` in the private repo
 `envisioning/factory`. This playbook adopts the standards by link, as that
 map says.
@@ -207,33 +207,19 @@ issues are in this queue; untriaged Hindsight issues are not triaged here.
 
 ## Worktrees
 
-**The machine.** mz decided on 2026-12-11: the factory run starts on the
-cmux VM `cmux-envisioning`, the same machine as the research loop
-(Research loop).
-The machine setup is in [docs/machines.md](../docs/machines.md).
+**The machine.** The factory run starts on the mini, as does the research
+loop. Both ran on the cmux VM `cmux-envisioning` from 2026-12-10/11 until mz
+dropped cmux premium on 2026-12-13
+([docs/machines.md](../docs/machines.md)). Their slots are in
+[ops/schedule.json](../ops/schedule.json).
 
-- The checkouts are in `~/work`. `~/Dev/Envisioning/<name>` and
-  `~/Dev/_/vox-silici` are links to them, so the paths in this playbook
-  are the same as on the mini.
-- `git fetch` uses the read-only deploy keys. `git push` and `gh` use the
-  machine's GitHub token: a fine-grained token of the `envisioning` org for
-  the five repos in the block only. An issue that needs another repo
-  waits: the run reports it, and the next interactive session adds the
-  repo to the token.
-- The envisioning.com `.env` is not on the machine. The local gate is
-  `pnpm typecheck`; the Vercel preview build on the PR is the build gate.
-- The research loop and the factory run share the machine. Their slots are
-  in [ops/schedule.json](../ops/schedule.json).
-
-The worktrees are all on `cmux-envisioning`, made on 2026-12-11 and
-reused (core's worktree is the research loop's, made on 2026-12-10):
+The worktrees are in `~/Dev/.factory` on the mini:
 
 - envisioning.com: `~/Dev/.factory/envisioning-www`.
-- core: `~/Dev/.factory/envisioning-core`.
+- core: `~/Dev/.factory/envisioning-core` (the research loop's).
 - foresight-skill: `~/Dev/.factory/envisioning-foresight-skill`.
-- vox-silici: `~/Dev/.factory/envisioning-vox-silici` (added 2026-12-06).
-- hindsight: `~/Dev/.factory/envisioning-hindsight` (added 2026-12-07,
-  envisioning/envisioning.com#163).
+- vox-silici: `~/Dev/.factory/envisioning-vox-silici`.
+- hindsight: `~/Dev/.factory/envisioning-hindsight`.
 
 Make a missing one with
 `git -C <checkout> worktree add --detach <path> origin/main`.
@@ -380,21 +366,18 @@ extend, one batch a night. It is a job run, not a factory run
 the scope registry and the write rules are in `docs/research-loop/LOOP.md` in
 `envisioning/core`.
 
-- **The machine** (mz, 2026-12-10). The run starts on the cmux cloud VM
-  `cmux-envisioning` (Linux x86_64, user `cmux`), not on the mini. Its
-  `host` in `ops/schedule.json` is `cmux-envisioning`. The VM's crontab line
-  sets `FACTORY_HOST=cmux-envisioning`, because the hostname of every cmux VM
-  is `cmux`. The run's folder is `~/Dev/.factory/envisioning-core` on the VM:
-  a detached worktree of `~/work/core-web`, with `.env` linked from there.
+- **The machine.** The run starts on the mini (no `host` in
+  `ops/schedule.json`), in `~/Dev/.factory/envisioning-core`, a detached
+  worktree with `.env` linked to `~/Dev/Envisioning/core-web/.env`. The
+  Console key for the credits pass is `~/.factory/anthropic-api.env` (mode
+  600). It ran on the cmux VM `cmux-envisioning` 2026-12-10 to 2026-12-13.
 - **The pause** (mz, 2026-12-10). `pauseExcept` in `ops/schedule.json` lists
   this run, so it runs while `paused: true` stops every other run.
 - **Model use is subscription only** (mz, 2026-12-10). Every model call of
   the run goes through `claude -p`, through Vox Silici (the claude, codex and
   agy CLIs on mz's subscription logins), or through a key that a
   subscription includes. Never a gateway (OpenRouter, Vercel AI Gateway, the
-  cmux CodeRouter "team" mode) and never a metered API key. The crontab line
-  sets `CMUX_CLAUDE_AUTH=own` and `CMUX_CODEX_AUTH=own`, so the cmux
-  launchers use mz's own sign-in and never CodeRouter.
+  cmux CodeRouter "team" mode) and never a metered API key.
 - **Known exception.** The www embeddings and graph scripts still call
   metered keys: `OPENROUTER_API_KEY` and `OPENAI_API_KEY` in
   `envisioning/envisioning.com` (`lib/cms/technology-connections.ts`,
