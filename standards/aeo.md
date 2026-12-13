@@ -2,8 +2,8 @@
 
 Status: standard, 2026-12-07. Source: Septena baseline (`septena/site` at
 `scripts/check-agent-access.mjs`, `app/ai/page.tsx`, `lib/ai-traffic-data.mjs`,
-and `septena-docs` `/research/aeo-baseline-2026-12`), HQ playbook
-`/playbooks/answer-engine-visibility`, and `wespreadjam/openaeo` (MIT).
+and `septena-docs` `/research/aeo-baseline-2026-12`), playbook
+`playbooks:growth/answer-engine-visibility`, and `wespreadjam/openaeo` (MIT).
 
 Each rule names the app that does it today, in brackets: **[Se]** Septena. A
 rule with no tag is new.
@@ -11,8 +11,8 @@ rule with no tag is new.
 This standard covers how a public product measures and improves how AI
 assistants recommend, cite, and describe it. The site rules live in
 [site.md](site.md). The workspace voice and research rules live in
-[house.md](house.md). The cross-brand channel playbook lives in Starlings HQ
-`/playbooks/answer-engine-visibility`; do not copy that playbook here.
+[house.md](house.md). The cross-brand channel playbook lives in the private repo
+`michellzappa/playbooks` as `playbooks:growth/answer-engine-visibility`; do not copy that playbook here.
 
 Write rules for agents in ASD-STE100 technical English.
 
@@ -61,7 +61,7 @@ Route each finding from `aeo/report.md` to its canonical home:
 1. **Site and comparison gaps:** file an issue or open a pull request on the site repo using its registries (`compare.json`, guides, `/ai`, `llms.txt`), and pass all site build checks.
 2. **Third-party gap list and community mentions:** add missing roundups, videos, and threads to the product's gap list and Murmur reply queue. A human approves every public post or outreach message.
 3. **Developer and agent directories:** file or update directory listings (MCP registries, package managers, connector directories) when agent discovery prompts miss the product.
-4. **Snapshot record:** save a dated research note to the product's Starlings workspace under `/research/aeo-YYYY-MM` with the five frontmatter keys of [house.md](house.md) §4, and append one dated line to HQ `/playbooks/answer-engine-visibility` Field Log.
+4. **Snapshot record:** save a dated research note to the product's Starlings workspace under `/research/aeo-YYYY-MM` with the five frontmatter keys of [house.md](house.md) §4, and append one dated line to `playbooks:growth/answer-engine-visibility` Field Log.
 
 ## 6. Cadence
 
@@ -76,7 +76,7 @@ Route each finding from `aeo/report.md` to its canonical home:
 - [ ] `/ai`, `/llms.txt`, `/llms-full.txt`, and Markdown twins match the app registries.
 - [ ] Worker counts daily aggregate crawler and referral hits via `vendor/factory/lib/ai-traffic.ts` (`src/vendor/factory/ai-traffic.ts`).
 - [ ] Signup or onboarding captures `found = 'ai-assistant'`, `found_agent`, and `found_prompt`.
-- [ ] One baseline `openaeo` snapshot is logged in `/research/aeo-YYYY-MM` and HQ `/playbooks/answer-engine-visibility` Field Log.
+- [ ] One baseline `openaeo` snapshot is logged in `/research/aeo-YYYY-MM` and `playbooks:growth/answer-engine-visibility` Field Log.
 - [ ] Missing roundups, directories, and untracked competitors are queued in the gap list and comparison registry.
 
 ## Decisions

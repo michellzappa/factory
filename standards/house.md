@@ -82,8 +82,8 @@ data register ([privacy.md](privacy.md)), and:
   (`check-glossary-copy.sh`) [St] (`check-copy.mjs`)
 - `compare.json` when the site has a compare page. [B]
 
-Shared across products, in HQ only: mz's own voice (`/voices/mz-voice`) and
-the format playbooks (`/playbooks/*`). A product page says only what mz may
+Shared across products: mz's own voice (HQ `/voices/mz-voice`) and the
+playbooks (private repo `michellzappa/playbooks`, `playbooks:*`). A product page says only what mz may
 claim for it. [En]
 
 ## 4. Frontmatter
