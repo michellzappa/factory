@@ -96,6 +96,13 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 
 ## 7. Marketing and brand
 
+How the house markets and sells (post formats, channels, what each network
+ranks on, growth, paywalls, newsletters) is not a factory standard. It lives
+in the private repo `michellzappa/playbooks` (skill `playbooks`), one set for
+every brand: the factory says how the apps are built, the playbooks say how
+the house grows them. A standard here links a playbook as `playbooks:<path>`
+and never restates its rule.
+
 | Practice | Seen in | Best today | Status |
 |---|---|---|---|
 | Marketing site: static, on Cloudflare, fed from the app repo at build | Se (`site`, Next static), Bi (`bipe-web`, Vite), St (`web/marketing`), He (GitHub Pages in `docs/`) | Se | **standard** ([site](standards/site.md)) |
