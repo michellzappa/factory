@@ -180,17 +180,9 @@ paid pilot". Never start a `paused` row: fork work is frozen.
 
 ## Worktrees
 
-**The machine.** mz decided on 2026-12-11: the run starts on the cmux VM
-`cmux-bipe`, not on the mini. The machine setup is in
-[docs/machines.md](../docs/machines.md).
-
-- The checkouts are in `~/work`. `~/Dev/Bipe/<repo>` are links to them, so
-  `$BIPE` is `~/Dev/Bipe` as on the mini.
-- `git` and `gh` use the machine's GitHub token: a fine-grained token of
-  the `bipe-chat` org for the seven repos of this playbook only. Deploy
-  keys stay off in the org.
-- The VM has no Xcode and no xcodegen. The Xcode project is not in git; CI
-  generates it. Skip the `xcodegen generate` step below on this machine.
+**The machine.** The run starts on the mini. It ran on the cmux VM
+`cmux-bipe` from 2026-12-11 until mz dropped cmux premium on 2026-12-13
+([docs/machines.md](../docs/machines.md)).
 
 One worktree per repo in `$BIPE/.factory/<repo>`, outside every repo:
 

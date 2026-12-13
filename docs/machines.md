@@ -9,11 +9,14 @@ the mini.
 | Machine | Name (`FACTORY_HOST`) | Kind | Runs | Since |
 | --- | --- | --- | --- | --- |
 | Mac mini | hostname (none set) | macOS, always on | every run without `host` | 2026-12 |
-| cmux VM `envisioning` | `cmux-envisioning` | Linux x86_64, 16 GB | `envisioning`, `envisioning:research-loop` | 2026-12-10 |
-| cmux VM `bipe` | `cmux-bipe` | Linux x86_64, 8 GB | `bipe` | 2026-12-11 |
 
 `ops/schedule.json` is the source for which run starts where. This table
 names the machines only.
+
+The cmux VMs `cmux-envisioning` (2026-12-10) and `cmux-bipe` (2026-12-11)
+ran `envisioning`, `envisioning:research-loop` and `bipe` until 2026-12-13.
+mz dropped cmux premium that day, and every run is on the mini again. The
+setup below stays for a Linux machine in the future.
 
 ## Which target can leave the mini
 
@@ -26,7 +29,7 @@ mini. These do:
 - a local gate that only the mini runs (`swift test`, `remote-build`);
 - an intake that reads a Mac app (Apple Notes).
 
-## Set up a cmux VM
+## Set up a cmux VM (retired 2026-12-13)
 
 One machine per business: the credentials of one business never go on the
 machine of another. Do the steps in this order.

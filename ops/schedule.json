@@ -30,14 +30,13 @@
     {
       "target": "bipe",
       "time": "01:00",
-      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "days": ["mon", "wed", "fri", "sun"],
       "budgetHours": 3,
       "budgetTokens": 40000000,
       "harness": "claude",
       "cwd": "~/Dev/Bipe",
       "enabled": true,
-      "host": "cmux-bipe",
-      "note": "mz decided on 2026-12-11: it runs on the cmux VM cmux-bipe (targets/bipe.md, Worktrees). The 01:00 slot on the mini is free since then."
+      "note": "Shares its slot with cargo on alternate days since 2026-12-13, when every run came back to the mini. Back on the mini since 2026-12-13 (mz dropped cmux premium); it ran on the cmux VM cmux-bipe 2026-12-11 to 2026-12-13."
     },
     {
       "target": "septena",
@@ -53,14 +52,13 @@
     {
       "target": "envisioning",
       "time": "17:00",
-      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "days": ["tue", "thu", "sat"],
       "budgetHours": 2,
       "budgetTokens": 30000000,
       "harness": "claude",
       "cwd": "~/Dev/Envisioning",
       "enabled": true,
-      "host": "cmux-envisioning",
-      "note": "mz decided on 2026-12-11: it runs on the cmux VM cmux-envisioning (targets/envisioning.md, Worktrees), with the research loop. The 17:00 slot on the mini is free since then."
+      "note": "Shares its slot with starlings on alternate days since 2026-12-13, when every run came back to the mini. Back on the mini since 2026-12-13 (mz dropped cmux premium); it ran on the cmux VM cmux-envisioning 2026-12-11 to 2026-12-13."
     },
     {
       "target": "envisioning",
@@ -71,31 +69,30 @@
       "budgetTokens": 30000000,
       "harness": "claude",
       "cwd": "~/Dev/.factory/envisioning-core",
-      "host": "cmux-envisioning",
       "enabled": true,
-      "note": "The research loop (envisioning/envisioning.com#142): docs/research-loop/LOOP.md in envisioning/core. mz decided on 2026-12-10: it runs every day on the cmux VM cmux-envisioning (crontab, FACTORY_HOST=cmux-envisioning), on mz's subscription logins only (targets/envisioning.md), and pauseExcept lets it through the git pause. 09:00 is the slot it had on the mini. The Envisioning factory run shares the VM since 2026-12-11, at 17:00."
+      "note": "The research loop (envisioning/envisioning.com#142): docs/research-loop/LOOP.md in envisioning/core. It runs every day on the mini (back since 2026-12-13, when mz dropped cmux premium; on the cmux VM cmux-envisioning 2026-12-10 to 2026-12-13), on mz's subscription logins and the Console credit the plan includes (targets/envisioning.md), and pauseExcept lets it through the git pause."
     },
     {
       "target": "starlings",
       "time": "17:00",
-      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "days": ["mon", "wed", "fri", "sun"],
       "budgetHours": 3,
       "budgetTokens": 50000000,
       "harness": "claude",
       "cwd": "~/Dev/Starlings",
       "enabled": true,
-      "note": "Daily at 17:00 since 2026-12-11: the Envisioning run left the mini for cmux-envisioning and freed the slot. mz turned the target on on 2026-12-09."
+      "note": "Shares its slot with envisioning on alternate days since 2026-12-13, when every run came back to the mini. Daily at 17:00 since 2026-12-11: the Envisioning run left the mini for cmux-envisioning and freed the slot. mz turned the target on on 2026-12-09."
     },
     {
       "target": "cargo",
       "time": "01:00",
-      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "days": ["tue", "thu", "sat"],
       "budgetHours": 3,
       "budgetTokens": 40000000,
       "harness": "claude",
       "cwd": "~/Dev/House/cargo",
       "enabled": true,
-      "note": "mz turned it on (2026-12-09). Daily at 01:00 since 2026-12-11: the Bipe run left the mini for cmux-bipe and freed the slot."
+      "note": "Shares its slot with bipe on alternate days since 2026-12-13, when every run came back to the mini. mz turned it on (2026-12-09). Daily at 01:00 since 2026-12-11: the Bipe run left the mini for cmux-bipe and freed the slot."
     },
     {
       "target": "todapalavra",
