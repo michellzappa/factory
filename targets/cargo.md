@@ -80,6 +80,9 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     }
   ],
   "deployCheck": null,
+  "mediumMerge": [
+    "michellzappa/cargo"
+  ],
   "modelFloor": {
     "code": "standard",
     "docs": "small"
@@ -202,6 +205,9 @@ PR, merged by the agent when green.
   (RUN.md step 7), then merge. Never `--auto`.
 - PR body: the surfaces from `PLAN.md` the change touches, and the
   `features.json` rows it changed (or `Parity: none`).
+- Risk (mz, 2026-12-14): `michellzappa/cargo` is in `mediumMerge`. Nothing
+  deploys from `main`, so a `medium` PR merges on green CI and a passing
+  independent review. `high` PRs still wait for mz.
 
 ## Deploy and release
 
