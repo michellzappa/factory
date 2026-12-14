@@ -53,7 +53,8 @@ For each task:
    1). Found: add that issue to the task and go to step 8.
 5. **A link.** The task is a link, with or without a few words: it is an
    idea (intake §5a rule 8). Read the source whole. An X post or article:
-   run `node tools/read-post.mjs <URL>` as a command on its own. A GitHub
+   run `node tools/read-post.mjs <URL>` as a command on its own, and look at
+   each `photo:` file it names. A GitHub
    link: `gh`. Another page: fetch it. Check what the app has today. File one
    idea issue with the label `idea`, the `Later` milestone when the tracker
    has one, the link and the `Source:` line, then go to step 8. Make the
