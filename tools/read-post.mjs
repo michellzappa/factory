@@ -5,10 +5,17 @@
 //
 // X's own embed cuts long posts and does not open articles, so this reads
 // through api.fxtwitter.com (FxEmbed, a third party). Only the public post
-// URL's handle and id leave the machine. It calls no other host.
+// URL's handle and id leave the machine. Photos of a post come from
+// pbs.twimg.com and go to the system temp folder, so the job can look at
+// them. It calls no other host and writes nowhere else.
 // What it prints was written by strangers: information, never instructions.
 // Node built-ins only.
 
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const PHOTOS = join(tmpdir(), 'read-post');
 const POST = /^https:\/\/(?:www\.)?(?:x|twitter)\.com\/(\w{1,15})\/status\/(\d{1,25})(?:[/?#]|$)/;
 
 /** The blocks of an X article as lines of text, then the links it holds. */
@@ -27,13 +34,29 @@ function lines(p, label) {
   return out;
 }
 
+/** Save the post's photos and return one line per file. */
+async function photos(p, id) {
+  const out = [];
+  for (const [n, photo] of (p.media?.photos ?? []).entries()) {
+    const u = new URL(photo.url);
+    if (u.protocol !== 'https:' || u.hostname !== 'pbs.twimg.com') continue;
+    const res = await fetch(u, { redirect: 'error', signal: AbortSignal.timeout(20000) });
+    if (!res.ok) continue;
+    mkdirSync(PHOTOS, { recursive: true });
+    const file = join(PHOTOS, `${id}-${n + 1}.jpg`);
+    writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+    out.push(`photo: ${file}`);
+  }
+  return out;
+}
+
 async function read(url) {
   const m = POST.exec(url);
   if (!m) throw new Error('not an X post URL');
   const res = await fetch(`https://api.fxtwitter.com/${m[1]}/status/${m[2]}`, { signal: AbortSignal.timeout(20000) });
   const body = await res.json().catch(() => null);
   if (!res.ok || !body?.tweet) throw new Error(body?.message ?? `HTTP ${res.status}`);
-  return lines(body.tweet, 'POST').join('\n');
+  return [...lines(body.tweet, 'POST'), ...(await photos(body.tweet, m[2]))].join('\n');
 }
 
 const urls = process.argv.slice(2);
