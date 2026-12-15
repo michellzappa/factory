@@ -18,7 +18,7 @@ Not every standard fits every app. The tier says which ones apply.
 | **client** | Apps with no backend of their own: Mac helpers, games, ambient apps | changelog, versioning, gates, store, factory run, alerts for CI. Feedback §2 and §3 through HouseKit, sent to the app's support page. Telemetry §5 only, if any. A page on michellzappa.com/apps instead of a site. |
 | **object** | Firmware for a device | changelog, versioning, gates. Plus the hardware rules in mz's CLAUDE.md. |
 | **light** | Repos that are not targets: no scheduled run (`ops/light.json`, [factory §15](../standards/factory.md#15-light-repos)) | agents (an `AGENTS.md` pointer to the factory), changelog, versioning, gates, and privacy when the repo ships to people who are not mz. A content site or a library skips changelog and versioning. |
-| **team** | Envisioning team products (Core, Signals, Research, envisioning.com) | envisioning.com is a target since 2026-12-05 (`targets/envisioning.md`). The others are not: the Envisioning team runs them with `envisioning/factory`, which adopts these standards by link. |
+| **team** | Envisioning team products (Core, Signals, Research, envisioning.com) | `envisioning` is a target since 2026-12-05 (`targets/envisioning.md`, covering `envisioning.com`, `vox-silici`, `hindsight` grading, plus `core` and `foresight-skill` as code repos). The remaining Envisioning repos are mapped in `envisioning/factory` (which adopts these standards by link and defines per-owner lanes) and do not run a scheduled factory yet. |
 
 ## 2. Service apps (targets today)
 
@@ -92,7 +92,7 @@ Generated 2026-12-11 by `node tools/adoption.mjs --write` from `ops/light.json`.
 | App | Tier | Repo | Next step |
 |---|---|---|---|
 | tinyarcana, tinytram, Lofi Air | object | michellzappa/* | Changelog when next touched. |
-| Core, Signals, Research | team | envisioning/* | Not a target. |
+| Signals, Research (and Core's own queue) | team | envisioning/* | Mapped in `envisioning/factory`; not a scheduled target (`core` is a code repo of `targets/envisioning.md` and hosts `research-loop`). |
 
 A light repo or a client app becomes a target (a file in `targets/`) when it
 gets a backend or a scheduled factory run. A new app of any tier starts from the standards
