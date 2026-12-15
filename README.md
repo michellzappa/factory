@@ -54,6 +54,7 @@ which app does it best, and the order we turn them into standards.
 | [privacy](standards/privacy.md) | The data register, policy and terms, deletion and export, data requests, store privacy answers, the controller per brand. |
 | [stack](standards/stack.md) | House defaults: web, backend, Apple, hosting, site analytics, media; prefer platform primitives. |
 | [aeo](standards/aeo.md) | Answer engine optimization: how a public product measures and improves how AI assistants recommend, cite and describe it. |
+| [distribution](standards/distribution.md) | Portfolio distribution rules: commercial vs. halo split, buying pages and web tools, live App Store incumbent audits, multi-locale ASO, conversion gate, and the HouseKit catalog shelf. |
 | [house](standards/house.md) | The house documents in each product's Starlings workspace: voice, design, positioning, competitors, social, research; the correction loop; claims follow feature status. |
 
 ## Targets
@@ -119,6 +120,10 @@ It adopts these standards by link and adds its lanes: who decides in each repo.
   RUN.md name no harness-only tool. `--live` also checks the labels of each
   tracker and that each issue repo's `AGENTS.md` points at the factory and its
   playbook. CI runs the offline part.
+- `tools/aso-audit.mjs --keywords "..." | --listing <file> [--country us] [--json]`:
+  query the live App Store (iTunes Search API) to score top-3 incumbent
+  strength (`open`, `winnable`, `crowded`) for candidate keywords. See
+  [standards/distribution.md](standards/distribution.md) §4.
 - `tools/factory-cron.mjs [--status | --run <t> | --start <t> | --dry-run [--harness
   <h>|all] | --install | --pause | --resume | --check]`: the scheduler of the
   factory runs, on mz-mini and on each machine a run names in `host`. It reads [ops/schedule.json](ops/schedule.json)
