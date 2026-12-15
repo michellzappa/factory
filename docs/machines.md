@@ -72,6 +72,6 @@ machine of another. Do the steps in this order.
 
 ## Token expiry
 
-The tokens expire after about a year: `cmux-envisioning` on 2027-12-12,
-`cmux-bipe` on 2027-12-11. The `bipe-chat` org approves each token by an
-admin (mz).
+The retired cmux VM fine-grained tokens expire after about a year
+(`cmux-envisioning` on 2027-12-12, `cmux-bipe` on 2027-12-11) unless revoked
+earlier in the `envisioning` and `bipe-chat` org settings.
