@@ -277,12 +277,16 @@ export function lightProblems(light, targets) {
 
 // ---------- live checks ----------
 
-/** The labels every issue repo needs (standards/factory.md §3). */
-export function requiredLabels(t) {
+/** The labels an issue repo needs (standards/factory.md §3). A `first` label scoped via `issueLabels` is required only on the repo(s) it scopes. */
+export function requiredLabels(t, repo) {
+  const scoped = new Set(Object.values(t.issueLabels ?? {}));
+  const first = repo
+    ? t.first.filter((l) => !scoped.has(l) || t.issueLabels?.[repo] === l)
+    : t.first;
   return [
     'ready-for-agent', t.labels['needs-decision'], t.labels['ready-for-human'], 'blocked', 'wontfix',
     'agent:building', 'agent:review', 'agent:failed', 'model:small', 'model:standard', 'model:deep',
-    'priority:p1', 'priority:p2', 'priority:p3', 'risk:low', 'risk:medium', 'risk:high', t.labels.security, ...t.labels.workflow, ...t.first,
+    'priority:p1', 'priority:p2', 'priority:p3', 'risk:low', 'risk:medium', 'risk:high', t.labels.security, ...t.labels.workflow, ...first,
   ];
 }
 
@@ -301,7 +305,7 @@ function live(name, t) {
     let have;
     try { have = new Set(gh(['label', 'list', '-R', repo, '--limit', '500', '--json', 'name', '-q', '.[].name']).split('\n').filter(Boolean)); }
     catch (e) { p.push(`${repo}: cannot list labels (${String(e.stderr || e.message).trim().split('\n')[0]})`); continue; }
-    const missing = requiredLabels(t).filter((l) => !have.has(l));
+    const missing = requiredLabels(t, repo).filter((l) => !have.has(l));
     if (missing.length) p.push(`${repo}: missing labels ${missing.join(', ')}`);
   }
   // The issue repos only: an agent starts a run there. Code repos are read during the work.

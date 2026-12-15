@@ -110,3 +110,15 @@ test('lightProblems: the registry passes; bad entries are caught', () => {
   assert.ok(p.some((x) => /apply must include gates/.test(x)));
   assert.ok(p.some((x) => /privacy applies only when ships is true/.test(x)));
 });
+
+test('requiredLabels: a first label scoped by issueLabels is required only on that repo', () => {
+  const t = {
+    labels: { 'needs-decision': 'needs-decision', 'ready-for-human': 'ready-for-human', security: 'security', workflow: [] },
+    first: ['grading', 'urgent'],
+    issueLabels: { 'org/hindsight': 'grading' },
+  };
+  assert.ok(requiredLabels(t, 'org/hindsight').includes('grading'));
+  assert.ok(requiredLabels(t, 'org/hindsight').includes('urgent'));
+  assert.ok(!requiredLabels(t, 'org/site').includes('grading'));
+  assert.ok(requiredLabels(t, 'org/site').includes('urgent'));
+});
