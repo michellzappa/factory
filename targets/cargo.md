@@ -53,7 +53,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     {
       "match": "^(Sources/|Tests/|Resources/|Packages/|project\\.yml$)",
       "gate": null,
-      "ci": "build.yml on the mz-mini runner: feature map, Debug build, CargoTests, CargoRemoteKit tests, Release build, iOS and tvOS simulator builds"
+      "ci": "build.yml on the mz-mini runner: on a PR a Debug build and tests of each platform that the change reaches; on main the Release build and every platform"
     }
   ],
   "workspace": "hq",
