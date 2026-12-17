@@ -36,6 +36,7 @@ which app does it best, and the order we turn them into standards.
 
 | Standard | What it covers |
 |---|---|
+| [floor](standards/floor.md) | What every app meets: each repeatable thing has one rule, one shared copy and a check that fails. |
 | [changelog](standards/changelog.md) | One file per visible change, the gates, where people read it. |
 | [feature-map](standards/feature-map.md) | One file says what each surface does: `features.json`, the status per surface, the gap list, generated `FEATURES.md`. |
 | [every-platform](standards/every-platform.md) | A change ships on every surface in one pass: name the surfaces, one PR or linked PRs, shared logic once, the parity gate, a new-app checklist. |
@@ -78,6 +79,9 @@ It adopts these standards by link and adds its lanes: who decides in each repo.
 
 ## Tools
 
+- `tools/floor.mjs [--target <name>] [--repo <owner/name>] [--strict]`: check
+  every factory repo against the floor. It reads GitHub, so it needs no
+  checkout. See [standards/floor.md](standards/floor.md).
 - `tools/changelog.mjs`: check, gate, list and release the changelog. See
   [standards/changelog.md](standards/changelog.md).
 - `tools/features.mjs`: check, render and list the gaps of the feature map, and

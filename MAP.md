@@ -152,6 +152,11 @@ Not seen in any app (2026-12-03): dependency update bots, CODEOWNERS, issue
 templates, commit conventions, rating prompts, a status page, feature flags.
 Only Septena has a PR template.
 
+## The floor
+
+[standards/floor.md](standards/floor.md) says which rows every app must meet
+today, and `tools/floor.mjs` checks them.
+
 ## Order
 
 1. Changelog (done).
