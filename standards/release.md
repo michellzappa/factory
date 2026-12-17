@@ -30,6 +30,10 @@ Write rules for agents in ASD-STE100 technical English.
 - **One service account per app,** with release rights on that app only.
 - **Play App Signing.** Google holds the app signing key. The repo holds only
   the upload key, as environment secrets that `main` and `v*` tags can read.
+- **The caller names the two secrets.** `secrets: inherit` passes nothing to a
+  workflow in another organisation, and the upload key arrives empty. A named
+  secret reaches the shared job, also when the value is only in the
+  environment.
 - **The app chooses its audience:** `track` is `internal`, `alpha`, `beta`
   (open testing) or `production`. A move to a wider track is mz's decision.
 - **A direct APK is off by default.** An app that offers one says so in its
@@ -54,7 +58,9 @@ permissions:
 jobs:
   play:
     uses: michellzappa/factory/.github/workflows/play-release.yml@main
-    secrets: inherit
+    secrets:
+      PLAY_UPLOAD_KEYSTORE_B64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_B64 }}
+      PLAY_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
     with:
       package: app.example
       name: example
