@@ -80,7 +80,8 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Changelog: one file per visible change, gates, in-app and web | all | | **standard** ([changelog](standards/changelog.md)) |
 | Versioning: one version file, build number from commit count | St (`VERSION`), Bi (`version.json`), He (`host/VERSION`), Se (`stamp-version.sh`) | St | **standard** ([versioning](standards/versioning.md)) |
 | Release cut: one script, rerunnable, refuses a red build | St (`cut-release.sh`, `check-release-green`), He | St | **standard** ([versioning](standards/versioning.md)) |
-| TestFlight, Play and Mac direct download (notarize, R2, Sparkle feed) | St, He, Se, Bi | St | candidate |
+| Android to Google Play: one shared workflow, no stored key | Se, Bi, TP | Se (tag ships), Bi (keyless) | **standard** ([release](standards/release.md)) |
+| TestFlight and Mac direct download (notarize, R2, Sparkle feed) | St, He, Se, Bi | St | candidate |
 | TestFlight build age watch | St (`testflight-age.yml`) | St | **standard** ([store](standards/store.md) §9) |
 | In-app updater (Sparkle) for Mac apps outside the store | St, He | He | candidate |
 

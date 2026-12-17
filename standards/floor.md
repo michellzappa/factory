@@ -49,8 +49,8 @@ when it has the three parts. The issue holds the work.
 
 | Thing | Missing |
 |---|---|
-| Release cut script | one copy (each app wrote its own `cut-release.sh`) |
-| TestFlight, App Store and Mac download | rule, one copy, check |
+| Release cut script | one copy: each app wrote its own `cut-release.sh` ([#230](https://github.com/michellzappa/factory/issues/230)) |
+| TestFlight, App Store and Mac download | rule, one copy, check ([#231](https://github.com/michellzappa/factory/issues/231)) |
 | Release secrets setup | rule, one copy, check ([#57](https://github.com/michellzappa/factory/issues/57), [#77](https://github.com/michellzappa/factory/issues/77)) |
 | Deploy check | adoption ([#138](https://github.com/michellzappa/factory/issues/138), [#139](https://github.com/michellzappa/factory/issues/139)) |
 | Branch rulesets and release environments | rule, check ([#48](https://github.com/michellzappa/factory/issues/48)) |
