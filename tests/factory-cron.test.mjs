@@ -318,3 +318,15 @@ test('plist: a one-shot start agent has its own label, the --run arguments and n
   assert.match(p, /--start cargo/);
   assert.match(plist({ node: '/n', script: '/s.mjs', path: '/bin', logFile: '/l' }), /<integer>900<\/integer>/);
 });
+
+test('a run is stopped at its spend cap', () => {
+  const h = loadHarnesses();
+  const a = harnessArgs(run(), h, 'hi', 30);
+  assert.deepEqual(a.slice(a.indexOf('--max-budget-usd'), a.indexOf('--max-budget-usd') + 2), ['--max-budget-usd', '30']);
+  assert.ok(!harnessArgs(run({ harness: 'pi' }), h, 'hi', 30).includes('--max-budget-usd'));
+  assert.match(prompt('bipe', [], 'claude', null, 30), /reaches \$30/);
+  assert.match(prompt('envisioning', [], 'claude', 'research-loop', 30), /reaches \$30/);
+  const tail = '{"type":"result","subtype":"error_max_budget_usd","is_error":true}\n{"type":"result","subtype":"success"}';
+  assert.equal(outcome({ code: 1, tail }).detail, 'spend cap reached');
+  assert.ok(loadSchedule().maxUsd > 0);
+});

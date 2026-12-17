@@ -303,6 +303,9 @@ from the start (step 2), or `budget.tokens` for the whole run. Finish, ship
 and merge what is in flight. A run started by the scheduler is also stopped
 at `budget.hours` plus one hour.
 
+**Fan-out** (standard §10, Guardrails). Before a step starts more than 5
+separate sessions, run a pilot batch and read its result and cost.
+
 **Guardrails per issue** (standard §10, Guardrails). Each issue has the
 turn and token limit of its tier in the harness's `limits`. Count the
 turns and the tokens your harness reports for the issue, build steps and

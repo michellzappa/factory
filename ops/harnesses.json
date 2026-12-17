@@ -1,5 +1,5 @@
 {
-  "_note": "The harnesses that can run a factory run (standards/factory.md §8, RUN.md). tiers maps the capability tiers small, standard and deep to a model id of the harness. args is the headless command: {model} and {prompt} are replaced. bin lists the places to look for the binary, first hit wins; a bare name means the PATH. tools/factory-cron.mjs builds the command from this file. Never put a key here. limits is the turn and token limit of one issue on each tier (standards/factory.md §10, Guardrails): tokens are every token the harness reports for the issue, cache reads included. reviewArgs is the headless command of the independent reviewer (RUN.md step 8.7, tools/review.mjs): it starts in an empty folder that holds only the review packet, prints plain text, and only reads.",
+  "_note": "The harnesses that can run a factory run (standards/factory.md §8, RUN.md). tiers maps the capability tiers small, standard and deep to a model id of the harness. args is the headless command: {model} and {prompt} are replaced. bin lists the places to look for the binary, first hit wins; a bare name means the PATH. tools/factory-cron.mjs builds the command from this file. Never put a key here. limits is the turn and token limit of one issue on each tier (standards/factory.md §10, Guardrails): tokens are every token the harness reports for the issue, cache reads included. budgetFlag, when the harness has one, is the flag that stops a run at a spend cap (maxUsd in ops/schedule.json). reviewArgs is the headless command of the independent reviewer (RUN.md step 8.7, tools/review.mjs): it starts in an empty folder that holds only the review packet, prints plain text, and only reads.",
   "claude": {
     "verified": true,
     "bin": ["~/.local/bin/claude", "claude"],
@@ -9,6 +9,7 @@
     "limits": { "small": { "turns": 60, "tokens": 4000000 }, "standard": { "turns": 120, "tokens": 10000000 }, "deep": { "turns": 200, "tokens": 20000000 } },
     "args": ["-p", "{prompt}", "--model", "{model}", "--permission-mode", "auto", "--output-format", "stream-json", "--verbose"],
     "allowFlag": "--allowedTools",
+    "budgetFlag": "--max-budget-usd",
     "reviewArgs": ["-p", "{prompt}", "--model", "{model}", "--allowedTools", "Read", "--output-format", "text"],
     "output": "claude-stream-json",
     "separateSessions": true,

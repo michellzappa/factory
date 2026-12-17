@@ -66,7 +66,7 @@ export const LABEL = 'work.mz.factory-cron';
 export const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 export const TIERS = ['small', 'standard', 'deep'];
 const WEEK = 7 * 1440;
-const RUN_KEYS = new Set(['target', 'job', 'time', 'days', 'budgetHours', 'budgetTokens', 'harness', 'tier', 'allowPrivate', 'cwd', 'host', 'enabled', 'note']);
+const RUN_KEYS = new Set(['target', 'job', 'time', 'days', 'budgetHours', 'budgetTokens', 'maxUsd', 'harness', 'tier', 'allowPrivate', 'cwd', 'host', 'enabled', 'note']);
 /** Runs that are not a factory run. Each names the file in the run's cwd that holds its procedure. */
 export const JOBS = {
   'research-loop': { procedure: 'docs/research-loop/LOOP.md', section: 'The nightly run' },
@@ -83,7 +83,7 @@ export const takesLock = (r) => !(r.job && JOBS[r.job]?.lock === false);
 
 /** The id of a run: the target, or `<target>:<job>` for a job run. */
 export const runId = (r) => (r.job ? `${r.target}:${r.job}` : r.target);
-const TOP_KEYS = new Set(['timezone', 'paused', 'pauseExcept', 'gapMinutes', 'graceMinutes', 'runs']);
+const TOP_KEYS = new Set(['timezone', 'paused', 'pauseExcept', 'gapMinutes', 'graceMinutes', 'maxUsd', 'runs']);
 
 /** This machine: { name, named }. `named` is true when FACTORY_HOST sets the name. */
 export function machine(env = process.env) {
@@ -126,6 +126,7 @@ export function validate(s, targets, harnesses = loadHarnesses(), isPublic = () 
   if (except != null && (!Array.isArray(except) || except.some((x) => typeof x !== 'string') || new Set(except).size !== except.length))
     p.push('pauseExcept must be a list of run ids without repeats');
   for (const k of ['gapMinutes', 'graceMinutes']) if (!Number.isInteger(s[k]) || s[k] < 0) p.push(`${k} must be a whole number >= 0`);
+  if (s.maxUsd != null && !(typeof s.maxUsd === 'number' && s.maxUsd > 0)) p.push('maxUsd must be a number > 0 (the spend cap of one run)');
   if (!Array.isArray(s.runs) || s.runs.length === 0) return [...p, 'runs must be a list'];
   const seen = new Set();
   for (const [i, r] of s.runs.entries()) {
@@ -145,6 +146,7 @@ export function validate(s, targets, harnesses = loadHarnesses(), isPublic = () 
       p.push(`${at}: days must be a list of ${DAYS.join(', ')} without repeats`);
     if (typeof r.budgetHours !== 'number' || !(r.budgetHours > 0) || r.budgetHours > 12) p.push(`${at}: budgetHours must be > 0 and <= 12`);
     if (!Number.isInteger(r.budgetTokens) || r.budgetTokens <= 0) p.push(`${at}: budgetTokens must be a whole number > 0 (the token total of the run)`);
+    if (r.maxUsd != null && !(typeof r.maxUsd === 'number' && r.maxUsd > 0)) p.push(`${at}: maxUsd must be a number > 0`);
     const h = harnesses[r.harness];
     if (!h || r.harness.startsWith('_')) p.push(`${at}: harness must be one of ${harnessNames(harnesses).join(', ')} (ops/harnesses.json)`);
     if (r.tier != null && !TIERS.includes(r.tier)) p.push(`${at}: tier must be one of ${TIERS.join(', ')}`);
@@ -333,12 +335,14 @@ export function releaseLock(dir, pid = process.pid) {
 // ---------- the run ----------
 
 /** The prompt of a run: the same for every harness, plus unreported events. A job run gets its job's prompt. */
-export function prompt(target, events = [], harness = 'claude', job = null) {
-  if (job) return jobPrompt(target, job, events, harness);
+export function prompt(target, events = [], harness = 'claude', job = null, maxUsd = null) {
+  const cap = maxUsd ? [`This run stops at once, with no report, when its model use reaches $${maxUsd}. Separate sessions that you start count too (standards/factory.md §10).`] : [];
+  if (job) return [jobPrompt(target, job, events, harness), ...cap].join('\n');
   const lines = [
     `Factory run, target \`${target}\`, harness \`${harness}\`. Run \`git -C ~/Dev/factory pull --ff-only\`, then read ~/Dev/factory/RUN.md and do every step in it for target \`${target}\`. RUN.md and the files it names are the rules. Nobody is watching: never ask a question in this session; queue it on the issue as RUN.md says. End with the morning report.`,
     '',
     'tools/factory-cron.mjs started this run (standards/factory.md §13).',
+    ...cap,
   ];
   if (events.length) {
     lines.push('The scheduler recorded these problems since the last run. Put each one first in the report, under "Failed or skipped", in one line:');
@@ -367,12 +371,13 @@ export function modelOf(run, harnesses) {
 }
 
 /** The argument list of a run, from the harness's args template. */
-export function harnessArgs(run, harnesses, text) {
+export function harnessArgs(run, harnesses, text, maxUsd = run.maxUsd) {
   const model = modelOf(run, harnesses);
   const h = harnesses[run.harness];
   const args = h.args.map((a) => (a === '{prompt}' ? text : a.replaceAll('{model}', model)));
   const allow = JOBS[run.job]?.allow;
-  return allow && h.allowFlag ? [...args, h.allowFlag, ...allow] : args;
+  const capped = h.budgetFlag && maxUsd ? [...args, h.budgetFlag, String(maxUsd)] : args;
+  return allow && h.allowFlag ? [...capped, h.allowFlag, ...allow] : capped;
 }
 
 /** The binary of a harness on this machine: the first `bin` entry that exists. */
@@ -417,7 +422,7 @@ export function dryRun(schedule, harnesses, { harness = null, exists = existsSyn
         h.privateCode === false && !isPublic(run.target) ? `private target, ${h.provider} not allowed` : '',
       ].filter(Boolean).join(', ');
       out.push(`${runId(run)} [${name}, tier ${run.tier ?? 'standard'} = ${modelOf(r, harnesses)}] (${flags})`);
-      out.push(`  cd ${run.cwd} && ${[bin.path, ...harnessArgs(r, harnesses, '<prompt>')].map(shq).join(' ')}`);
+      out.push(`  cd ${run.cwd} && ${[bin.path, ...harnessArgs(r, harnesses, '<prompt>', r.maxUsd ?? schedule.maxUsd)].map(shq).join(' ')}`);
     }
   }
   return out;
@@ -433,6 +438,8 @@ export function outcome({ code, signal, timedOut, tail }, kind = 'claude-stream-
     if (!line.includes('"type":"result"')) continue;
     try { result = JSON.parse(line); break; } catch { /* cut line */ }
   }
+  // A capped run writes several result lines; the last one can say success.
+  if (String(tail).includes('"subtype":"error_max_budget_usd"')) return { outcome: 'failed', detail: 'spend cap reached' };
   if (code !== 0) return { outcome: 'failed', detail: `exit ${code ?? signal}${result?.subtype ? `, ${result.subtype}` : ''}` };
   if (!result) return { outcome: 'failed', detail: 'exit 0 but no result line' };
   if (result.is_error) return { outcome: 'failed', detail: `result ${result.subtype ?? 'error'}` };
@@ -500,8 +507,9 @@ async function startRun(dir, state, schedule, run, slot, harnesses) {
   const id = runId(run);
   const logFile = join(dir, 'logs', `${now.date}-${id.replace(':', '-')}.log`);
   const events = state.events ?? [];
-  const text = prompt(run.target, events, run.harness, run.job ?? null);
   const h = harnesses[run.harness];
+  const maxUsd = h.budgetFlag ? run.maxUsd ?? schedule.maxUsd : null;
+  const text = prompt(run.target, events, run.harness, run.job ?? null, maxUsd);
   const bin = findBin({ ...h, name: run.harness });
   const cwd = expand(run.cwd);
   if (!existsSync(cwd)) {
@@ -518,7 +526,7 @@ async function startRun(dir, state, schedule, run, slot, harnesses) {
 
   const fd = openSync(logFile, 'a');
   const limitMs = (run.budgetHours * 60 + schedule.gapMinutes) * 60_000;
-  const child = spawn(bin.path, harnessArgs(run, harnesses, text), { cwd, stdio: ['ignore', fd, fd], env: process.env });
+  const child = spawn(bin.path, harnessArgs(run, harnesses, text, maxUsd), { cwd, stdio: ['ignore', fd, fd], env: process.env });
   let timedOut = false;
   const timer = setTimeout(() => {
     timedOut = true;
