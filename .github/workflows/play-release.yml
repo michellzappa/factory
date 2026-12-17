@@ -1,11 +1,13 @@
 # The one Android release to Google Play (standards/release.md). An app repo
-# calls it from its own workflow with `secrets: inherit` and the permissions
-# `contents: read` and `id-token: write`. It builds and signs the bundle, keeps
-# it as the artifact play-bundle, and uploads it to the track the app names.
+# calls it from its own workflow with the permissions `contents: read` and
+# `id-token: write`, and names the two secrets. It builds and signs the bundle,
+# keeps it as the artifact play-bundle, and uploads it to the track the app names.
 #
 # The caller's environment play-release (main and v* tags only) holds:
 #   secrets PLAY_UPLOAD_KEYSTORE_B64, PLAY_UPLOAD_KEYSTORE_PASSWORD
 #   variables PLAY_WIF_PROVIDER, PLAY_SERVICE_ACCOUNT
+# Do not use `secrets: inherit`: it passes nothing from another organisation.
+# A named secret does, also when the value is only in the environment.
 # Gradle reads the key from UPLOAD_STORE_FILE and UPLOAD_STORE_PASSWORD.
 #
 # An app with more to say than that adds `prepare`: a script in its repo that
@@ -47,6 +49,11 @@ on:
         description: A bash script in the app repo that runs before the build
         type: string
         default: ''
+    secrets:
+      PLAY_UPLOAD_KEYSTORE_B64:
+        required: false
+      PLAY_UPLOAD_KEYSTORE_PASSWORD:
+        required: false
 
 permissions:
   contents: read
