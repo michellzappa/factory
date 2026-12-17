@@ -42,13 +42,13 @@ Generated 2026-12-17 by `node tools/adoption.mjs --write`. A link is an open ado
 | minis | — | — | — | — | — | — | — | — |
 | operations | [#1439](https://github.com/envisioning/starlings/issues/1439) | [#1193](https://github.com/septena/septena/issues/1193) | [#1635](https://github.com/bipe-chat/bipe/issues/1635) | [#51](https://github.com/michellzappa/headroom/issues/51) | [#131](https://github.com/envisioning/envisioning.com/issues/131) | — | [#178](https://github.com/michellzappa/toda-palavra/issues/178) | — |
 | privacy | [#1441](https://github.com/envisioning/starlings/issues/1441) | [#1201](https://github.com/septena/septena/issues/1201) | [#1638](https://github.com/bipe-chat/bipe/issues/1638) | [#56](https://github.com/michellzappa/headroom/issues/56) | — | — | [#179](https://github.com/michellzappa/toda-palavra/issues/179) | — |
-| release | — | [#1803](https://github.com/septena/septena/issues/1803) | [#1706](https://github.com/bipe-chat/bipe/issues/1706) | — | — | — | — | — |
+| release | — | done ([#1803](https://github.com/septena/septena/issues/1803)) | done ([#1706](https://github.com/bipe-chat/bipe/issues/1706)) | — | — | — | — | — |
 | site | [#1433](https://github.com/envisioning/starlings/issues/1433) | [site#226](https://github.com/septena/site/issues/226) | [#1629](https://github.com/bipe-chat/bipe/issues/1629) | [#46](https://github.com/michellzappa/headroom/issues/46) | [#129](https://github.com/envisioning/envisioning.com/issues/129) | — | done ([#177](https://github.com/michellzappa/toda-palavra/issues/177)) | — |
 | stack | — | — | — | — | — | — | — | — |
 | store | [#1434](https://github.com/envisioning/starlings/issues/1434) | [#1143](https://github.com/septena/septena/issues/1143) | [#1630](https://github.com/bipe-chat/bipe/issues/1630) | [#47](https://github.com/michellzappa/headroom/issues/47) | — | — | [#176](https://github.com/michellzappa/toda-palavra/issues/176) | — |
 | telemetry | [#1437](https://github.com/envisioning/starlings/issues/1437) | [#1191](https://github.com/septena/septena/issues/1191) | [#1633](https://github.com/bipe-chat/bipe/issues/1633) | [#50](https://github.com/michellzappa/headroom/issues/50) | — | — | done ([#118](https://github.com/michellzappa/toda-palavra/issues/118)) | — |
 | versioning | — | done ([#1142](https://github.com/septena/septena/issues/1142)) | [#1628](https://github.com/bipe-chat/bipe/issues/1628) | [#45](https://github.com/michellzappa/headroom/issues/45) | — | — | done ([#175](https://github.com/michellzappa/toda-palavra/issues/175)) | — |
-| **open gaps** | 15 | 15 | 16 | 14 | 6 | 1 | 5 | 0 |
+| **open gaps** | 15 | 14 | 15 | 14 | 6 | 1 | 5 | 0 |
 
 Open security issues (each target's security label):
 
