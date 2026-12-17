@@ -18,7 +18,12 @@ Write rules for agents in ASD-STE100 technical English.
 - **One workflow:** `.github/workflows/play-release.yml` in this repo. An app
   calls it. An app does not write its own build or upload steps.
 - **A release tag ships.** The app's caller runs on a pushed `v*` tag and on a
-  manual run from `main`.
+  manual run from `main`. An app with a launch gate keeps its own trigger and
+  runs the gate in a job before the shared one (Bipe).
+- **What differs goes in three places,** not in a copy of the workflow:
+  `variant` (the Android build variant), `prepare` (a script for Gradle
+  properties and release notes) and the app's own jobs before or after the
+  shared one (tests, a direct APK, a production promotion).
 - **No stored Play key.** GitHub signs in to Google through Workload Identity
   Federation. The provider accepts only that app's repo and its `play-release`
   environment.
@@ -28,7 +33,7 @@ Write rules for agents in ASD-STE100 technical English.
 - **The app chooses its audience:** `track` is `internal`, `alpha`, `beta`
   (open testing) or `production`. A move to a wider track is mz's decision.
 - **A direct APK is off by default.** An app that offers one says so in its
-  playbook. Septena does.
+  playbook and builds it in its own job. Septena does.
 - **By hand, once per new app:** Play takes the first bundle only in the Play
   Console (`upload: false` builds it), and the first review is sent there.
 

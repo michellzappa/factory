@@ -7,6 +7,13 @@
 #   secrets PLAY_UPLOAD_KEYSTORE_B64, PLAY_UPLOAD_KEYSTORE_PASSWORD
 #   variables PLAY_WIF_PROVIDER, PLAY_SERVICE_ACCOUNT
 # Gradle reads the key from UPLOAD_STORE_FILE and UPLOAD_STORE_PASSWORD.
+#
+# An app with more to say than that adds `prepare`: a script in its repo that
+# runs with bash before the build. It may add to $GITHUB_ENV (Gradle
+# properties as ORG_GRADLE_PROJECT_*, or VERSION and BUILD_NUMBER when the
+# repo has no vendored version tool) and write release notes to
+# $PLAY_NOTES_DIR/<language>.txt. REPO_VARS holds the repo's variables as
+# JSON. The script gets no secret.
 # No Play key is stored: GitHub signs in through Workload Identity Federation.
 name: play-release
 
@@ -32,6 +39,14 @@ on:
       java-version:
         type: string
         default: '21'
+      variant:
+        description: The Android build variant to bundle, such as playRelease
+        type: string
+        default: release
+      prepare:
+        description: A bash script in the app repo that runs before the build
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -65,28 +80,46 @@ jobs:
           distribution: temurin
           java-version: ${{ inputs.java-version }}
       - uses: gradle/actions/setup-gradle@v4
+      - name: Let the app prepare the build
+        if: inputs.prepare != ''
+        env:
+          PREPARE: ${{ inputs.prepare }}
+          REPO_VARS: ${{ toJSON(vars) }}
+        run: |
+          export PLAY_NOTES_DIR="$RUNNER_TEMP/play-notes"
+          mkdir -p "$PLAY_NOTES_DIR"
+          bash "$PREPARE"
       - name: Build the signed bundle
         working-directory: android
         env:
           KEYSTORE_B64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_B64 }}
           UPLOAD_STORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+          VARIANT: ${{ inputs.variant }}
         run: |
           test -n "$KEYSTORE_B64" || { echo "::error::PLAY_UPLOAD_KEYSTORE_B64 is missing"; exit 1; }
           umask 077
           export UPLOAD_STORE_FILE="$RUNNER_TEMP/upload.p12"
           trap 'rm -f "$UPLOAD_STORE_FILE"' EXIT
           printf '%s' "$KEYSTORE_B64" | base64 -d > "$UPLOAD_STORE_FILE"
-          ./gradlew --no-daemon :app:bundleRelease --console=plain
+          ./gradlew --no-daemon ":app:bundle${VARIANT^}" --console=plain
       - name: Name the bundle and check its signature
         env:
           NAME: ${{ inputs.name }}
+          VARIANT: ${{ inputs.variant }}
         run: |
-          eval "$(node vendor/factory/version.mjs --env)"
+          if [ -z "${VERSION:-}" ] || [ -z "${BUILD_NUMBER:-}" ]; then
+            eval "$(node vendor/factory/version.mjs --env)"
+          fi
           mkdir -p "$RUNNER_TEMP/dist"
           aab="$RUNNER_TEMP/dist/$NAME-$VERSION-$BUILD_NUMBER.aab"
-          cp android/app/build/outputs/bundle/release/app-release.aab "$aab"
+          cp android/app/build/outputs/bundle/"$VARIANT"/*.aab "$aab"
           jarsigner -verify "$aab" | grep -q "jar verified" || { echo "::error::the bundle is not signed"; exit 1; }
+          if keytool -printcert -jarfile "$aab" | grep -q "CN=Android Debug"; then
+            echo "::error::the bundle is signed with a debug key: the app's Gradle did not read UPLOAD_STORE_FILE"
+            exit 1
+          fi
           echo "AAB=$aab" >> "$GITHUB_ENV"
+          echo "PLAY_RELEASE_NAME=$VERSION ($BUILD_NUMBER)" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
           name: play-bundle
@@ -108,4 +141,6 @@ jobs:
           PLAY_ACCESS_TOKEN: ${{ steps.play.outputs.access_token }}
           PACKAGE: ${{ inputs.package }}
           TRACK: ${{ inputs.track }}
-        run: node .factory/tools/play.mjs upload "$PACKAGE" "$AAB" "$TRACK"
+        run: |
+          export PLAY_NOTES_DIR="$RUNNER_TEMP/play-notes"
+          node .factory/tools/play.mjs upload "$PACKAGE" "$AAB" "$TRACK"
