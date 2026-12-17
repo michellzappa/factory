@@ -1,0 +1,71 @@
+# Release: the house standard
+
+Status: standard, 2026-12-17. Source: mz, 2026-12-17, one release path for
+every app; the best parts of Septena (a release tag ships to Play) and Bipe
+(no stored Play key).
+
+How a build reaches people. [versioning](versioning.md) says which commit
+ships and what it is called. This standard says how the bytes get to a store.
+It covers Android today. TestFlight, the App Store and the Mac download follow
+([#231](https://github.com/michellzappa/factory/issues/231)).
+
+Write rules for agents in ASD-STE100 technical English.
+
+---
+
+## 1. Android to Google Play
+
+- **One workflow:** `.github/workflows/play-release.yml` in this repo. An app
+  calls it. An app does not write its own build or upload steps.
+- **A release tag ships.** The app's caller runs on a pushed `v*` tag and on a
+  manual run from `main`.
+- **No stored Play key.** GitHub signs in to Google through Workload Identity
+  Federation. The provider accepts only that app's repo and its `play-release`
+  environment.
+- **One service account per app,** with release rights on that app only.
+- **Play App Signing.** Google holds the app signing key. The repo holds only
+  the upload key, as environment secrets that `main` and `v*` tags can read.
+- **The app chooses its audience:** `track` is `internal`, `alpha`, `beta`
+  (open testing) or `production`. A move to a wider track is mz's decision.
+- **A direct APK is off by default.** An app that offers one says so in its
+  playbook. Septena does.
+- **By hand, once per new app:** Play takes the first bundle only in the Play
+  Console (`upload: false` builds it), and the first review is sent there.
+
+The caller, in the app repo:
+
+```yaml
+name: Android release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  play:
+    uses: michellzappa/factory/.github/workflows/play-release.yml@main
+    secrets: inherit
+    with:
+      package: app.example
+      name: example
+      track: internal
+```
+
+The app's Gradle release signing reads `UPLOAD_STORE_FILE` and
+`UPLOAD_STORE_PASSWORD`.
+
+## 2. Checklist for a new app
+
+- The upload key: a script in the repo makes it, keeps it in the keychain and
+  sets the two secrets (Toda Palavra `scripts/play-upload-keystore.sh`).
+- A Google service account, a Workload Identity provider for the repo, and
+  the account invited in Play Console for this app.
+- The variables `PLAY_WIF_PROVIDER` and `PLAY_SERVICE_ACCOUNT` in the
+  environment `play-release`.
+- The caller workflow above. `node tools/floor.mjs --repo <owner/name>` passes
+  `android-release`.

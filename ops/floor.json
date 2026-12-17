@@ -9,6 +9,9 @@
     },
     "envisioning/starlings": {
       "android-release": "No store yet: a signed APK on starlingshq.com (mz, 2026-10-28)."
+    },
+    "michellzappa/dry": {
+      "release-cut": "No releases: an internal unversioned build in its personal archive phase (targets/dry.md)."
     }
   }
 }

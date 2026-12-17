@@ -1,0 +1,111 @@
+# The one Android release to Google Play (standards/release.md). An app repo
+# calls it from its own workflow with `secrets: inherit` and the permissions
+# `contents: read` and `id-token: write`. It builds and signs the bundle, keeps
+# it as the artifact play-bundle, and uploads it to the track the app names.
+#
+# The caller's environment play-release (main and v* tags only) holds:
+#   secrets PLAY_UPLOAD_KEYSTORE_B64, PLAY_UPLOAD_KEYSTORE_PASSWORD
+#   variables PLAY_WIF_PROVIDER, PLAY_SERVICE_ACCOUNT
+# Gradle reads the key from UPLOAD_STORE_FILE and UPLOAD_STORE_PASSWORD.
+# No Play key is stored: GitHub signs in through Workload Identity Federation.
+name: play-release
+
+on:
+  workflow_call:
+    inputs:
+      package:
+        description: The Play package name
+        required: true
+        type: string
+      name:
+        description: The bundle file name, before the version
+        required: true
+        type: string
+      track:
+        description: internal, alpha (closed), beta (open) or production
+        type: string
+        default: internal
+      upload:
+        description: false only for the first bundle of a new app, which Play takes by hand
+        type: boolean
+        default: true
+      java-version:
+        type: string
+        default: '21'
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    name: Build, sign and upload (Android)
+    runs-on: ubuntu-latest
+    environment: play-release
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the version code is the commit count
+      - name: Refuse a tag that is not on main
+        if: github.ref_type == 'tag'
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - uses: actions/checkout@v4
+        with:
+          repository: michellzappa/factory
+          ref: main
+          path: .factory
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java-version }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build the signed bundle
+        working-directory: android
+        env:
+          KEYSTORE_B64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_B64 }}
+          UPLOAD_STORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "::error::PLAY_UPLOAD_KEYSTORE_B64 is missing"; exit 1; }
+          umask 077
+          export UPLOAD_STORE_FILE="$RUNNER_TEMP/upload.p12"
+          trap 'rm -f "$UPLOAD_STORE_FILE"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$UPLOAD_STORE_FILE"
+          ./gradlew --no-daemon :app:bundleRelease --console=plain
+      - name: Name the bundle and check its signature
+        env:
+          NAME: ${{ inputs.name }}
+        run: |
+          eval "$(node vendor/factory/version.mjs --env)"
+          mkdir -p "$RUNNER_TEMP/dist"
+          aab="$RUNNER_TEMP/dist/$NAME-$VERSION-$BUILD_NUMBER.aab"
+          cp android/app/build/outputs/bundle/release/app-release.aab "$aab"
+          jarsigner -verify "$aab" | grep -q "jar verified" || { echo "::error::the bundle is not signed"; exit 1; }
+          echo "AAB=$aab" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: play-bundle
+          path: ${{ env.AAB }}
+          if-no-files-found: error
+      - name: Sign in to Google Play
+        if: inputs.upload
+        id: play
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.PLAY_WIF_PROVIDER }}
+          service_account: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+      - name: Upload to Google Play
+        if: inputs.upload
+        env:
+          PLAY_ACCESS_TOKEN: ${{ steps.play.outputs.access_token }}
+          PACKAGE: ${{ inputs.package }}
+          TRACK: ${{ inputs.track }}
+        run: node .factory/tools/play.mjs upload "$PACKAGE" "$AAB" "$TRACK"
