@@ -255,6 +255,11 @@ has no open issues. It comes before any other work in the run.
 
 ## 6. Triage
 
+**The floor first.** Run `node tools/floor.mjs --target <target>`
+([floor](floor.md)). For each gap that no open issue covers, file one
+"Adopt the factory <name> standard" issue in the repo that has the gap.
+Do not file a second issue for a gap that an open issue names.
+
 Take up to 5 untriaged issues: no milestone first, then the active
 milestone, oldest first. Skip strategy, research and tracking issues; give
 them a milestone only. For each:

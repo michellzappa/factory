@@ -1,0 +1,14 @@
+{
+  "_note": "What differs from standards/floor.md. The repos come from targets/*.md and ops/light.json. skip: a repo the floor does not check, with the reason. exceptions: repo -> item -> reason. tools/floor.mjs reads this file.",
+  "skip": {
+    "bipe-chat/bipe": "Tracker only. It holds the archived fork line (targets/bipe.md)."
+  },
+  "exceptions": {
+    "bipe-chat/bipe-app": {
+      "versioning": "The version comes from release tags (targets/bipe.md, Versioning)."
+    },
+    "envisioning/starlings": {
+      "android-release": "No store yet: a signed APK on starlingshq.com (mz, 2026-10-28)."
+    }
+  }
+}
