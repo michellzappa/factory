@@ -6,7 +6,8 @@ every app; the best parts of Septena (a release tag ships to Play) and Bipe
 
 How a build reaches people. [versioning](versioning.md) says which commit
 ships and what it is called. This standard says how the bytes get to a store.
-It covers Android today. TestFlight, the App Store and the Mac download follow
+It covers Android to a store, and the signature of a Mac app installed from a
+checkout. TestFlight, the App Store and the Mac download follow
 ([#231](https://github.com/michellzappa/factory/issues/231)).
 
 Write rules for agents in ASD-STE100 technical English.
@@ -80,3 +81,23 @@ The app's Gradle release signing reads `UPLOAD_STORE_FILE` and
   environment `play-release`.
 - The caller workflow above. `node tools/floor.mjs --repo <owner/name>` passes
   `android-release`.
+
+## 3. A Mac app installed from a checkout
+
+This applies to every Mac app a person installs from a build on their own Mac,
+with or without a store release. *(Dry `scripts/install-mac`.)*
+
+- **Sign with a team certificate. Never install an ad-hoc build.** macOS sees
+  each ad-hoc build as a new app. It asks for the keychain password, Photos and
+  other permissions again after every install.
+- **Use Developer ID Application of the house team (`992N457T8D`).** Its
+  designated requirement names the team, not the build, and a renewed
+  certificate keeps it.
+- **Sign in the install script** (`CODE_SIGN_STYLE=Manual`,
+  `CODE_SIGN_IDENTITY="Developer ID Application"`, `DEVELOPMENT_TEAM`), so CI
+  builds without certificates stay as they are.
+- **Fail closed.** The script stops when the certificate is missing, and checks
+  `TeamIdentifier` on the built app before it replaces the installed one.
+- **The first signed install asks once more.** The person allows the keychain
+  and permission prompts once. Later installs do not ask.
+

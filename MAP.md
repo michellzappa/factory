@@ -83,6 +83,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Android to Google Play: one shared workflow, no stored key | Se, Bi, TP | Se (tag ships), Bi (keyless) | **standard** ([release](standards/release.md)) |
 | TestFlight and Mac direct download (notarize, R2, Sparkle feed) | St, He, Se, Bi | St | candidate |
 | TestFlight build age watch | St (`testflight-age.yml`) | St | **standard** ([store](standards/store.md) §9) |
+| Stable signature for a Mac app installed from a checkout | Dry (`scripts/install-mac`) | Dry | **standard** ([release](standards/release.md) §3) |
 | In-app updater (Sparkle) for Mac apps outside the store | St, He | He | candidate |
 
 ## 6. Store presence
