@@ -242,6 +242,13 @@ pushes (2026-11-27).
 - Store releases, the Mac release and `ENTITLEMENT_ENFORCE` stay mz's. Never
   switch mz's connector to the backend (M1.9).
 
+## Android release
+
+`.github/workflows/android-release.yml` calls the shared workflow
+([release](../standards/release.md)): a release tag puts the bundle on open
+testing. Septena also offers a direct APK, so a job of its own runs the tests,
+builds the APK with the release key and adds it to the GitHub release.
+
 ## Versioning
 
 Migrated to [the versioning standard](../standards/versioning.md) in

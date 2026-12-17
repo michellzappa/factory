@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
-import { client, upload } from '../tools/play.mjs';
+import { client, notesFrom, upload } from '../tools/play.mjs';
 
 const fake = (draftApp) => {
   const calls = [];
@@ -33,4 +36,24 @@ test('an unknown track sends nothing', async () => {
   const { calls, call } = fake(false);
   await assert.rejects(upload(call, 'a.b', Buffer.from('aab'), 'nightly'), /use one of/);
   assert.equal(calls.length, 0);
+});
+
+test('the release carries the app name and notes, one per language file', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'notes-'));
+  writeFileSync(join(dir, 'en-US.txt'), 'Fixed a crash.\n');
+  writeFileSync(join(dir, 'pt-BR.txt'), '\n');
+  let sent;
+  const call = client('token', async (url, init) => {
+    if (url.includes('/tracks/')) sent = JSON.parse(init.body).releases[0];
+    return { ok: true, status: 200, text: async () => (url.endsWith('/edits') ? '{"id":"e1"}' : '{"versionCode":7}') };
+  });
+  await upload(call, 'a.b', Buffer.from('aab'), 'beta', { name: '1.2.0 (7)', notes: notesFrom(dir) });
+  assert.equal(sent.name, '1.2.0 (7)');
+  assert.deepEqual(sent.releaseNotes, [{ language: 'en-US', text: 'Fixed a crash.' }]);
+});
+
+test('notes over the Play limit stop the upload', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'notes-'));
+  writeFileSync(join(dir, 'en-US.txt'), 'x'.repeat(501));
+  assert.throws(() => notesFrom(dir), /500 characters/);
 });
