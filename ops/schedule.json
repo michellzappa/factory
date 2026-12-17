@@ -4,6 +4,7 @@
   "pauseExcept": ["envisioning:research-loop"],
   "gapMinutes": 60,
   "graceMinutes": 120,
+  "maxUsd": 30,
   "runs": [
     {
       "target": "all",

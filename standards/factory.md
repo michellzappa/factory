@@ -549,6 +549,31 @@ ship and merge what is in flight.
 - **Per run.** The target's `budget.tokens` is the token total of one run.
   At that total the run starts no new issue, like the hours and issues
   budget.
+- **Spend cap.** The scheduler stops a run at `maxUsd` (`ops/schedule.json`;
+  a run entry can set its own), separate sessions included. Only a harness
+  with a `budgetFlag` enforces it. A capped run writes no report; the
+  scheduler reports it. No tool enforces the token budget above.
+- **Pilot first.** A step that needs more than 5 separate sessions for one
+  issue starts with one batch of at most 5. Read the result and the cost of
+  that batch before you start more. Stop when the batch fails the issue's
+  own check, or when the rest costs more than the run has left: comment the
+  numbers on the issue and queue the question (RUN.md step 9). A failed
+  check in a later batch also stops the batches after it.
+- **At most 20 separate sessions for one issue in one run.** Put several
+  units into one session.
+- **Repeated work runs on a cheap tier.** Extraction, classification and
+  labelling of many units run on the `small` tier. Use `standard` only when
+  the pilot shows that `small` fails. Never use `deep` for them.
+- **Shared limits.** Before a batch, check the limits that its sessions
+  share, such as the web search limit. A session that cannot search
+  produces nothing.
+- **Lean batch calls.** A one-shot headless call from a script loads only
+  the tools it uses: no connectors, no global instructions, its own system
+  prompt.
+- Reason (2026-12-17): one issue started 75 separate sessions on the `deep`
+  tier. The check failed for most levels in the first batch and the other
+  batches ran anyway. The last batch had no web search left. The run used
+  about 116M tokens against a budget of 30M.
 - A harness that cannot count tokens counts turns and stops at the turn
   limit.
 - Reason: a run on another harness used about 25M tokens over 175 turns on
