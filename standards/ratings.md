@@ -95,6 +95,15 @@ prompt file.
 | `minActiveDays` | `2` | Require at least two distinct calendar days of use. |
 | `cooldownDays` | `60` | Space requests so an annual OS quota of 3 lasts the year. |
 | `errorQuietHours` | `24` | Never ask within 24 hours of a recorded user-facing error. |
+| `settleDelay` | `1.5 s` | Ask when the burst ends, not mid-burst. See below. |
+
+**Settle delay.** The prompt file does not ask the OS at the satisfaction
+event. It waits `settleDelay` after the latest event. A new event inside the
+window restarts the wait. The sheet then appears when the person pauses, after
+the completion animation ends. An error, an undo, a delete or any other
+friction inside the window drops the pending request (`recordError`,
+`cancelPending`). The request counts against `cooldownDays` when pacing
+passes, not when the sheet appears.
 
 - Record `firstLaunchAt` on first run, `lastPromptAt` whenever the prompt helper
   asks the OS, and `lastErrorAt` whenever the app shows a user-facing error.
