@@ -95,6 +95,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Store screenshots from UI tests, framed by a renderer | Se (`ScreenshotTests`, studio panels), Bi (`store-captures`), He (`frame_appstore_screenshots.py`) | Se | **standard** ([store](standards/store.md)) |
 | Play Store graphics from the same panels | Se (`gen-playstore-assets.swift`), Bi | Se | **standard** ([store](standards/store.md)) |
 | App Review access: demo account seeded by a script, review notes as files | Se (`backend/scripts/reviewer-seed.mjs`, ADR 0055), Bi (`asc.mjs external`), He (`docs/appstore.md`), St (`docs/RELEASING.md`) | Se | candidate |
+| Rating prompts: unfiltered native store prompt after a satisfaction moment, client-side pacing, no sentiment gate | Se (`RatingPrompt.swift`, `RatingPrompt.kt`) | Se | **standard** ([ratings](standards/ratings.md)) |
 
 ## 7. Marketing and brand
 
@@ -152,7 +153,7 @@ and never restates its rule.
 | DNS records as a file in the repo | Bi (`bipe-infra/dns.md`) | Bi | **standard** ([operations](standards/operations.md) §8) |
 
 Not seen in any app (2026-12-03): dependency update bots, CODEOWNERS, issue
-templates, commit conventions, rating prompts, a status page, feature flags.
+templates, commit conventions, a status page, feature flags.
 Only Septena has a PR template.
 
 ## The floor

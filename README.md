@@ -48,6 +48,7 @@ which app does it best, and the order we turn them into standards.
 | [alerts](standards/alerts.md) | Which failures warn mz, how often, and what a warning says. |
 | [versioning](standards/versioning.md) | One version file, the build number, the release cut, tags. |
 | [store](standards/store.md) | Store listings as files, panels from captures, notes from the changelog, upload tools, who submits. |
+| [ratings](standards/ratings.md) | Unfiltered native store rating prompts: no sentiment gates or 5-star copy, modern APIs, pacing defaults, the check. |
 | [gates](standards/gates.md) | What every repo checks before code lands, and where: one verify command, hooks, CI shape. |
 | [site](standards/site.md) | The marketing site: static build, Cloudflare, app data at build, checks, twins and `llms.txt`, help. |
 | [feedback](standards/feedback.md) | Support from inside the app: one door, diagnostics off by default, the app backend, the Starlings inbox, replies and fix notices. |
@@ -94,6 +95,9 @@ It adopts these standards by link and adds its lanes: who decides in each repo.
 - `tools/version.mjs`: version, build number, the odometer, xcconfig and
   Gradle output, release green. See
   [standards/versioning.md](standards/versioning.md).
+- `tools/ratings.mjs --check`: fail on raw store review APIs outside a
+  `RatingPrompt` file or deprecated `SKStoreReviewController` anywhere. See
+  [standards/ratings.md](standards/ratings.md).
 - `tools/sync.mjs <app repo> [--lib <dir>]`: copy the tools into
   `vendor/factory/` of an app repo, and with `--lib` the runtime library
   `lib/*.ts` into `<dir>`. `--check` says whether the copy is current.

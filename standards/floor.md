@@ -56,6 +56,7 @@ when it has the three parts. The issue holds the work.
 | Branch rulesets and release environments | rule, check ([#48](https://github.com/michellzappa/factory/issues/48)) |
 | Database migrations | rule, one copy ([#56](https://github.com/michellzappa/factory/issues/56), [#76](https://github.com/michellzappa/factory/issues/76)) |
 | Uptime check | one copy ([#75](https://github.com/michellzappa/factory/issues/75)) |
+| Rating prompts | one copy in HouseKitCore, check in `floor.mjs` after Septena lands ([ratings](ratings.md)) |
 
 ## 4. Exceptions
 
