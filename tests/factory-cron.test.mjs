@@ -120,6 +120,8 @@ test('outcome: exit code and the stream-json result line', () => {
   assert.deepEqual(outcome({ code: 0, tail: ok }), { outcome: 'ok', detail: '40 turns, $3.50' });
   assert.equal(outcome({ code: 1, tail: '' }).outcome, 'failed');
   assert.equal(outcome({ code: 0, tail: '{"type":"result","subtype":"error_max_turns","is_error":true}' }).detail, 'result error_max_turns');
+  const login = '{"type":"result","subtype":"success","is_error":true,"result":"Failed to authenticate: OAuth session expired and could not be refreshed"}';
+  assert.equal(outcome({ code: 1, tail: login }).detail, 'exit 1, Failed to authenticate: OAuth session expired and could not be refreshed');
   assert.equal(outcome({ code: 0, tail: 'partial' }).detail, 'exit 0 but no result line');
   assert.equal(outcome({ code: null, signal: 'SIGTERM', timedOut: true, tail: '' }).outcome, 'timeout');
 });

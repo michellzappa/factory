@@ -440,9 +440,11 @@ export function outcome({ code, signal, timedOut, tail }, kind = 'claude-stream-
   }
   // A capped run writes several result lines; the last one can say success.
   if (String(tail).includes('"subtype":"error_max_budget_usd"')) return { outcome: 'failed', detail: 'spend cap reached' };
-  if (code !== 0) return { outcome: 'failed', detail: `exit ${code ?? signal}${result?.subtype ? `, ${result.subtype}` : ''}` };
+  // An expired login exits 1 with subtype "success": only the result text names the cause.
+  const why = result?.is_error && typeof result.result === 'string' ? result.result.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+  if (code !== 0) return { outcome: 'failed', detail: `exit ${code ?? signal}${why || result?.subtype ? `, ${why || result.subtype}` : ''}` };
   if (!result) return { outcome: 'failed', detail: 'exit 0 but no result line' };
-  if (result.is_error) return { outcome: 'failed', detail: `result ${result.subtype ?? 'error'}` };
+  if (result.is_error) return { outcome: 'failed', detail: `result ${why || (result.subtype ?? 'error')}` };
   return { outcome: 'ok', detail: `${result.num_turns ?? '?'} turns, $${(result.total_cost_usd ?? 0).toFixed(2)}` };
 }
 
