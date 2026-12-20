@@ -139,10 +139,13 @@ check for a documented exception.
 
 ## 8. Shared code
 
-The pacing engine and Apple trigger live once in `HouseKitCore`
-(`michellzappa/housekit`) once `HouseKitCore` lands ([shared-code.md](../docs/shared-code.md)).
-Until an app pins a `HouseKitCore` tag that includes `RatingPrompt`, it keeps
-its own `RatingPrompt.swift` and `RatingPrompt.kt` following §3 to §5.
+The pacing engine lives once in `HouseKitCore` and the StoreKit trigger in
+`HouseKitUI` (`michellzappa/housekit`, tag `v0.3.0` and later;
+[shared-code.md](../docs/shared-code.md)). An app at iOS 17 or later pins the
+tag, adds a `RatingPrompt.swift` that holds `RatingPromptController.native(isSuppressed:)`,
+and passes its own demo and UI-test flags. An app below iOS 17 keeps its own
+`RatingPrompt.swift`, copied from the Septena reference. Android keeps its own
+`RatingPrompt.kt` until a Kotlin home exists.
 
 ## 9. Checklist for a new store app
 
