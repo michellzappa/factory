@@ -88,7 +88,9 @@ every PR that touches the listing file or the panels. [B]
   170, description 4000, keywords 100. Play: title 30, short description 80,
   full description 4000.
 - A locale that the app ships with a missing field.
-- A space after a keyword comma, an empty keyword, a repeated keyword.
+- A space after a keyword comma, an empty keyword, a repeated keyword, or a
+  keyword word already present in `name` or `subtitle` (Apple combines tokens
+  across fields).
 - An em dash, an en dash, or a `<placeholder>` in any field.
 - A panel for a feature that does not ship on that platform.
 - A panel title or sub over its line limit.

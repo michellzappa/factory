@@ -72,8 +72,10 @@ Use these words and no synonyms:
   ([store.md](store.md)).
 - Ship localized `store/listing.md` metadata and framed screenshot panels for
   every commercial app's secondary markets (`pt-BR`, `pt-PT`, `es-MX`, `de-DE`,
-  `fr-FR`, `nl-NL`, `ja` as relevant) in one pass. Non-US locales carry less
-  competition and zero extra founder time.
+  `fr-FR`, `nl-NL`, `ja` as relevant) in one pass. Research local search terms
+  per storefront (including English terms searched in non-English markets)
+  rather than translating literally. Non-US locales carry less competition and
+  zero extra founder time.
 
 ## 5. Conversion gate before paid traffic
 
