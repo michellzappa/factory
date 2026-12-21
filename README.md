@@ -70,6 +70,7 @@ different for that app.
 | Septena | septena/septena, septena/site | [targets/septena.md](targets/septena.md) |
 | Bipe | bipe-chat/bipe and its code repos | [targets/bipe.md](targets/bipe.md) |
 | Headroom | michellzappa/headroom | [targets/headroom.md](targets/headroom.md) |
+| WERK | michellzappa/werk | [targets/werk.md](targets/werk.md) |
 | Envisioning | envisioning/envisioning.com, envisioning/vox-silici and the code repos core, foresight-skill, hindsight | [targets/envisioning.md](targets/envisioning.md) |
 | Cargo | michellzappa/cargo | [targets/cargo.md](targets/cargo.md) |
 | Toda Palavra | michellzappa/toda-palavra | [targets/todapalavra.md](targets/todapalavra.md) |
