@@ -94,8 +94,13 @@ Read before work: `AGENTS.md` (product principles and rules), `docs/brief.md`,
 
 ## Platforms
 
-iOS now, web probe, Android at M3. Logic goes in the core and `spec/` so
-every port reuses it. An iOS feature PR states what Android must mirror.
+iOS, web mirror and Android. The Kotlin core (`android/core`) passes every
+`spec/golden` file; the Compose app (`android/app`, package
+`com.centaurlabs.werk`) is in progress (werk#19 to werk#23). Logic goes in the
+core and `spec/` so every port reuses it. An iOS feature PR states what
+Android must mirror. Gradle runs only on the mini through `remote-build`
+(`JAVA_HOME=~/opt/jdk-21/Contents/Home`); never on the laptop. CI is
+billing-blocked (2026-12-21): local and mini gates are the gate.
 
 ## Labels
 
@@ -139,7 +144,26 @@ run never archives, signs or uploads an iOS build.
 
 ## Store
 
-Not in a store yet. No App Store Connect record until the name is cleared (brief §1). The run never touches store metadata.
+Not in a store yet. No App Store Connect or Play Console record until mz
+creates it (the name is cleared by mz, brief §1). The run never touches store
+metadata.
+
+When the records exist, WERK adopts the [store standard](../standards/store.md):
+- Listing file `store/listing.md` with `## Platform: iOS (com.centaur-labs.werk)`
+  and `## Platform: Android (com.centaurlabs.werk)`, locales nl-NL, de-DE,
+  en-US. The Android package has no hyphen; the ids differ on purpose.
+- Play upload tool: port `bipe-chat/bipe-app` `tools/play.mjs` (Play Developer
+  API v3: `check`, `listing`, `datasafety`, `promote`; Node built-ins only),
+  reading `store/listing.md`. Auth: `PLAY_SERVICE_ACCOUNT_PATH` locally, never
+  committed or printed.
+- Play graphics from the same panels as the App Store (Septena
+  `gen-playstore-assets.swift` pattern): phone 1080 x 2156, feature graphic
+  1024 x 500.
+- One-time product id `com.centaurlabs.werk.compleet` on Play, matching the
+  iOS non-consumable `com.centaur-labs.werk.compleet`.
+- mz's hands: the Play developer account (or the existing Centaur Labs one),
+  the app record, the signing key upload, the Data safety form as printed by
+  the tool, and every production promotion.
 
 ## Site
 
