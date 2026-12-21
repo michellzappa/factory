@@ -157,7 +157,7 @@ When the records exist, WERK adopts the [store standard](../standards/store.md):
   reading `store/listing.md`. Auth: `PLAY_SERVICE_ACCOUNT_PATH` locally, never
   committed or printed.
 - Play graphics from the same panels as the App Store (Septena
-  `gen-playstore-assets.swift` pattern): phone 1080 x 2156, feature graphic
+  `gen-playstore-assets.swift` pattern): phone 1080 x 1920 (store standard), feature graphic
   1024 x 500.
 - One-time product id `com.centaurlabs.werk.compleet` on Play, matching the
   iOS non-consumable `com.centaur-labs.werk.compleet`.
