@@ -179,11 +179,18 @@ None yet. Tradesperson feedback arrives through mz.
 
 ## Telemetry
 
-None yet. TelemetryDeck needs an app id (mz).
+Apps: weekly usage counts on our own Worker and D1 (`werk-usage`), to
+[../standards/telemetry.md](../standards/telemetry.md) §5. Data sheet: `docs/analytics.md`
+in the app repo. Read: `node scripts/usage-report.mjs`.
+
+Different from the standard: off until the person says yes. WERK asks once on
+Home, because its people are in the EU.
+
+Not there yet: visitor counts on the site (§4) and crash diagnostics (§6).
 
 ## Operations
 
-Cloudflare account Centaur-Labs: Worker `werk-probe`, KV `werk-signups`.
+Cloudflare account Centaur-Labs: Worker `werk-probe`, KV `werk-signups`, D1 `werk-usage`.
 
 ## Privacy
 
