@@ -91,6 +91,11 @@ Diagnostics, only when the sender turns them on:
 
 - The client posts to the app's own backend:
   `POST /v1/support/messages`. [Se] [B] (`/v1/bug-reports/submit`)
+- A small app does not build that backend. It uses the shared one,
+  [services/support](../services/support/README.md), behind the app's own
+  origin. Its messages land in the HQ workspace, under Support, with the
+  app's name on each. [WERK] An app moves to its own backend and its own
+  workspace when it has accounts, attachments or a team.
 - The backend validates the body at the boundary (Zod on web and Workers,
   strict decoding in Swift and Kotlin), rate limits it, and writes it to the
   support store before it answers 200. [Se] [B]
@@ -105,7 +110,8 @@ Diagnostics, only when the sender turns them on:
   `tools/sync.mjs --lib` ([shared code](../docs/shared-code.md)). Never a
   local copy of the HMAC code.
 - A forward that fails waits in a pending queue. A cron retries it every
-  hour. A message is never lost because Starlings is down. [Se]
+  hour. A message is never lost because Starlings is down. [Se] The shared
+  backend has no cron: a later request sends what waits.
 - The site form posts to the Starlings `contact` form endpoint of the app's
   workspace, with a Turnstile check. [Se] [St]
 - Retention: 365 days in the support store. A data promise in the target

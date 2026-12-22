@@ -14,20 +14,21 @@ Write rules for agents in ASD-STE100 technical English.
 ## 1. The rule
 
 - Logic that two apps need and that does not depend on one app's domain
-  lives once, in one of the two homes below. An app passes in its own
+  lives once, in one of the homes below. An app passes in its own
   endpoints, strings and brand.
-- Before an agent writes a helper in an app repo, it searches the two homes.
+- Before an agent writes a helper in an app repo, it searches the homes.
   When the helper is generic, it adds it to the home and uses it from there.
 - A copy in an app repo is allowed only as a vendored file that the home
   wrote. A hand edit fails the check.
 - Domain logic stays in the app: data models, network clients, onboarding,
   paywalls, design tokens, registries.
 
-## 2. Two homes
+## 2. The homes
 
 | Home | Holds | Language | How apps get it |
 |---|---|---|---|
 | `michellzappa/factory` `lib/*.ts` | Runtime code for Workers and Node servers | TypeScript, Web Crypto and `fetch` only | Vendored by `tools/sync.mjs --lib <dir>` |
+| `michellzappa/factory` `services/*` | Workers that several apps call, such as [support](../services/support/README.md) | TypeScript, no dependencies; may import `lib/` | Not vendored: apps call the deployed Worker |
 | `michellzappa/factory` `tools/*.mjs` | Scripts for repos and CI | Node built-ins only | Vendored by `tools/sync.mjs` into `vendor/factory/` |
 | `michellzappa/housekit` | Client code for Apple platforms | Swift 6 package | SwiftPM, pinned by `exactVersion` tag |
 
