@@ -145,6 +145,17 @@ Every app with accounts, on every platform it ships:
 
 A new app names its controller in its target file before its first release.
 
+Controller details, the one source every privacy page copies (public data
+from the Estonian e-Business Register, checked 2026-12-22):
+
+| Controller | Registry code | Address |
+|---|---|---|
+| Centaur Labs OÜ | [16272218](https://ariregister.rik.ee/eng/company/16272218) | Sepapaja tn 6, 15551 Tallinn, Estonia |
+| Envisioning OÜ | to add | to add |
+
+An app never types these into its own repo by hand from memory: it copies
+this row, and a change here is a change in every app's privacy page.
+
 ## 9. Checklist for a new app
 
 - [ ] `registry/data.json` with a validator; the data page, the
