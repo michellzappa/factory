@@ -1,0 +1,14 @@
+{
+  // The support backend of the small factory apps. Read README.md first.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "factory-support",
+  "account_id": "50894cc73fc5188e3efb7eb9819c54e9",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "vars": { "INBOX_ORIGIN": "https://hq.starlings.work" },
+  // The secret APP_INTAKE_KEY: the same value as FACTORY_APP_INTAKE_KEY in the Starlings Secrets Store.
+  "d1_databases": [{ "binding": "DB", "database_name": "factory-support", "database_id": "931c34c9-f0ea-4f39-851c-2a1f3570c0d4", "migrations_dir": "migrations" }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "5081", "simple": { "limit": 5, "period": 60 } }],
+  "observability": { "enabled": true }
+}

@@ -129,7 +129,7 @@ and never restates its rule.
 | Practice | Seen in | Best today | Status |
 |---|---|---|---|
 | Help center, with coverage and search checks | St (`docs/help`), Se (site `check-help-coverage`) | Se | **standard** ([site](standards/site.md) §9) |
-| Feedback and support from inside the app, answered in Starlings, fix notices back to the sender | St (`docs/SUPPORT.md`, `/api/support/app-intake`), Se (`SUPPORT_SPEC.md`, ADR 0054), Bi (ADRs 0114, 0115, `bug-reports.ts`), He (GitHub issues) | Se | **standard** ([feedback](standards/feedback.md)) |
+| Feedback and support from inside the app, answered in Starlings, fix notices back to the sender | St (`docs/SUPPORT.md`, `/api/support/app-intake`), Se (`SUPPORT_SPEC.md`, ADR 0054), Bi (ADRs 0114, 0115, `bug-reports.ts`), He (GitHub issues), WERK (the shared [support service](services/support/README.md)) | Se | **standard** ([feedback](standards/feedback.md)) |
 | Agent surface: an MCP connector per app, skills, directory listing | St, Se (`skills/`, connector directory), Bi (`mcp.md`) | Se | candidate |
 | Telemetry, analytics and crash diagnostics: first-party, event registry, retention enforced | He (`telemetry/`), St (`ANALYTICS.md`, `MetricKitReporter`), Bi (Umami, `growth-events.json`), Se (Plausible) | He (anonymity), St (registry, crashes), Bi (retention) | **standard** ([telemetry](standards/telemetry.md)) |
 | Privacy policy, terms, data register, deletion and export, data requests, store privacy answers | St (`PRIVACY.md`, `DATA_REQUESTS.md`), Se (`DELETE /v1/account`, `DATA_EXPORT_SPEC.md`), Bi (`data.json`, ADRs 0113, 0140), He, TP | Bi (register), St (procedures), Se (numbers from code) | **standard** ([privacy](standards/privacy.md)) |

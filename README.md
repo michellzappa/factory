@@ -142,9 +142,12 @@ It adopts these standards by link and adds its lanes: who decides in each repo.
 - `lib/service-jwt.ts`: ES256 and RS256 service JWTs from a PEM key (App Store
   Connect, APNs, Google service account). See
   [docs/shared-code.md](docs/shared-code.md) §5.
+- `services/support`: the one support backend of the small apps. It forwards
+  to Starlings HQ and brings the replies back. See
+  [services/support/README.md](services/support/README.md).
 
 [docs/shared-code.md](docs/shared-code.md) says which logic the apps share,
-where it lives (this repo's `lib/` and `tools/`, or the HouseKit Swift
+where it lives (this repo's `lib/`, `services/` and `tools/`, or the HouseKit Swift
 package), and the backlog.
 
 Tools use Node built-ins only; `lib/` uses Web Crypto and `fetch` only. Run

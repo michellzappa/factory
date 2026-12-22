@@ -175,7 +175,15 @@ House standard. `changelog/config.json`, tool vendored in `vendor/factory/`.
 
 ## Feedback
 
-None yet. Tradesperson feedback arrives through mz.
+To [../standards/feedback.md](../standards/feedback.md), through the shared
+[support service](../services/support/README.md). Support in Settings, `/support`
+on the site and "Suggest a better word" on every trade word all land in HQ under
+Support, labelled `WERK`. The site's Worker passes the calls on
+(`/api/support/*`). mz answers there; the reply shows in the same thread in the app.
+Doc: `docs/SUPPORT.md` in the app repo. A run may draft an answer. It never sends one.
+
+Not there yet: `Get help` on error notices (WERK has no server errors), screenshots
+and diagnostics.
 
 ## Telemetry
 
@@ -187,7 +195,7 @@ Not there yet: visitor counts on the site (§4) and crash diagnostics (§6).
 
 ## Operations
 
-Cloudflare account Centaur-Labs: Worker `werk-probe`, KV `werk-signups`, D1 `werk-usage`.
+Cloudflare account Centaur-Labs: Worker `werk-probe`, KV `werk-signups`, D1 `werk-usage`, and the shared Worker and D1 `factory-support`.
 
 ## Privacy
 
