@@ -101,7 +101,17 @@ The block below is the machine-readable part of this section. `tools/factory-sta
       "why": "registry changes that deploy"
     }
   ],
-  "deployCheck": null,
+  "deployCheck": {
+    "tries": 20,
+    "delaySeconds": 30,
+    "checks": [
+      {
+        "repo": "septena/site",
+        "url": "https://septena.app/health.json",
+        "commit": "commit"
+      }
+    ]
+  },
   "mediumMerge": ["septena/septena"],
   "modelFloor": {
     "code": "standard",
@@ -230,6 +240,11 @@ pushes (2026-11-27).
   after a merge that deploys the Worker, check that the Deploy job passed and
   that https://api.septena.app/health answers; revert on a failure.
 - Site: the same, with its own `Fixes septena/site#N`.
+  `https://septena.app/health.json` reports the live commit, so a `medium`
+  site PR merges on green CI and a passing review, and `deploy-check.mjs`
+  reverts it when the deploy does not go live. Wait for the `site.yml` run on
+  `main` before the check. A docs-only merge starts no deploy: do not run the
+  check for it.
 
 ## Deploy and release
 
