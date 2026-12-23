@@ -72,6 +72,7 @@ export const JOBS = {
   'research-loop': { procedure: 'docs/research-loop/LOOP.md', section: 'The nightly run' },
   // allow: the commands this job runs without the permission check.
   intake: { procedure: 'INTAKE.md', section: 'The intake run', allTargets: true, lock: false, allow: ['Bash(node tools/read-post.mjs:*)'] },
+  gm: { procedure: 'GM.md', section: 'The GM run', lock: false },
 };
 /** The target name of a job that works on every target. */
 export const ALL_TARGETS = 'all';

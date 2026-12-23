@@ -11,7 +11,10 @@ steps of a run, for any harness. Each target has a playbook in
 differences. Read this file in full, then the target playbook in full. When
 the two disagree, the target playbook wins, and only where it says so.
 
-The changelog has its own standard: [changelog.md](changelog.md).
+The changelog has its own standard: [changelog.md](changelog.md). Reversibility
+tiers and portfolio cadence live in [autonomy.md](autonomy.md). Machine-first
+verification and receipts live in [verification.md](verification.md). The
+weekly GM loop lives in [GM.md](../GM.md).
 
 ## 1. Terms
 
@@ -833,8 +836,10 @@ overhead"):
      prompt: "read the job's procedure file in `cwd` and do its steps"
      (`JOBS` in `tools/factory-cron.mjs`). Its id is `<target>:<job>`,
      which keys the state, the log and `--run`. A target can have one
-     factory run and one run per job. The no-overlap rule applies to
-     every enabled run. The one job is `research-loop` (Envisioning).
+     factory run and one run per job. A job with `lock: false` takes no
+     build lock and does not count in the overlap check. The jobs are
+     `research-loop` (Envisioning), `intake` (`all`), and `gm` (weekly GM
+     run, [GM.md](../GM.md)).
    - **Harnesses.** `ops/harnesses.json` maps each harness to its headless
      command and its model per tier. An enabled run needs a harness with
      `verified: true`. A harness whose provider may not see private code

@@ -19,6 +19,9 @@ harness. [standards/factory.md](standards/factory.md) holds the rules.
 each harness. [ops/schedule.json](ops/schedule.json) says when each run
 starts. [INTAKE.md](INTAKE.md) is the intake job: it moves app work
 from Septena into the trackers as issues, several times a day.
+[GM.md](GM.md) is the weekly GM job: it reads live venture state against
+the constitution, sweeps stale noise, files next week's issues and posts one
+Board Packet.
 
 ## The end state
 
@@ -45,6 +48,8 @@ which app does it best, and the order we turn them into standards.
 | [languages](standards/languages.md) | A language is a market: one source for the words, the parity check, the study per market, the review mark. |
 | [haptics](standards/haptics.md) | Mobile haptics carry meaning: one vocabulary of events, modern APIs, when to play and when not, the check. |
 | [factory](standards/factory.md) | The factory run: issues, milestones, work, merge, report. |
+| [autonomy](standards/autonomy.md) | Reversibility tiers (Tier 0, Tier 1, Tier 2), anti-trivia rules, expiry sweeps, portfolio cadence and venture constitutions. |
+| [verification](standards/verification.md) | Machine-first verification (`verify:auto` vs `verify:human`), independent verification receipts, deploy checks and exit tests across Septena, factory and org work. |
 | [intake](standards/intake.md) | Every place work arrives ends in one tracker: the sources per target, stray issues on code repos, outside authors, security reports, closing the loop. |
 | [minis](standards/minis.md) | Interactive in-app mockups on the sites: data, script, checks, captures. |
 | [alerts](standards/alerts.md) | Which failures warn mz, how often, and what a warning says. |

@@ -98,23 +98,30 @@ The block below is the machine-readable part of this section. `tools/factory-sta
   "riskPaths": [
     {
       "repo": "envisioning/core",
+      "match": "^(supabase|migrations)/|\\.sql$|(auth|billing|stripe|entitlement|offer|license|wrangler\\.toml|next\\.config)",
+      "why": "core migrations, schema, auth, billing, offers and deploy config"
+    },
+    {
+      "repo": "envisioning/core",
       "match": ".",
-      "why": "any change to core"
+      "level": "medium",
+      "why": "other core changes (mergeable after review and deploy check)"
     },
     {
       "repo": "envisioning/envisioning.com",
-      "match": "(^|/)route\\.(ts|js)$|^app/api/",
-      "why": "route handlers (CODEOWNERS)"
+      "match": "^(supabase|vendor)/|^(package\\.json|pnpm-lock\\.yaml|next\\.config\\.mjs|proxy\\.ts)$",
+      "why": "migrations, lockfiles, proxy.ts and agent access"
     },
     {
       "repo": "envisioning/envisioning.com",
-      "match": "^(supabase|scripts|vendor)/|^(package\\.json|pnpm-lock\\.yaml|next\\.config\\.mjs|proxy\\.ts)$",
-      "why": "CODEOWNERS paths, proxy.ts and agent access"
+      "match": "^lib/(supabase-cms|rate-limit)\\.ts$|^lib/data/service-offers\\.ts$|^app/llms\\.txt/",
+      "why": "CMS service-role, commercial offers and llms.txt"
     },
     {
       "repo": "envisioning/envisioning.com",
-      "match": "^lib/(supabase-cms|rate-limit|coding-[\\w-]+|run-sheet|site-pages|site-navigation)\\.ts$|^lib/data/service-offers\\.ts$|^app/(runsheet|workshop|llms\\.txt)/",
-      "why": "CODEOWNERS files, the CMS service-role files"
+      "match": "(^|/)route\\.(ts|js)$|^app/api/|^scripts/",
+      "level": "medium",
+      "why": "route handlers and scripts (Tier 1 unless hitting auth/billing/MCP)"
     },
     {
       "match": "(mcp|api[-_]?keys?|auth|stripe|entitlement)",
