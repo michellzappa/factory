@@ -10,7 +10,7 @@
     "args": ["-p", "{prompt}", "--model", "{model}", "--permission-mode", "auto", "--output-format", "stream-json", "--verbose"],
     "allowFlag": "--allowedTools",
     "budgetFlag": "--max-budget-usd",
-    "reviewArgs": ["-p", "{prompt}", "--model", "{model}", "--allowedTools", "Read", "--output-format", "text"],
+    "reviewArgs": ["-p", "{prompt}", "--model", "{model}", "--setting-sources", "", "--strict-mcp-config", "--allowedTools", "Read", "--output-format", "text"],
     "output": "claude-stream-json",
     "separateSessions": true,
     "connectors": true,
