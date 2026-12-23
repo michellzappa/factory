@@ -112,8 +112,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
       "workspace": "hq",
       "project": "Starlings",
       "by": "skill",
-      "skill": "starlings-tasks-triage",
-      "auto": "mz-mini scheduled task starlings-tasks-triage-auto, hourly"
+      "skill": "starlings-tasks-triage"
     },
     {
       "source": "inbox",
@@ -288,7 +287,7 @@ run one gate at a time.
 
 ## Intake
 
-Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. HQ `Starlings` project tasks go through the `starlings-tasks-triage` skill, hourly on mz-mini. Septena tasks in the project Starlings (Apps area) go through the intake job ([INTAKE.md](../INTAKE.md)). The support line (every app's inbox) is not readable by a run yet.
+Follow [the intake standard](../standards/intake.md). The sources are the `intake` field above. HQ `Starlings` project tasks go through the `starlings-tasks-triage` skill, by hand: the hourly run retired on 2026-12-23, because new work arrives in Septena. Septena tasks in the project Starlings (Apps area) go through the intake job ([INTAKE.md](../INTAKE.md)). The support line (every app's inbox) is not readable by a run yet.
 
 ## Never
 
