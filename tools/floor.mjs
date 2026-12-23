@@ -22,18 +22,29 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ANDROID = /(^|\/)src\/main\/AndroidManifest\.xml$/;
 const IOS = /(^|\/)project\.yml$/;
 const VENDOR = /^vendor\/factory\/([\w.-]+\.mjs)$/i;
+const STUDIO = { repo: 'michellzappa/blog', path: 'lib/apps.ts' };
 const PLAY_WORKFLOW = 'michellzappa/factory/.github/workflows/play-release.yml@';
 
 const has = (ctx, re) => ctx.paths.some((p) => re.test(p));
 const vendored = (ctx, name) => has(ctx, new RegExp(`^vendor/factory/${name.replace('.', '\\.')}$`, 'i'));
 const workflows = (ctx) => ctx.paths.filter((p) => /^\.github\/workflows\/.+\.ya?ml$/.test(p));
 
+/**
+ * lib/apps.ts names a repo: as "owner/name" (activity, docs, a Source link),
+ * or as repo("name"), release("name") for a michellzappa repo.
+ */
+export function inRegistry(registry, repo) {
+  const [owner, name] = repo.split('/');
+  const quoted = (s) => new RegExp(`["/]${s.replace(/[.]/g, '\\.')}"`).test(registry);
+  return quoted(repo) || (owner === 'michellzappa' && new RegExp(`\\b(repo|release)\\("${name.replace(/[.]/g, '\\.')}"\\)`).test(registry));
+}
+
 /** The repo ships an app. A library, a service or a site has no release of its own. */
 const hasApp = (ctx) => has(ctx, ANDROID) || has(ctx, IOS);
 
 /**
  * One floor item. standard: the light standard it belongs to (ops/light.json),
- * or null when light repos do not have it. applies(ctx): the repo has the thing.
+ * null when light repos do not have it, or 'any' when every light repo has it. applies(ctx): the repo has the thing.
  * problem(ctx): null when the repo meets it, else one sentence.
  */
 export const ITEMS = [
@@ -117,6 +128,13 @@ export const ITEMS = [
     },
   },
   {
+    id: 'studio-page',
+    standard: 'any',
+    // Light repos: a library is no app, and an app that is only for mz has no page.
+    applies: (ctx) => Boolean(ctx.registry) && ctx.ships !== false && hasApp(ctx),
+    problem: (ctx) => (inRegistry(ctx.registry, ctx.repo) ? null : `not in ${STUDIO.path} of ${STUDIO.repo}`),
+  },
+  {
     id: 'android-release',
     standard: null,
     applies: (ctx) => has(ctx, ANDROID),
@@ -138,14 +156,14 @@ export function repoList({ targets, light, floor }) {
       if (!out.has(repo)) out.set(repo, { repo, target: t.name, apply: null });
     }
   }
-  for (const r of light.repos) out.set(r.repo, { repo: r.repo, target: 'light', apply: r.apply });
+  for (const r of light.repos) out.set(r.repo, { repo: r.repo, target: 'light', apply: r.apply, ships: r.ships });
   return [...out.values()].filter((r) => !floor.skip[r.repo]);
 }
 
 /** [{ item, status: 'ok' | 'gap' | 'exception', note }] for one repo. */
 export function checkRepo(ctx, { apply = null, exceptions = {} } = {}) {
   const own = { ...ctx, light: Boolean(apply) };
-  return ITEMS.filter((i) => (apply ? apply.includes(i.standard) : true) && i.applies(own)).map((i) => {
+  return ITEMS.filter((i) => (apply ? i.standard === 'any' || apply.includes(i.standard) : true) && i.applies(own)).map((i) => {
     if (exceptions[i.id]) return { item: i.id, status: 'exception', note: exceptions[i.id] };
     const note = i.problem(own);
     return { item: i.id, status: note ? 'gap' : 'ok', note };
@@ -185,9 +203,10 @@ function main(args) {
     (r) => (!flag('--target') || r.target === flag('--target')) && (!flag('--repo') || r.repo === flag('--repo')),
   );
   if (!repos.length) throw new Error('no repo matches');
+  const registry = Buffer.from(gh(`repos/${STUDIO.repo}/contents/${STUDIO.path}`).content, 'base64').toString('utf8');
   const report = repos.map((r) => ({
     ...r,
-    results: checkRepo(remoteContext(r.repo, tools), { apply: r.apply, exceptions: floor.exceptions[r.repo] }),
+    results: checkRepo({ ...remoteContext(r.repo, tools), repo: r.repo, ships: r.ships, registry }, { apply: r.apply, exceptions: floor.exceptions[r.repo] }),
   }));
   if (args.includes('--json')) {
     console.log(JSON.stringify(report, null, 2));

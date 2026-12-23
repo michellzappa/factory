@@ -6,7 +6,7 @@ which app does it best. A row becomes a standard in `standards/` when we
 write the rule and the shared tool.
 
 Apps: **St** Starlings, **Se** Septena (app, site, studio), **Bi** Bipe,
-**He** Headroom, **En** Envisioning, **TP** Toda Palavra.
+**He** Headroom, **En** Envisioning, **TP** Toda Palavra, **We** WERK.
 
 Status: **standard** = a rule in `standards/` with a tool. **next** = the
 next standard to write. **candidate** = shared in practice, no rule yet.
@@ -34,6 +34,7 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | One global instructions file for every harness: `claude-home/CLAUDE.md`, linked by its `bin/sync` as `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.pi/agent/AGENTS.md` and `~/.gemini/config/AGENTS.md` | all | claude-home | candidate |
 | Worktrees per session, sweep of old worktrees | St (`worktrees-sweep`), Se (`wt-new`, `wt-done`) | St | candidate |
 | Machine locks and remote builds on the mini | St (`build-lock`, `gate-lock`), all via `remote-build` | St | candidate |
+| UI tests that an agent runs on the mini, with captures it looks at, in the apps where mz asked for it | We (`scripts/ui-test.sh`) | We | candidate |
 | Device builds to mz's phone from CI | Se (`device-build-request.yml`), skill `cloud-device-builds` | Se | candidate |
 | Land queue or PR-and-merge, agents merge their own work | St (land queue), Bi, Se, He (PRs) | | next (factory) |
 | Branch rulesets and protected release environments; `verify` mirrors the required checks | Bi (`main` ruleset in `bipe-shared`, `bipe-api`, `bipe-web` AGENTS.md), Se (`docs/DEVICE_BUILDS.md`) | Bi | candidate |
@@ -48,7 +49,9 @@ next standard to write. **candidate** = shared in practice, no rule yet.
 | Shared wire contracts and compat checks across clients | St (`packages/contracts`, `check-wire-compat`), Bi (`bipe-shared/api`, test vectors) | St | candidate |
 | Design tokens and design lint | Se (`registry/tokens.json`, `lint-design`), Bi (`bipe-shared/design`) | Se | candidate |
 | A change ships on every platform (Mac, iPhone, iPad, Android, web, Windows) | all | Bi | **standard** ([every-platform](standards/every-platform.md)) |
-| Localization with parity checks | St (`check-l10n-literals`), Se (`registry/l10n`, site `check-l10n-parity`), Bi (pt-BR first) | Se | candidate |
+| Languages and markets: one source for the words, parity checks, a study per market, a review mark | We (`spec/lang/`, `spec/markets.json`, `gen-lang.mjs`), St (`check-l10n-literals`), Se (`registry/l10n`, site `check-l10n-parity`), Bi (pt-BR first) | We | **standard** ([languages](standards/languages.md)) |
+| Android text, icons and colours generated from the Apple sources | We (`gen-android-strings.mjs`, `gen-android-glyphs.mjs`, `gen-android-theme.mjs`) | We | candidate |
+| One core per language, held together by golden cases and seeded random cases | We (`spec/golden/`, `fuzz-parity.mjs`), TP (`data/fixtures/`), Bi (test vectors) | We | **standard** ([every-platform](standards/every-platform.md) §4) |
 | Haptics: one house vocabulary of named haptics, modern APIs, the same feel on every platform | Bi (ADR 0134, `registries/haptics.json`), Se (`SeptenaCore/Haptics.swift`, `SeptenaHaptics.kt`), TP (`Haptics.swift`, `Haptics.kt`), the games monorepo (`GameShell/GameHaptics.swift`, one vocabulary for EST, SEEP, DIG and ALIBI) | Bi | **standard** ([haptics](standards/haptics.md)) |
 | Accessibility checks | Bi (`bipe-app/tools/a11y.mjs`), Se (`lint-row-tap-targets`) | Bi | candidate |
 | Zero or few dependencies; XcodeGen for Apple; pnpm for web. The house defaults are in [stack](standards/stack.md) | all | | candidate |
@@ -135,7 +138,8 @@ and never restates its rule.
 | Privacy policy, terms, data register, deletion and export, data requests, store privacy answers | St (`PRIVACY.md`, `DATA_REQUESTS.md`), Se (`DELETE /v1/account`, `DATA_EXPORT_SPEC.md`), Bi (`data.json`, ADRs 0113, 0140), He, TP | Bi (register), St (procedures), Se (numbers from code) | **standard** ([privacy](standards/privacy.md)) |
 | Analytics read side: agents read the site's own Search Console and Plausible data with read-only keys, aggregated, raw numbers private | En (research loop `research:demand`, `research:trending`), Se (`backend/src/admin/plausible.ts`) | En | candidate ([telemetry](standards/telemetry.md) §9) |
 | Hosting: Cloudflare Workers and D1, production config checks | St (`deploy-fleet`, `check-production-config`), Se (workers) | St | candidate |
-| Beta onboarding and first run | Se (`BETA_ONBOARDING_SPEC`), St, Bi (`onboarding.md`) | | candidate |
+| First run: the first page says what the app is, with worked examples; a question changes the next screen | We (`WelcomeView.swift`), Se (`BETA_ONBOARDING_SPEC`), St, Bi (`onboarding.md`) | We | **standard** ([first-run](standards/first-run.md)) |
+| The studio list: every app on centaur-labs.io or michellzappa.com/apps | all | | **standard** ([house](standards/house.md) §10) |
 | Admin console: counts only, least privilege, behind Access | St (`docs/OPS_CONSOLE.md`, `ADMIN.md`), Se (`ADMIN_CONSOLE_SPEC.md`, ADR 0043), Bi (ADR 0027) | St | candidate |
 | Data export and account exit: a versioned, lossless JSON envelope | Se (`DATA_EXPORT_SPEC.md`), St (`WORKSPACE_EXIT.md`), Bi (`lgpd-data-flows.md`) | Se | **standard** ([privacy](standards/privacy.md) §5) |
 | Email: transactional mail out, inbound routing set by a script | St (`ensure-mail-routing.mjs`), Bi (`setup-smtp.sh`, ADR 0166), Se (beta invite mail) | St | candidate |

@@ -3,8 +3,8 @@
 Follow [../standards/factory.md](../standards/factory.md). This file holds
 only the slots and what is different for WERK.
 
-**Status: ready to run by hand.** Not in `ops/schedule.json`: mz adds a
-scheduled run when he wants one. Labels, milestones and `docs/MILESTONES.md`
+**Status: ready to run by hand.** Not in `ops/schedule.json`: mz decides
+when a scheduled run starts. Labels, milestones and `docs/MILESTONES.md`
 exist (2026-12-21).
 
 ## Trigger words
@@ -15,7 +15,7 @@ exist (2026-12-21).
 
 | Repo | Role | Checkout | Public |
 | --- | --- | --- | --- |
-| `michellzappa/werk` | Tracker and code: Swift core, iOS app, web probe, later Android | `~/Dev/werk` | No |
+| `michellzappa/werk` | Tracker and code: Swift core, iOS app, Android app, web site | `~/Dev/werk` | No |
 
 The block below is the machine-readable part of this section. `tools/factory-state.mjs` reads it.
 
@@ -96,7 +96,8 @@ Read before work: `AGENTS.md` (product principles and rules), `docs/brief.md`,
 
 iOS, web mirror and Android. The Kotlin core (`android/core`) passes every
 `spec/golden` file; the Compose app (`android/app`, package
-`com.centaurlabs.werk`) is in progress (werk#19 to werk#23). Logic goes in the
+`com.centaurlabs.werk`) has the same screens. Nobody has looked at it on a
+phone yet. Logic goes in the
 core and `spec/` so every port reuses it. An iOS feature PR states what
 Android must mirror. Gradle runs only on the mini through `remote-build`
 (`JAVA_HOME=~/opt/jdk-21/Contents/Home`); never on the laptop. CI is
@@ -124,7 +125,7 @@ No queue script. Use the standard `gh issue list`.
 | --- | --- | --- |
 | `core/`, `spec/` | `swift test` | Core tests (Linux) |
 | `web/`, `spec/` | `node --test web/test/golden.test.mjs` | Web core tests |
-| `ios/` | None (no local xcodebuild) | iOS build (hosted macOS) |
+| `ios/` | `./scripts/ui-test.sh` on the mini, and look at the captures (mz asked for this in WERK) | iOS build (hosted macOS) |
 | Theme colours | `node scripts/check-contrast.mjs` | Yes |
 
 ## Ship path
@@ -134,7 +135,7 @@ PR, merged by the agent when green. Squash. Branch `factory/<N>-<slug>`.
 
 ## Deploy and release
 
-The web probe deploys by hand from `web/` (no CI token yet). The run may
+The site deploys by hand from `web/` (no CI token yet). The run may
 deploy it after a merge that touches `web/`, then check the live URL. The
 run never archives, signs or uploads an iOS build.
 
@@ -159,15 +160,18 @@ When the records exist, WERK adopts the [store standard](../standards/store.md):
 - Play graphics from the same panels as the App Store (Septena
   `gen-playstore-assets.swift` pattern): phone 1080 x 1920 (store standard), feature graphic
   1024 x 500.
-- One-time product id `com.centaurlabs.werk.compleet` on Play, matching the
-  iOS non-consumable `com.centaur-labs.werk.compleet`.
+- One-time product id `com.centaurlabs.werk.complete` on Play, matching the
+  iOS non-consumable `com.centaur-labs.werk.complete`.
 - mz's hands: the Play developer account (or the existing Centaur Labs one),
   the app record, the signing key upload, the Data safety form as printed by
   the tool, and every production promotion.
 
 ## Site
 
-Web probe in `web/` at https://werk-probe.mz-508.workers.dev. Not the house site standard yet: no twins, no agent index until the domain exists.
+`web/` at https://getwerk.app, Worker `werk-probe`: the calculators and a page
+per language and market ([languages](../standards/languages.md)). Listed on
+centaur-labs.io ([house](../standards/house.md) §10). No visitor counts yet
+(werk#127).
 
 ## Changelog
 
@@ -191,7 +195,9 @@ Apps: weekly usage counts on our own Worker and D1 (`werk-usage`), to
 [../standards/telemetry.md](../standards/telemetry.md) §5. Data sheet: `docs/analytics.md`
 in the app repo. Read: `node scripts/usage-report.mjs`.
 
-Not there yet: visitor counts on the site (§4) and crash diagnostics (§6).
+Not there yet: visitor counts on the site (§4, werk#127), crash diagnostics
+(§6, werk#128), and the first-run line that says what the batch holds (§5): mz
+chose on by default, with the switch in Settings.
 
 ## Operations
 

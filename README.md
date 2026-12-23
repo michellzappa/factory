@@ -41,6 +41,8 @@ which app does it best, and the order we turn them into standards.
 | [changelog](standards/changelog.md) | One file per visible change, the gates, where people read it. |
 | [feature-map](standards/feature-map.md) | One file says what each surface does: `features.json`, the status per surface, the gap list, generated `FEATURES.md`. |
 | [every-platform](standards/every-platform.md) | A change ships on every surface in one pass: name the surfaces, one PR or linked PRs, shared logic once, the parity gate, a new-app checklist. |
+| [first-run](standards/first-run.md) | What a person sees first: what the app is, worked examples, questions that set something up. |
+| [languages](standards/languages.md) | A language is a market: one source for the words, the parity check, the study per market, the review mark. |
 | [haptics](standards/haptics.md) | Mobile haptics carry meaning: one vocabulary of events, modern APIs, when to play and when not, the check. |
 | [factory](standards/factory.md) | The factory run: issues, milestones, work, merge, report. |
 | [intake](standards/intake.md) | Every place work arrives ends in one tracker: the sources per target, stray issues on code repos, outside authors, security reports, closing the loop. |

@@ -55,6 +55,10 @@ Use these words and no synonyms:
   - The site: `/support`, with the same form. [Se] [St]
 - One screen sends every kind of message. Do not build a second form for
   bugs and a third for ideas. A kind picker on the screen is allowed. [Se]
+- Content that can be wrong (a translation, a trade word, a norm value) has
+  its own entry point beside it: `Suggest a better word`, or the same for
+  that content. It opens the same screen with the subject filled in. The
+  message says which item it is about. [WERK]
 - A beta build adds a visible `Send feedback` button that opens the same
   support door. [Se] (`BetaFeedbackButton`)
 - No shake gesture. It fires by accident and nobody finds it.

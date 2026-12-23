@@ -40,6 +40,7 @@ the standards in their `apply` list (factory §15).
 | `feature-map` | `features.json` and the vendored tool | apps | [feature-map](feature-map.md) |
 | `haptics` | the vendored tool | Android apps | [haptics](haptics.md) |
 | `shared-tools` | each vendored tool equals `tools/` here | repos that vendor | [shared code](../docs/shared-code.md) |
+| `studio-page` | `lib/apps.ts` of `michellzappa/blog` names the repo | apps that ship | [house](house.md) §10 |
 | `android-release` | a workflow calls the factory Play workflow | Android apps | [release](release.md) |
 
 ## 3. Not in the floor yet
@@ -56,6 +57,8 @@ when it has the three parts. The issue holds the work.
 | Branch rulesets and release environments | rule, check ([#48](https://github.com/michellzappa/factory/issues/48)) |
 | Database migrations | rule, one copy ([#56](https://github.com/michellzappa/factory/issues/56), [#76](https://github.com/michellzappa/factory/issues/76)) |
 | Uptime check | one copy ([#75](https://github.com/michellzappa/factory/issues/75)) |
+| First run | check ([first-run](first-run.md)): a person looks at it |
+| Language parity | one copy of the generators and the check ([languages](languages.md)) |
 | Rating prompts | one copy in HouseKitCore, check in `floor.mjs` after Septena lands ([ratings](ratings.md)) |
 
 ## 4. Exceptions
@@ -78,5 +81,6 @@ exception that changes what people get (a store, a platform).
 ## 6. Checklist for a new app
 
 - Add the target playbook or the light repo entry.
+- Add the app to `lib/apps.ts` of `michellzappa/blog` ([house](house.md) §10).
 - Run `node tools/floor.mjs --repo <owner/name>`.
 - File one "Adopt the factory <name> standard" issue for each gap.
