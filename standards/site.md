@@ -161,6 +161,27 @@ Use these words and no synonyms:
   An app that retires the hub answers `/links` with a 301 to `/download`
   that keeps the query, so old bios still work. [Se]
 
+### 6.6 Search titles and descriptions
+
+- Every indexed page gives a person a reason to click. The title names what
+  they searched for, then the open question or the specific fact that the page
+  holds. A definition alone is not enough: the search page already shows it.
+- The page answers the question it raises, under a heading that is easy to
+  find. A title promises only what the page shows.
+- Some readers need the answer at once: safety, scams, health, prices, status
+  and help. There, the description states the answer. Never tease it.
+- The title is about 60 characters with the brand. The description is one or
+  two complete sentences, 160 characters at most. No text cut with "...".
+- No two indexed pages share a title or a description.
+- An edited title and description win over the template. When a page moves to
+  a new address, they move with it.
+- A template writes from facts in the page's own data. A missing fact removes
+  its phrase; it never leaves a vague one.
+- Test a template on half of the pages before all of them get it. Read mobile
+  clicks per impression, because desktop can hold bots.
+- How to write one, the named structures and our results:
+  `playbooks:growth/search-titles-and-snippets`. Do not copy them here.
+
 ## 7. Agent access: twins and the agent index
 
 - Every served content page has a twin at its address plus `.md`. The home
@@ -307,6 +328,7 @@ is the reference).
 - [ ] `sitemap.xml`, `robots.txt` (sitemap and agent index), canonical
       links, breadcrumbs, JSON-LD.
 - [ ] Share cards per page.
+- [ ] A title and description per page that give a reason to click (§6.6).
 - [ ] Twins, the alternate link, `Accept: text/markdown` in the Worker with
       `Vary: Accept`, `llms.txt`, `llms-full.txt`, `/agents` if the app has
       an agent surface.
