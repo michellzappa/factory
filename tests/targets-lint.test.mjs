@@ -30,8 +30,9 @@ test('banned: harness-only names, not ordinary words', () => {
   assert.deepEqual(banned(readFileSync(new URL('../standards/factory.md', import.meta.url), 'utf8')), []);
 });
 
-test('scheduleProblems: budget hours and tokens must match the target', () => {
+test('scheduleProblems: budget hours and tokens must match the target (job runs exempt)', () => {
   assert.deepEqual(scheduleProblems({ runs: [{ target: 'a', budgetHours: 3, budgetTokens: 9 }] }, { a: { budget: { hours: 3, tokens: 9 } } }), []);
+  assert.deepEqual(scheduleProblems({ runs: [{ target: 'a', job: 'gm', budgetHours: 1, budgetTokens: 2 }] }, { a: { budget: { hours: 3, tokens: 9 } } }), []);
   assert.equal(scheduleProblems({ runs: [{ target: 'a', budgetHours: 2, budgetTokens: 9 }] }, { a: { budget: { hours: 3, tokens: 9 } } }).length, 1);
   assert.match(scheduleProblems({ runs: [{ target: 'a', budgetHours: 3, budgetTokens: 8 }] }, { a: { budget: { hours: 3, tokens: 9 } } })[0], /budgetTokens/);
 });

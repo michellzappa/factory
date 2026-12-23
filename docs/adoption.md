@@ -29,6 +29,7 @@ Generated 2026-12-23 by `node tools/adoption.mjs --write`. A link is an open ado
 |---|---|---|---|---|---|---|---|---|---|
 | aeo | [#1473](https://github.com/envisioning/starlings/issues/1473) | [site#316](https://github.com/septena/site/issues/316) | [#1665](https://github.com/bipe-chat/bipe/issues/1665) | [#69](https://github.com/michellzappa/headroom/issues/69) | [#200](https://github.com/envisioning/envisioning.com/issues/200) | — | — | — | — |
 | alerts | — | — | — | — | — | — | — | — | — |
+| autonomy | — | — | — | — | — | — | — | — | — |
 | changelog | — | — | — | — | [#130](https://github.com/envisioning/envisioning.com/issues/130) | — | — | — | — |
 | every-platform | [#1454](https://github.com/envisioning/starlings/issues/1454) | [#1290](https://github.com/septena/septena/issues/1290) | [#1655](https://github.com/bipe-chat/bipe/issues/1655) | [#68](https://github.com/michellzappa/headroom/issues/68) | — | done ([#219](https://github.com/michellzappa/cargo/issues/219)) | — | — | — |
 | factory | — | — | — | — | — | — | — | — | — |
@@ -50,6 +51,7 @@ Generated 2026-12-23 by `node tools/adoption.mjs --write`. A link is an open ado
 | stack | — | — | — | — | — | — | — | — | — |
 | store | [#1434](https://github.com/envisioning/starlings/issues/1434) | [#1143](https://github.com/septena/septena/issues/1143) | [#1630](https://github.com/bipe-chat/bipe/issues/1630) | [#47](https://github.com/michellzappa/headroom/issues/47) | — | — | [#176](https://github.com/michellzappa/toda-palavra/issues/176) | — | [#84](https://github.com/michellzappa/werk/issues/84) |
 | telemetry | [#1437](https://github.com/envisioning/starlings/issues/1437) | [#1191](https://github.com/septena/septena/issues/1191) | [#1633](https://github.com/bipe-chat/bipe/issues/1633) | [#50](https://github.com/michellzappa/headroom/issues/50) | — | — | done ([#118](https://github.com/michellzappa/toda-palavra/issues/118)) | — | [#127](https://github.com/michellzappa/werk/issues/127), [#128](https://github.com/michellzappa/werk/issues/128) |
+| verification | — | — | — | — | — | — | — | — | — |
 | versioning | — | done ([#1142](https://github.com/septena/septena/issues/1142)) | [#1628](https://github.com/bipe-chat/bipe/issues/1628) | [#45](https://github.com/michellzappa/headroom/issues/45) | — | — | done ([#175](https://github.com/michellzappa/toda-palavra/issues/175)) | — | done ([#79](https://github.com/michellzappa/werk/issues/79)) |
 | **open gaps** | 15 | 14 | 15 | 14 | 10 | 1 | 5 | 0 | 5 |
 

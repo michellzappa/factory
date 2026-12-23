@@ -332,3 +332,11 @@ test('a run is stopped at its spend cap', () => {
   assert.equal(outcome({ code: 1, tail }).detail, 'spend cap reached');
   assert.ok(loadSchedule().maxUsd > 0);
 });
+
+test('gm job: weekly per target, no lock, outside the overlap check', () => {
+  const gm = run({ target: 'septena', job: 'gm', time: '07:30', days: ['mon'], budgetHours: 1, budgetTokens: 10000000, tier: 'deep', cwd: '~/Dev/factory' });
+  assert.deepEqual(validate(sched([run({ target: 'septena', time: '05:30', budgetHours: 2 }), gm]), TARGETS), []);
+  // septena 05:30 + 2h + 1h gap reaches 08:30, but gm takes no build lock.
+  assert.deepEqual(overlaps(sched([run({ target: 'septena', time: '05:30', budgetHours: 2 }), gm])), []);
+  assert.match(prompt('septena', [], 'claude', 'gm'), /job `gm`, target `septena`.*GM\.md.*"The GM run"/s);
+});

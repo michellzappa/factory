@@ -197,10 +197,11 @@ export function banned(text) {
   return out;
 }
 
-/** Schedule budget hours and tokens must equal the target's budget. */
+/** Schedule budget hours and tokens must equal the target's budget (factory runs only; job runs set their own budget). */
 export function scheduleProblems(schedule, targets) {
   const p = [];
   for (const r of schedule.runs) {
+    if (r.job) continue;
     const t = targets[r.target];
     if (t?.budget && r.budgetHours !== t.budget.hours) p.push(`ops/schedule.json ${r.target}: budgetHours ${r.budgetHours} differs from targets/${r.target}.md budget.hours ${t.budget.hours}`);
     if (t?.budget && r.budgetTokens !== t.budget.tokens) p.push(`ops/schedule.json ${r.target}: budgetTokens ${r.budgetTokens} differs from targets/${r.target}.md budget.tokens ${t.budget.tokens}`);

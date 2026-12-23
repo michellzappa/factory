@@ -19,27 +19,6 @@
       "note": "mz decided on 2026-12-12: Septena Apps projects are the front door (standards/intake.md §5a). Every 6 hours on mz-mini, which has the Septena connector. INTAKE.md; it takes no build lock."
     },
     {
-      "target": "headroom",
-      "time": "21:00",
-      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
-      "budgetHours": 3,
-      "budgetTokens": 40000000,
-      "harness": "claude",
-      "cwd": "~/Dev/Headroom",
-      "enabled": true
-    },
-    {
-      "target": "bipe",
-      "time": "01:00",
-      "days": ["mon", "wed", "fri", "sun"],
-      "budgetHours": 3,
-      "budgetTokens": 40000000,
-      "harness": "claude",
-      "cwd": "~/Dev/Bipe",
-      "enabled": true,
-      "note": "Shares its slot with cargo on alternate days since 2026-12-13, when every run came back to the mini. Back on the mini since 2026-12-13 (mz dropped cmux premium); it ran on the cmux VM cmux-bipe 2026-12-11 to 2026-12-13."
-    },
-    {
       "target": "septena",
       "time": "05:30",
       "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
@@ -48,18 +27,35 @@
       "harness": "claude",
       "cwd": "~/Dev/septena",
       "enabled": true,
-      "note": "On since 2026-12-09: the Claude app task factory-septena is retired, so the cron is the only scheduler."
+      "note": "Primary venture: daily factory run. On since 2026-12-09."
+    },
+    {
+      "target": "septena",
+      "job": "gm",
+      "time": "07:30",
+      "days": ["mon"],
+      "budgetHours": 1,
+      "budgetTokens": 10000000,
+      "maxUsd": 15,
+      "harness": "claude",
+      "tier": "deep",
+      "cwd": "~/Dev/factory",
+      "enabled": true,
+      "note": "Weekly GM run for Septena (GM.md): reads live state and constitution, sweeps stale noise, files next week's issues, posts Board Packet."
     },
     {
       "target": "envisioning",
-      "time": "17:00",
-      "days": ["tue", "thu", "sat"],
-      "budgetHours": 2,
-      "budgetTokens": 30000000,
+      "job": "gm",
+      "time": "08:00",
+      "days": ["mon"],
+      "budgetHours": 1,
+      "budgetTokens": 10000000,
+      "maxUsd": 15,
       "harness": "claude",
-      "cwd": "~/Dev/Envisioning",
+      "tier": "deep",
+      "cwd": "~/Dev/factory",
       "enabled": true,
-      "note": "Shares its slot with starlings on alternate days since 2026-12-13, when every run came back to the mini. Back on the mini since 2026-12-13 (mz dropped cmux premium); it ran on the cmux VM cmux-envisioning 2026-12-11 to 2026-12-13."
+      "note": "Weekly GM run for Envisioning (GM.md): reads ARR/renewals, research digests and constitution, sweeps stale noise, files next week's issues, posts Board Packet."
     },
     {
       "target": "envisioning",
@@ -71,40 +67,73 @@
       "harness": "claude",
       "cwd": "~/Dev/.factory/envisioning-core",
       "enabled": true,
-      "note": "The research loop (envisioning/envisioning.com#142): docs/research-loop/LOOP.md in envisioning/core. It runs every day on the mini (back since 2026-12-13, when mz dropped cmux premium; on the cmux VM cmux-envisioning 2026-12-10 to 2026-12-13), on mz's subscription logins and the Console credit the plan includes (targets/envisioning.md), and pauseExcept lets it through the git pause."
+      "note": "The research loop (envisioning/envisioning.com#142): docs/research-loop/LOOP.md in envisioning/core. Daily on the mini since 2026-12-13; pauseExcept lets it through the git pause."
+    },
+    {
+      "target": "envisioning",
+      "time": "12:30",
+      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "budgetHours": 2,
+      "budgetTokens": 30000000,
+      "harness": "claude",
+      "cwd": "~/Dev/Envisioning",
+      "enabled": true,
+      "note": "Primary venture: moved to daily at 12:30 on 2026-12-23 (standards/autonomy.md §4) after secondary targets moved to weekly maintenance."
     },
     {
       "target": "starlings",
       "time": "17:00",
-      "days": ["mon", "wed", "fri", "sun"],
+      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
       "budgetHours": 3,
       "budgetTokens": 50000000,
       "harness": "claude",
       "cwd": "~/Dev/Starlings",
       "enabled": true,
-      "note": "Shares its slot with envisioning on alternate days since 2026-12-13, when every run came back to the mini. Daily at 17:00 since 2026-12-11: the Envisioning run left the mini for cmux-envisioning and freed the slot. mz turned the target on on 2026-12-09."
+      "note": "Primary venture: moved to daily at 17:00 on 2026-12-23 (standards/autonomy.md §4)."
+    },
+    {
+      "target": "bipe",
+      "time": "01:00",
+      "days": ["mon"],
+      "budgetHours": 3,
+      "budgetTokens": 40000000,
+      "harness": "claude",
+      "cwd": "~/Dev/Bipe",
+      "enabled": true,
+      "note": "Secondary target: weekly maintenance run on Mondays (mz decided 2026-12-23, standards/autonomy.md §4)."
     },
     {
       "target": "cargo",
       "time": "01:00",
-      "days": ["tue", "thu", "sat"],
+      "days": ["wed"],
       "budgetHours": 3,
       "budgetTokens": 40000000,
       "harness": "claude",
       "cwd": "~/Dev/House/cargo",
       "enabled": true,
-      "note": "Shares its slot with bipe on alternate days since 2026-12-13, when every run came back to the mini. mz turned it on (2026-12-09). Daily at 01:00 since 2026-12-11: the Bipe run left the mini for cmux-bipe and freed the slot."
+      "note": "Secondary target: weekly maintenance run on Wednesdays (mz decided 2026-12-23, standards/autonomy.md §4)."
+    },
+    {
+      "target": "headroom",
+      "time": "21:00",
+      "days": ["thu"],
+      "budgetHours": 3,
+      "budgetTokens": 40000000,
+      "harness": "claude",
+      "cwd": "~/Dev/Headroom",
+      "enabled": true,
+      "note": "Secondary target: weekly maintenance run on Thursdays (mz decided 2026-12-23, standards/autonomy.md §4)."
     },
     {
       "target": "todapalavra",
-      "time": "12:00",
-      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "time": "01:00",
+      "days": ["fri"],
       "budgetHours": 3,
       "budgetTokens": 40000000,
       "harness": "claude",
       "cwd": "~/Dev/TodaPalavra/toda-palavra",
       "enabled": true,
-      "note": "mz turned it on (2026-12-09). Daily at 12:00 since 2026-12-11 (Cargo moved to 01:00). The checkout on mz-mini exists since 2026-12-09."
+      "note": "Secondary target: weekly maintenance run on Fridays (mz decided 2026-12-23, standards/autonomy.md §4)."
     },
     {
       "target": "dry",
