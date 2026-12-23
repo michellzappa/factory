@@ -28,6 +28,9 @@ in ASD-STE100 technical English.
 - SwiftUI and Swift Package Manager.
 - Where `project.yml` exists, XcodeGen is the source of truth. Run
   `xcodegen generate`. Never edit the `.xcodeproj` by hand.
+- SwiftData: never name a model property `updated`, `deleted` or `inserted`.
+  Core Data has flags with those names. A date named `updated` read back as
+  2001-01-01, with no error. [WERK]
 
 ## 4. Hosting
 

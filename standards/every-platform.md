@@ -80,6 +80,19 @@ surface only renders it.
   generated it, and a drift check proves it ([gates.md](gates.md)). Where a
   surface cannot import the source (another language), the source has test
   vectors that every port runs.
+- Maths and rules that every surface needs in its own language (Swift,
+  Kotlin, JavaScript) follow four steps. [WERK]
+  1. **Golden cases.** Worked examples in JSON, with the expected result.
+     Every port runs all of them. A change to the maths changes a case in
+     the same commit. Never edit an expected value only to make a test pass.
+  2. **Seeded random cases.** One port writes the results of many random and
+     hostile inputs. The other ports must match, errors included. A bug that
+     this finds becomes a golden case.
+  3. **Screens from a spec.** When many screens have the same shape, one JSON
+     file says which fields, choices and result rows each one has. Each
+     surface has one renderer. A new field then needs no screen code.
+  4. **Generators with `--check`.** Ranges, strings, icons and colours are
+     generated for each surface, and the gate fails on a stale file.
 - A surface may add an action only that surface can run. It passes it to the
   shared menu as a supplied item. It never names a shared action itself.
 - Companion surfaces read the same source. A watch app, a widget, a

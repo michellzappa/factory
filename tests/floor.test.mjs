@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { blobSha, checkRepo, repoList } from '../tools/floor.mjs';
+import { blobSha, checkRepo, inRegistry, repoList } from '../tools/floor.mjs';
 
 const ctx = (files, tools = {}) => ({
   paths: Object.keys(files),
@@ -45,6 +45,21 @@ test('an exception is not a gap, and keeps its reason', () => {
 test('a light repo gets only its standards, and needs CI, not a verify script', () => {
   const found = checkRepo(ctx({ '.github/workflows/ci.yml': 'on: [pull_request]' }), { apply: ['gates'] });
   assert.deepEqual(found, [{ item: 'gate', status: 'ok', note: null }]);
+});
+
+test('studio-page: an app that ships is in the registry of the studio site', () => {
+  const registry = 'links: [repo("lift")], activity: ["michellzappa/werk"], href: "https://github.com/bipe-chat/bipe-app"';
+  assert.ok(inRegistry(registry, 'michellzappa/lift'));
+  assert.ok(inRegistry(registry, 'michellzappa/werk'));
+  assert.ok(inRegistry(registry, 'bipe-chat/bipe-app'));
+  assert.ok(!inRegistry(registry, 'michellzappa/clip'));
+  assert.ok(!inRegistry(registry, 'other/lift'));
+  assert.ok(!inRegistry(registry, 'michellzappa/wer'));
+  const app = { ...ctx({ 'project.yml': 'x' }), registry };
+  const studio = (c, o) => checkRepo(c, o).find((r) => r.item === 'studio-page');
+  assert.equal(studio({ ...app, repo: 'michellzappa/werk' }).status, 'ok');
+  assert.equal(studio({ ...app, repo: 'michellzappa/clip' }, { apply: ['agents'] }).status, 'gap');
+  assert.equal(studio({ ...app, repo: 'michellzappa/clip', ships: false }, { apply: ['agents'] }), undefined);
 });
 
 test('repoList takes each repo once and drops skipped repos', () => {

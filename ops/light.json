@@ -16,6 +16,7 @@
     { "name": "StarPath", "repo": "michellzappa/StarPath-iOS", "path": "~/Dev/_/ios-starpath", "ships": true, "apply": ["agents", "changelog", "versioning", "gates", "privacy"], "issues": { "changelog": "#5", "versioning": "#5", "gates": "#5", "privacy": "#5" } },
     { "name": "Athanor", "repo": "michellzappa/athanor", "path": "~/Dev/_/athanor", "ships": true, "apply": ["agents", "changelog", "versioning", "gates", "privacy"], "issues": { "changelog": "#1", "versioning": "#1", "gates": "#1", "privacy": "#1" } },
     { "name": "Labs", "repo": "envisioning/labs", "path": "~/Dev/Envisioning/labs", "ships": true, "apply": ["agents", "gates", "privacy"], "issues": {  } },
+    { "name": "HearingCheck", "repo": "michellzappa/hearingcheck", "path": null, "ships": true, "apply": ["agents", "changelog", "versioning", "gates", "privacy"], "issues": { "agents": "#1", "changelog": "#1", "versioning": "#1", "gates": "#1" } },
     { "name": "Apricity", "repo": "michellzappa/apricity", "path": "~/Dev/apricity", "ships": true, "apply": ["agents", "changelog", "versioning", "gates", "privacy"], "issues": {  } }
   ]
 }

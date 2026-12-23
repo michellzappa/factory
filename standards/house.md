@@ -150,7 +150,25 @@ Every workspace document carries five keys. [En]
   `sync_starlings_context` and never edits it by hand. (Murmur ADR 0020)
 - A copy that differs from the workspace is a bug in the copy.
 
-## 10. Checklist for a new product
+## 10. Where the house lists its apps
+
+- Every app is in two registries: `targets/` or `ops/light.json` here, and
+  `lib/apps.ts` in `michellzappa/blog`. The second one feeds
+  centaur-labs.io (the apps Centaur Labs publishes) and
+  michellzappa.com/apps (every app).
+- An app joins `lib/apps.ts` on the day its own site or its public repo is
+  live. An app that waits for a store, with no site, joins on release day
+  (`unreleased`). The summary says so when the app is not in a store yet.
+- The controller in [privacy.md](privacy.md) §8 decides the host: a Centaur
+  Labs app is on centaur-labs.io.
+- `tools/floor.mjs` checks it (`studio-page`). An app that stays off the list
+  has its reason in `ops/floor.json`.
+- This repo is public. An app whose name must stay private is in neither
+  registry, and no issue or doc here names it.
+
+## 11. Checklist for a new product
+
+- [ ] A row in both registries of §10.
 
 - [ ] A Starlings workspace with the connector instructions of §5.
 - [ ] `/house/readme`, `/house/language`, `/house/design`.
