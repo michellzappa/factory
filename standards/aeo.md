@@ -59,7 +59,7 @@ Use these words and no synonyms:
 Route each finding from `aeo/report.md` to its canonical home:
 
 1. **Site and comparison gaps:** file an issue or open a pull request on the site repo using its registries (`compare.json`, guides, `/ai`, `llms.txt`), and pass all site build checks.
-2. **Third-party gap list and community mentions:** add missing roundups, videos, and threads to the product's gap list and Murmur reply queue. A human approves every public post or outreach message.
+2. **Third-party gap list and community mentions:** log every cited URL from discovery prompts, strip homepages, closed directories, and competitor blogs, and rank remaining third-party editorial listicles, reviews, and comparison guides by **citation overlap** (how many discovery prompts cite the same URL). Queue the highest-overlap pages first in the product's gap list and Murmur reply queue, with the target section and a ready-to-paste blurb. A human approves every public post or outreach message.
 3. **Developer and agent directories:** file or update directory listings (MCP registries, package managers, connector directories) when agent discovery prompts miss the product.
 4. **Snapshot record:** save a dated research note to the product's Starlings workspace under `/research/aeo-YYYY-MM` with the five frontmatter keys of [house.md](house.md) §4, and append one dated line to `playbooks:growth/answer-engine-visibility` Field Log.
 

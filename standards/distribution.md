@@ -82,9 +82,14 @@ Use these words and no synonyms:
 - Do not spend money on Apple Search Ads or other paid channels until the app
   passes a conversion check:
   1. First value (the core action) appears in under 10 seconds from cold launch.
-  2. The paywall states the annual plan, trial terms, and core benefit clearly.
+  2. The paywall states the annual plan, trial terms, and core benefit clearly,
+     and late-funnel paywalls stay active after day 0 (do not gate only
+     onboarding).
   3. Onboarding records attribution (`found_agent`, `found_prompt` per
      [aeo.md](aeo.md) §3).
+  4. The three product-email streams are live where the app has accounts:
+     onboarding/activation, product-triggered notifications, and periodic
+     recaps (`playbooks:growth/lifecycle-email`).
 - Run paid validation as a bounded exact-match Apple Search Ads test ($50 to
   $100) on `open` or `winnable` commercial keywords. Scale only when trial-to-paid
   math covers acquisition cost.

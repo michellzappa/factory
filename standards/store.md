@@ -324,7 +324,16 @@ access. Then the agent puts the app ID in the app file and runs the tool.
 - The answers match the privacy manifest and the privacy page. A change of
   meaning is a question for mz (section 8).
 
-### 11.6 After the submission
+### 11.6 Pre-submission build checks (iOS)
+
+Verify these four items in the release build before submitting to App Review:
+
+- `CFBundleLocalizations` in the final `Info.plist` lists every shipped locale.
+- Every app with in-app purchases exposes a working **Restore Purchases** action.
+- Every app with user accounts exposes an in-app **delete account** flow (Apple Guideline 5.1.1(v)).
+- If the app includes an attribution or ads SDK, the build requests ATT permission before it initializes the SDK.
+
+### 11.7 After the submission
 
 - App Review approves, then mz releases the version.
 - A rejection becomes an issue with the refusal text and the guideline
