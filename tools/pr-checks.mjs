@@ -43,7 +43,8 @@ function gh(args) {
   return execFileSync('gh', args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
-function read(repo, pr) {
+/** The head commit of a PR with its check state, Actions runs and statuses. */
+export function read(repo, pr) {
   const [owner, name] = repo.split('/');
   const q = `query($o:String!,$n:String!,$p:Int!){repository(owner:$o,name:$n){pullRequest(number:$p){commits(last:1){nodes{commit{oid statusCheckRollup{state}}}}}}}`;
   const data = JSON.parse(gh(['api', 'graphql', '-f', `query=${q}`, '-F', `o=${owner}`, '-F', `n=${name}`, '-F', `p=${pr}`]));
