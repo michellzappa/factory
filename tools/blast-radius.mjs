@@ -12,6 +12,7 @@
 // Exit 0 with the score printed; exit 2 on bad input. Node built-ins only.
 
 import { execFileSync } from 'node:child_process';
+import { prDiff } from './pr-diff.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -184,7 +185,7 @@ function main(argv) {
   const targets = loadTargets();
   const name = flag('--target') ?? targetOf(repo, targets);
   const d = flag('--diff');
-  const text = d ? readFileSync(d === '-' ? 0 : d, 'utf8') : gh(['pr', 'diff', String(pr), '-R', repo]);
+  const text = d ? readFileSync(d === '-' ? 0 : d, 'utf8') : prDiff(repo, pr);
   const result = { repo, pr: pr ? Number(pr) : null, target: name ?? null, ...score(parseDiff(text), { riskPaths: targets[name]?.riskPaths, repo }) };
   if (argv.includes('--label') && pr) {
     const others = LEVELS.filter((l) => l !== result.level).map((l) => `risk:${l}`).join(',');

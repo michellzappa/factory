@@ -21,6 +21,7 @@
 // folder that holds only the review packet. Node built-ins only.
 
 import { execFileSync, spawnSync } from 'node:child_process';
+import { prDiff } from './pr-diff.mjs';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -181,7 +182,7 @@ function main(argv) {
     process.exit(3);
   }
 
-  const diff = gh(['pr', 'diff', pr, '-R', repo]);
+  const diff = prDiff(repo, pr);
   const spec = gh(['issue', 'view', m[2], '-R', m[1], '--json', 'body', '-q', '.body']);
   let agents = '';
   try { agents = Buffer.from(gh(['api', `repos/${repo}/contents/AGENTS.md`, '-q', '.content']), 'base64').toString('utf8'); } catch { /* none */ }
