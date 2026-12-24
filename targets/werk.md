@@ -76,7 +76,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
   ],
   "deployCheck": null,
   "modelFloor": {
-    "code": "standard",
+    "code": "small",
     "docs": "small"
   },
   "budget": {

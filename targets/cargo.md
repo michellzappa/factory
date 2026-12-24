@@ -84,7 +84,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     "michellzappa/cargo"
   ],
   "modelFloor": {
-    "code": "standard",
+    "code": "small",
     "docs": "small"
   },
   "budget": {
@@ -286,13 +286,13 @@ Default (6 issues or 3 hours). One track: one CI runner serves every PR.
 
 ## Model floor
 
-- App code (Mac, iPhone, Apple TV): `model:standard` at least. Only CI
+- App code (Mac, iPhone, Apple TV): `model:standard`, or `model:small` for a small change (standard §3). Only CI
   builds it.
 - `model:deep`: pairing, tokens and the remote API auth (`/v1/commands`,
   `TheaterPathPolicy`), the wire types in CargoRemoteKit and their mapping
   (every surface reads them), Keychain code, and automatic deletion
   (Put.io trash, library clean-up).
-- `model:small` allowed for docs, `features.json` rows and CargoRemoteKit
+- `model:small` also for docs, `features.json` rows and CargoRemoteKit
   tests.
 
 ## Intake

@@ -123,8 +123,8 @@ assignee is held: nobody else starts it.
 
 | Label | Tier | Use it for |
 | --- | --- | --- |
-| `model:small` | small | One repo, the spec names every file, no schema, auth or migration change. |
-| `model:standard` | standard | The default. |
+| `model:small` | small | A small change: one repo, one platform, at most 3 named files, no `deep` path. Layout, copy, a constant, a clear bug with a known cause, docs. |
+| `model:standard` | standard | The default for the rest: a feature, a bug with an unknown cause, more than one platform. |
 | `model:deep` | deep | Cross-repo work, security, migrations, auth, money, architecture, or a spec that failed on a lower tier. |
 
 The model of each tier depends on the harness: see `ops/harnesses.json`.
@@ -274,8 +274,9 @@ them a milestone only. For each:
   steps, the gate command and `## Done when`. Write it so that the model of
   its tier can build it with no other context.
 - Add one model label (§3): the lowest tier that can build the spec, and
-  never below the target's floor (§11). `model:small` only when the spec
-  names every file and the change stays in one repo.
+  never below the target's floor (§11). A small change (§3) is always
+  `model:small`: escalation (§8) catches a wrong guess. When a bigger issue
+  splits into small changes, split it.
 - Open choices that are reversible: pick the default, write
   `Default chosen: …` in the body, label `ready-for-agent`.
 - Needs mz: queue the question, label `needs-decision`.
@@ -356,6 +357,19 @@ pick.
   the session's model; write the tier it needed and the model it got in the
   ledger line and the report. Finish one issue (merged or stopped) before
   you start the next.
+- **The lightest model that can do it.** The run asks for the tier of the
+  issue's label and never a higher one. A first review fail on a `small`
+  build goes to the `standard` tier for the fix. The reviewer is at most one
+  tier above the author.
+- **A separate session starts lean.** It gets four tools and no global
+  instructions, connectors or skills (`sessions` in `ops/harnesses.json`).
+  Give it the spec, the file paths and the commands, not the history. Reason
+  (2026-12-24): 85% of the cost of a night was context that sessions read
+  again on each call. A normal session started at 58,000 tokens, a lean one
+  at 5,000. Sessions grew to 360,000.
+- **Read little.** Search first, then read the lines around the hit. Send
+  long output to a file and read its end. Join commands that belong together
+  in one call: each call reads the whole context again.
 - **Escalate, do not retry.** A build step that fails the gate twice stops.
   It comments on the issue what it found and the exact error. The
   orchestrator swaps the model label one tier up (`small` to `standard`,
@@ -607,7 +621,9 @@ refuses:
 - a new issue past the run's tokens, hours or issues. Work in flight goes on;
 - more work on an issue, or in a build session, past the limit of its tier.
   The session can still commit;
-- a separate session whose description does not name its issue;
+- a separate session whose description does not name its issue, that is not
+  one of the lean `sessions`, or that asks for a higher tier than the label
+  of its issue;
 - a wait in a build session (§8, Models);
 - a review of app code before a green gate;
 - a merge that does not go through `tools/merge.mjs`.

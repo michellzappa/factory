@@ -79,7 +79,10 @@ the milestone review need `deep`. Each issue needs the tier of its
   the quick checks (under 4 minutes each) and commits. You run the gate,
   push, open the PR and merge. Start its description with the issue number:
   `#123 build the menu`, `#123 fix the review findings`, `#123 review`. Name
-  every issue when it has more than one. The guard counts per issue.
+  every issue when it has more than one. The guard counts per issue. Use the
+  lean sessions of your harness (`sessions` in `ops/harnesses.json`) and name
+  the model of the tier. Paste the spec, the file paths and the quick-check
+  commands in the prompt, so that it searches for nothing you know.
 - `separateSessions: false`: do every step yourself, one after the other.
   Finish one issue (merged or stopped) before you start the next. If your
   model is not the tier's model, do the step anyway and write the tier it

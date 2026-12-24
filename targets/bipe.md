@@ -101,7 +101,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
   ],
   "deployCheck": null,
   "modelFloor": {
-    "code": "standard",
+    "code": "small",
     "docs": "small"
   },
   "budget": {
@@ -326,12 +326,12 @@ overrule.
 
 ## Model floor
 
-- App code (bipe-app, bipe-web, bipe-api, bipe-business): `model:standard`
-  at least. CI is the only gate, so a small model gets no local check.
+- App code (bipe-app, bipe-web, bipe-api, bipe-business): `model:standard`,
+  or `model:small` for a small change (standard §3). CI is the only gate.
 - `model:deep`: any bipe-shared change (lockstep, generated files in the
   sibling repos), end-to-end encryption and keys, sign-in and account
   moves, Pix and billing, age assurance, and API migrations.
-- `model:small` only for docs in `bipe-chat/bipe`.
+- `model:small` also for docs in `bipe-chat/bipe`.
 
 ## Intake
 

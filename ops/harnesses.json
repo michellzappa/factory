@@ -6,6 +6,7 @@
     "provider": "anthropic",
     "privateCode": true,
     "tiers": { "small": "haiku", "standard": "sonnet", "deep": "opus" },
+    "sessions": { "build": "factory-build", "review": "factory-review" },
     "limits": { "small": { "turns": 60, "tokens": 4000000 }, "standard": { "turns": 120, "tokens": 10000000 }, "deep": { "turns": 200, "tokens": 20000000 } },
     "args": ["-p", "{prompt}", "--model", "{model}", "--permission-mode", "auto", "--output-format", "stream-json", "--verbose"],
     "allowFlag": "--allowedTools",

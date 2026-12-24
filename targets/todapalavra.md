@@ -81,7 +81,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
   ],
   "deployCheck": null,
   "modelFloor": {
-    "code": "standard",
+    "code": "small",
     "docs": "small"
   },
   "budget": {
@@ -274,12 +274,12 @@ Default (6 issues or 3 hours). One track.
 
 ## Model floor
 
-- App code: `model:standard` at least. iOS parity work reads the Android
+- App code: `model:standard`, or `model:small` for a small change (standard §3). iOS parity work reads the Android
   code as the reference.
 - `model:deep`: the API and D1 schema (counts, install IDs, LGPD), money
   (Toda Palavra+, RevenueCat), anything that changes the Bible text or how
   a quote is shown.
-- `model:small` allowed for docs, copy fixes and data checks.
+- `model:small` also for docs, copy fixes and data checks.
 
 ## Intake
 

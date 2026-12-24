@@ -131,7 +131,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
   "deployCheck": null,
   "mediumMerge": ["envisioning/envisioning.com"],
   "modelFloor": {
-    "code": "standard",
+    "code": "small",
     "docs": "small"
   },
   "budget": {
@@ -432,12 +432,12 @@ Workspace `envisioning`. Fallback: the file in the block (standard §13).
 
 ## Model floor
 
-- Site pages and components: `model:standard` at least.
+- Site pages and components: `model:standard`, or `model:small` for a small change (standard §3).
 - `model:deep`: the CODEOWNERS paths (route handlers, `supabase/`, the CMS
   service-role files, `scripts/`, `package.json`, `next.config.mjs`), MCP
   keys and auth, Stripe and entitlements, migrations, `proxy.ts` and the
   firewall-sensitive agent access, and any change to core.
-- `model:small` allowed for docs, copy fixes and `SKILL.md` text.
+- `model:small` also for docs, copy fixes and `SKILL.md` text.
 
 ## Intake
 

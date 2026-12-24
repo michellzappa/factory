@@ -65,7 +65,7 @@ The block below is the machine-readable part of this section.
   ],
   "deployCheck": null,
   "modelFloor": {
-    "code": "standard",
+    "code": "small",
     "docs": "small"
   },
   "budget": {
@@ -190,7 +190,8 @@ Default per-run cap: 6 issues, 2 hours, 1 track, 30,000,000 tokens.
 
 ## Model floor
 
-- Code and Swift/ML changes: `model:standard`.
+- Code and Swift/ML changes: `model:standard`, or `model:small` for a small
+  change (standard §3).
 - Worker auth, R2 publish boundary, and shared `spec/` changes: `model:deep`.
 - Docs and copy fixes: `model:small`.
 

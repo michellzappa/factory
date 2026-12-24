@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { claimOf, decide, extend, gateProblem, issueUsage, mzMessages, usageOf, waits } from '../tools/run-guard.mjs';
+import { claimOf, decide, extend, gateProblem, issueUsage, mzMessages, tierOf, usageOf, waits } from '../tools/run-guard.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const harness = JSON.parse(readFileSync(join(ROOT, 'ops/harnesses.json'), 'utf8')).claude;
@@ -20,8 +20,9 @@ const ctx = (o = {}) => ({
   usage: () => ({ tokens: o.tokens ?? 0, agents: o.agents ?? [], known: true }),
   agentUsage: () => o.own ?? { tokens: 0, turns: 0, model: 'claude-sonnet-5-5' },
   gateProblem: () => o.gate ?? null,
+  issueTier: () => o.tier ?? 'deep',
 });
-const start = (description, o, model = 'sonnet') => decide({ tool_name: 'Agent', tool_input: { description, model } }, ctx(o));
+const start = (description, o, model = 'sonnet', subagent_type = /review/.test(description) ? 'factory-review' : 'factory-build') => decide({ tool_name: 'Agent', tool_input: { description, model, subagent_type } }, ctx(o));
 const bash = (command, o, extra = {}) => decide({ tool_name: 'Bash', tool_input: { command, ...extra }, ...(o?.sub ? { agent_id: 'a' } : {}) }, ctx(o));
 
 test('budget: past the tokens or the hours no new issue starts, work in flight goes on', () => {
@@ -50,6 +51,19 @@ test('an issue stops at the limit of its tier, reviews not counted', () => {
   assert.match(start('#1 fix again', { agents }), /reached its limit: 11M/);
   assert.equal(start('#1 fix again', { agents }, 'opus'), null);
   assert.equal(issueUsage(1, { agents: [agent('#1 #2 build', 8e6)] }).tokens, 4e6);
+});
+
+test('the lightest model and the lean session', () => {
+  assert.match(start('#1 fix the layout', { tier: 'small' }, 'opus'), /Too heavy: the issue is small tier, so use haiku/);
+  assert.match(start('#1 fix the layout', { tier: 'small' }), /use haiku/);
+  assert.equal(start('#1 fix the layout', { tier: 'small' }, 'haiku'), null);
+  assert.match(start('#1 build', { tier: 'standard' }, 'opus'), /use sonnet/);
+  assert.match(start('#1 build', {}, 'sonnet', 'general-purpose'), /lean session type "factory-build"/);
+  assert.match(start('#1 build', {}, ''), /Name the model/);
+  assert.match(start('#1 review', { agents: [agent('#1 build', 1, 1, 'claude-haiku-5-5')] }, 'opus'), /review with sonnet at most/);
+  assert.equal(start('#1 review', { agents: [agent('#1 build')] }, 'opus'), null);
+  assert.equal(start('Triage five issues', {}, 'opus'), null);
+  assert.deepEqual([tierOf(['bug', 'model:small']), tierOf(['bug'])], ['small', 'standard']);
 });
 
 test('a build session at its limit can only save its work', () => {
