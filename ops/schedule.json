@@ -67,7 +67,8 @@
       "harness": "claude",
       "cwd": "~/Dev/.factory/envisioning-core",
       "enabled": true,
-      "note": "The research loop (envisioning/envisioning.com#142): docs/research-loop/LOOP.md in envisioning/core. Daily on the mini since 2026-12-13; pauseExcept lets it through the git pause."
+      "notBefore": "2026-12-27",
+      "note": "The research loop (envisioning/envisioning.com#142): docs/research-loop/LOOP.md in envisioning/core. Daily on the mini since 2026-12-13; pauseExcept lets it through the git pause. Paused until Sunday 2026-12-27 after the 2026-12-24 quota burn."
     },
     {
       "target": "envisioning",

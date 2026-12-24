@@ -340,3 +340,17 @@ test('gm job: weekly per target, no lock, outside the overlap check', () => {
   assert.deepEqual(overlaps(sched([run({ target: 'septena', time: '05:30', budgetHours: 2 }), gm])), []);
   assert.match(prompt('septena', [], 'claude', 'gm'), /job `gm`, target `septena`.*GM\.md.*"The GM run"/s);
 });
+
+test('notBefore: skips slots before the date and resumes automatically on it', () => {
+  const r = run({ target: 'bipe', job: 'research-loop', time: '09:00', notBefore: '2026-12-27' });
+  assert.deepEqual(validate(sched([r]), TARGETS), []);
+  assert.ok(validate(sched([run({ notBefore: 'sunday' })]), TARGETS).some((e) => /notBefore/.test(e)));
+  const state = { since: '2026-12-01 00:00', runs: { 'bipe:research-loop': { lastSlot: '2026-12-24 09:00' } } };
+  const fri = decide(sched([r]), state, at('2026-12-25', '09:10'));
+  assert.equal(fri.start, null);
+  assert.deepEqual(fri.missed, []);
+  assert.equal(nextSlot(r, at('2026-12-25', '09:10')), '2026-12-27 09:00');
+  const sun = decide(sched([r]), state, at('2026-12-27', '09:10'));
+  assert.equal(sun.start.slot, '2026-12-27 09:00');
+  assert.deepEqual(sun.missed, []);
+});
