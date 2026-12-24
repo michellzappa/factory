@@ -12,6 +12,7 @@
 // Node built-ins only.
 
 import { execFileSync } from 'node:child_process';
+import { prDiff } from './pr-diff.mjs';
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadTargets, parseDiff, score, targetOf } from './blast-radius.mjs';
@@ -67,7 +68,7 @@ function main(argv) {
   const info = JSON.parse(gh(['pr', 'view', pr, '-R', repo, '--json', 'state,isDraft,headRefOid,headRefName']));
   const pages = (path) => JSON.parse(gh(['api', '--paginate', '--slurp', `repos/${repo}/pulls/${pr}/${path}?per_page=100`])).flat();
   const checks = read(repo, Number(pr));
-  const risk = score(parseDiff(gh(['pr', 'diff', pr, '-R', repo])), { riskPaths: target.riskPaths, repo }).level;
+  const risk = score(parseDiff(prDiff(repo, pr)), { riskPaths: target.riskPaths, repo }).level;
   const why = problems({
     state: info.state, isDraft: info.isDraft, head: info.headRefOid, checksSha: checks.sha, checks: checks.state, noCi: argv.includes('--no-ci'),
     review: lastReview(pages('reviews')), commits: pages('commits'), risk,
