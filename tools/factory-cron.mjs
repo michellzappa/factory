@@ -66,7 +66,7 @@ export const LABEL = 'work.mz.factory-cron';
 export const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 export const TIERS = ['small', 'standard', 'deep'];
 const WEEK = 7 * 1440;
-const RUN_KEYS = new Set(['target', 'job', 'time', 'days', 'budgetHours', 'budgetTokens', 'maxUsd', 'harness', 'tier', 'allowPrivate', 'cwd', 'host', 'enabled', 'note']);
+const RUN_KEYS = new Set(['target', 'job', 'time', 'days', 'budgetHours', 'budgetTokens', 'maxUsd', 'harness', 'tier', 'allowPrivate', 'cwd', 'host', 'enabled', 'notBefore', 'note']);
 /** Runs that are not a factory run. Each names the file in the run's cwd that holds its procedure. */
 export const JOBS = {
   'research-loop': { procedure: 'docs/research-loop/LOOP.md', section: 'The nightly run' },
@@ -161,6 +161,8 @@ export function validate(s, targets, harnesses = loadHarnesses(), isPublic = () 
     if (r.host != null && (typeof r.host !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(r.host)))
       p.push(`${at}: host must be a machine name (letters, digits, . _ -), the FACTORY_HOST of that machine`);
     if (typeof r.enabled !== 'boolean') p.push(`${at}: enabled must be true or false`);
+    if (r.notBefore != null && (typeof r.notBefore !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.notBefore)))
+      p.push(`${at}: notBefore must be YYYY-MM-DD`);
     if (r.note != null && typeof r.note !== 'string') p.push(`${at}: note must be text`);
   }
   if (Array.isArray(except)) for (const x of except) if (!seen.has(x)) p.push(`pauseExcept: no run ${x}`);
@@ -237,6 +239,7 @@ export function startedSlots(run, now) {
   const out = [];
   for (const back of [1, 0]) {
     const date = addDays(now.date, -back);
+    if (run.notBefore && date < run.notBefore) continue;
     if (!run.days.includes(dowOf(date))) continue;
     for (const t of [...timesOf(run)].sort()) {
       const lateness = now.minutes + back * 1440 - toMin(t);
@@ -248,10 +251,12 @@ export function startedSlots(run, now) {
 
 /** The next slot of a run after `now`, as 'YYYY-MM-DD HH:MM'. */
 export function nextSlot(run, now) {
+  const base = run.notBefore && run.notBefore > now.date ? run.notBefore : now.date;
+  const sameDay = base === now.date;
   for (let n = 0; n <= 7; n++) {
-    const date = addDays(now.date, n);
+    const date = addDays(base, n);
     if (!run.days.includes(dowOf(date))) continue;
-    const t = [...timesOf(run)].sort().find((x) => n > 0 || toMin(x) > now.minutes);
+    const t = [...timesOf(run)].sort().find((x) => !sameDay || n > 0 || toMin(x) > now.minutes);
     if (t) return `${date} ${t}`;
   }
   return null;
