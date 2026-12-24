@@ -59,6 +59,11 @@ Use these words and no synonyms:
 - For a new site: Next.js App Router with static export, pnpm, TypeScript.
   An existing Vite site with a prerender script stays. [Se]
 - Check scripts use Node built-ins only. [Se]
+- **Wide-display layout and pointer hover.** Never lock desktop or tablet
+  screens (`>= 900px`) to a narrow phone column. Put controls beside live
+  output on tool pages, use multi-column grids on index and glossary pages,
+  and cap long prose at ~65 characters per line. Guard pointer hover states
+  with `@media (hover: hover)` so touch screens never stick. [WERK]
 
 ## 4. Hosting on Cloudflare
 
@@ -243,6 +248,12 @@ Use these words and no synonyms:
 - Every build check runs once per active locale. [Se]
 - The app's translation rule wins. When translations are paused, the site
   is in the default locale only.
+- **Core-backed answer pages.** When a site answers specific search queries
+  with numbers or tables, generate one static page per real query and
+  interpolate every number in prose from the tested core's table output
+  (never hand-typed). Link table rows into the interactive tool with those
+  inputs prefilled (`rel="nofollow"`), and only publish queries the core
+  computes without brand assumptions. [WERK] (`scripts/answers.mjs`)
 
 ## 11. The checks, and when they run
 

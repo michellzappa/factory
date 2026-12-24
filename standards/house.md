@@ -165,6 +165,12 @@ Every workspace document carries five keys. [En]
   has its reason in `ops/floor.json`.
 - This repo is public. An app whose name must stay private is in neither
   registry, and no issue or doc here names it.
+- **Bundle IDs and Android package names.** Centaur Labs house apps use
+  `com.centaur-labs.<slug>` on Apple platforms and `com.centaurlabs.<slug>`
+  on Android (Android package names cannot hold a hyphen). Standalone brand
+  apps with their own domain use the reversed product domain
+  (`chat.bipe.app`, `com.septena.tasks`, `app.todapalavra`). Do not use
+  `io.centaurlabs.*` for new apps.
 
 ## 11. Checklist for a new product
 

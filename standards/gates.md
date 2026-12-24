@@ -106,8 +106,9 @@ Best today: Starlings (gitleaks with `.gitleaks.toml`, `SECURITY.md`,
 ## 5. Docs freshness
 
 A doc that describes code says which code it describes and when someone
-last checked it. Best today: Starlings (`check-docs.mjs`,
-`docs-freshness.mjs`, `check-docs-staged.mjs`).
+last checked it. Shared tool: `tools/docs-freshness.mjs` (Node built-ins
+only; `--strict` for full/CI, `--staged` for pre-commit). Best today:
+WERK (`scripts/check-docs.mjs`) and Starlings (`docs-freshness.mjs`).
 
 - Each doc under `docs/` that describes code has front matter with
   `verified: YYYY-MM-DD` and `owns: [paths]`. An `owns` entry can be

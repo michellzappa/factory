@@ -145,9 +145,11 @@ run never archives, signs or uploads an iOS build.
 
 ## Store
 
-Not in a store yet. No App Store Connect or Play Console record until mz
-creates it (the name is cleared by mz, brief §1). The run never touches store
-metadata.
+Not in production yet. The Apple Bundle ID (`com.centaur-labs.werk`,
+`G8AK8U9UT7`) and the Google Play Console app record (`com.centaurlabs.werk`,
+App ID `4972267342178452481`) exist. The App Store Connect app record waits
+on mz's Apple ID 2FA login (`asc web auth login`). The run never touches
+store metadata until the records are active.
 
 When the records exist, WERK adopts the [store standard](../standards/store.md):
 - Listing file `store/listing.md` with `## Platform: iOS (com.centaur-labs.werk)`
