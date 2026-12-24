@@ -114,7 +114,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
   },
   "mediumMerge": ["septena/septena"],
   "modelFloor": {
-    "code": "standard",
+    "code": "small",
     "docs": "small"
   },
   "budget": {
@@ -337,11 +337,12 @@ Workspace `septena`. Fallback: the file in the block (standard §13).
 
 ## Model floor
 
-- App code (Swift, Android, web): `model:standard` at least. `core/` (Rust,
-  CI is the only gate): `model:standard` at least.
+- App code (Swift, Android, web): `model:standard`, or `model:small` for a
+  small change (standard §3). `core/` (Rust, every platform uses it):
+  `model:standard`.
 - `model:deep`: `backend/` migrations, auth and sign-in, entitlements and
   paid sync, plans and prices in the registry, and any change to both repos.
-- `model:small` allowed for docs and for site copy and pages.
+- `model:small` also for docs and for site copy and pages.
 
 ## Intake
 

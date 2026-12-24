@@ -76,7 +76,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
   ],
   "deployCheck": null,
   "modelFloor": {
-    "code": "standard",
+    "code": "small",
     "docs": "small"
   },
   "budget": {
@@ -265,12 +265,12 @@ Default (6 issues or 3 hours). One track.
 
 ## Model floor
 
-- App code (Mac, iPhone, watch, widgets): `model:standard` at least. The
+- App code (Mac, iPhone, watch, widgets): `model:standard`, or `model:small` for a small change (standard §3). The
   iPhone and watch have no gate.
 - `model:deep`: host routes and auth (`docs/trust.md`, `SECURITY.md`), the
   `/usage` shape (every surface reads it), and ESP32 firmware (pins are a
   wiring decision; global hardware rule).
-- `model:small` allowed for docs, glossary copy and host tests.
+- `model:small` also for docs, glossary copy and host tests.
 
 ## Intake
 

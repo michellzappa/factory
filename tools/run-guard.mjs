@@ -139,12 +139,37 @@ export function issueUsage(n, usage) {
 
 const NEXT = 'Finish what is in flight, then report (RUN.md step 11). Only a new message from mz buys more: run-guard.mjs extend --mz "<words>".';
 
+const TIERS = ['small', 'standard', 'deep'];
+
+/** Why a session is heavier than its work needs, or null. */
+export function tooHeavy({ description, model, session, issues }, { usage, harness, issueTier }) {
+  const lean = harness.sessions[isReview(description) ? 'review' : 'build'];
+  if (session !== lean && !/^milestone review/i.test(description)) return `Use the lean session type "${lean}". Another type starts with about 58,000 tokens of tools and instructions, a lean one with 5,000.`;
+  if (!model) return `Name the model: ${TIERS.map((t) => `${harness.tiers[t]} (${t})`).join(', ')}. Without it the session runs on the model of the run.`;
+  if (!issues.length) return null;
+  const asked = TIERS.indexOf(limitsFor(model, harness).tier);
+  const label = Math.max(...issues.map((n) => TIERS.indexOf(issueTier(n))));
+  if (!isReview(description)) {
+    return asked > label ? `Too heavy: the issue is ${TIERS[label]} tier, so use ${harness.tiers[TIERS[label]]}. Only a failed gate or review raises the label (standards/factory.md §8, Escalate).` : null;
+  }
+  const authors = usage.agents.filter((a) => !isReview(a.description) && issuesIn(a.description).some((n) => issues.includes(n))).map((a) => TIERS.indexOf(limitsFor(a.model, harness).tier));
+  const max = Math.min(2, (authors.length ? Math.max(...authors) : label) + 1);
+  return asked > max ? `Too heavy: the author ran on the ${TIERS[max - 1]} tier, so review with ${harness.tiers[TIERS[max]]} at most.` : null;
+}
+
+/** The tier of an issue from its labels. No label, or no answer from GitHub, is standard. */
+export function tierOf(labels) {
+  return TIERS.find((t) => labels.includes(`model:${t}`)) ?? 'standard';
+}
+
 /** Why a separate session must not start, or null. */
-export function checkStart({ description, model }, { state, usage, harness, now, gateProblem }) {
+export function checkStart({ description, model, session }, { state, usage, harness, now, gateProblem, issueTier }) {
   const issues = issuesIn(description);
   if (!issues.length && !/^(triage|intake|milestone review)\b/i.test(description)) {
     return 'Start the description with the issue number ("#123 build the menu"), or with "Triage", "Intake" or "Milestone review". The guard counts per issue.';
   }
+  const light = tooHeavy({ description, model, session, issues }, { usage, harness, issueTier });
+  if (light) return light;
   const started = startedIssues(state, usage);
   const fresh = issues.filter((n) => !started.has(n));
   const over = overBudget(state, usage, now);
@@ -203,7 +228,7 @@ export function decide(input, ctx) {
       return `This session reached its limit: ${Math.round(own.tokens / 1e6)}M tokens and ${own.turns} turns, limit ${l.tokens / 1e6}M and ${l.turns} (${l.tier} tier). Commit what you have with git, then end. Say what is done, what is left, and how to split the rest into smaller issues.`;
     }
   }
-  if (tool === 'Agent' || tool === 'Task') return checkStart({ description: args.description ?? '', model: args.model }, { ...ctx, usage: ctx.usage() });
+  if (tool === 'Agent' || tool === 'Task') return checkStart({ description: args.description ?? '', model: args.model, session: args.subagent_type }, { ...ctx, usage: ctx.usage() });
   const claim = claimOf(command);
   if (claim != null) {
     const usage = ctx.usage();
@@ -280,6 +305,11 @@ function hook() {
         return existsSync(f) ? usageOf(readFileSync(f, 'utf8')) : { tokens: 0, turns: 0, model: '' };
       },
       gateProblem: (n) => gateProblem(state.gates[n]),
+      issueTier: (n) => {
+        try {
+          return tierOf(execFileSync('gh', ['issue', 'view', String(n), '-R', loadTargets()[state.target].tracker, '--json', 'labels', '-q', '.labels[].name'], { encoding: 'utf8', timeout: 15_000, stdio: ['ignore', 'pipe', 'pipe'] }).split('\n'));
+        } catch { return 'standard'; }
+      },
     });
     if (reason) return deny(reason);
     const claim = input.tool_name === 'Bash' ? claimOf(String(input.tool_input?.command ?? '')) : null;

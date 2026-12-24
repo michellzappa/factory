@@ -89,7 +89,7 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     ]
   },
   "modelFloor": {
-    "code": "standard",
+    "code": "small",
     "docs": "small"
   },
   "budget": {
@@ -280,11 +280,11 @@ run one gate at a time.
 
 ## Model floor
 
-- App code (Swift, `web/`, Worker): `model:standard` at least.
+- App code (Swift, `web/`, Worker): `model:standard`, or `model:small` for a small change (standard §3).
 - `model:deep`: D1 migrations, sign-in and workspace access, the land queue
   and release scripts, billing, and the `agent:*` board columns (product
   code, see Labels).
-- `model:small` only for docs and copy in one area.
+- `model:small` also for docs and copy in one area.
 
 ## Intake
 
