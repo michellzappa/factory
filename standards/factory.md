@@ -346,8 +346,9 @@ pick.
   `standard`. The target's floor (§11) raises the tier, never lowers it.
 - **A harness that can start a separate session** (with its own model)
   builds each issue in one. The build step gets the issue body, the target
-  playbook's Worktrees and Gate slots, and this section. It builds, runs the
-  gate and commits. The orchestrator pushes, opens the PR and merges (§9).
+  playbook's Worktrees slot, and this section. It builds, runs the quick
+  checks and commits. The orchestrator runs the gate, pushes, opens the PR
+  and merges (§9).
   Triage and the review also run in a separate session on the deep tier.
 - **A harness that cannot** works the issues one after the other in the
   same session. Before each step, switch the model to the step's tier if the
@@ -365,6 +366,15 @@ pick.
 - **CI waits are shell loops, not model turns.** Wait with
   `node tools/pr-checks.mjs <repo> <pr> --watch` (or the target's land
   status command) in one shell call. Do not poll in model turns.
+- **A build session ends when its long build starts.** It never waits,
+  sleeps or watches. The orchestrator runs the gate in the background
+  (`tools/run-guard.mjs gate`) and gives only the result to a fresh session.
+  Reason (2026-12-24): the prompt cache of a separate session lives 5
+  minutes. One build session checked its gate about every 10 minutes for
+  three hours and paid for its whole context 19 times.
+- **The gate comes before the review.** A reviewer reads app code only after
+  it compiled. Reason (2026-12-24): one issue used 44M tokens and two
+  reviews, and its app code was never compiled.
 
 **Ledger.** After each issue attempt on a tier, the orchestrator appends one
 line to the run ledger:
@@ -430,7 +440,11 @@ node ~/Dev/factory/tools/ledger.mjs append '{"date":"2026-12-03","target":"septe
 - Wait for CI. A red check is the next job: fix it on the same branch before
   you start another issue. The run never ends with a red factory PR.
 - When CI is green, score the risk and apply the merge policy (Risk, below).
-  Then merge with the repo's merge method. Merge sibling PRs in
+  Then merge with `tools/merge.mjs`, which refuses a red or pending check,
+  a failed, missing or old review, and a risk that needs mz. No run calls
+  `gh pr merge` or writes its own merge script. Reason (2026-12-24): a
+  script of a run hid a failed check, and later a failed review, and merged
+  both PRs. Merge sibling PRs in
   the merge order, each after the one before it is on `main`. Use
   `gh pr merge --auto` only where the target says required checks hold it.
 - Bring the branch up to date by merging `origin/main` into it. Never rebase
@@ -555,7 +569,7 @@ ship and merge what is in flight.
 - **Spend cap.** The scheduler stops a run at `maxUsd` (`ops/schedule.json`;
   a run entry can set its own), separate sessions included. Only a harness
   with a `budgetFlag` enforces it. A capped run writes no report; the
-  scheduler reports it. No tool enforces the token budget above.
+  scheduler reports it. The guard (below) enforces the token budget.
 - **Pilot first.** A step that needs more than 5 separate sessions for one
   issue starts with one batch of at most 5. Read the result and the cost of
   that batch before you start more. Stop when the batch fails the issue's
@@ -584,6 +598,24 @@ ship and merge what is in flight.
   workflow. An eval run on the same model used about 38.8M tokens on one
   case, and symlinked its worktree's `node_modules` to the shared checkout,
   which broke `tsc` there.
+
+**Guard.** `tools/run-guard.mjs` enforces these limits in a harness that can
+call a hook before each tool call (`tools/guard-hook.sh`). A run registers
+itself at its start. A session that is not a run is not touched. The guard
+refuses:
+
+- a new issue past the run's tokens, hours or issues. Work in flight goes on;
+- more work on an issue, or in a build session, past the limit of its tier.
+  The session can still commit;
+- a separate session whose description does not name its issue;
+- a wait in a build session (§8, Models);
+- a review of app code before a green gate;
+- a merge that does not go through `tools/merge.mjs`.
+
+mz's yes to more work buys one more budget, not a run without a limit. A
+harness without the hook keeps the same limits itself. Reason (2026-12-24):
+the budgets were only text. One run used 269M tokens against 50M, and
+another 84M against 30M.
 
 **Report.** Post one message to mz in the target's report channel (§11).
 A harness without the workspace connector writes the report to the
@@ -794,6 +826,12 @@ default. mz can overrule.
     Builds builds and deploys the fleet after the land and the run has no
     deploy job to wait on. A target with no health route that reports its
     commit has `deployCheck: null`, and its medium PRs wait for mz.
+
+26. **The guard enforces the limits in code** (2026-12-24, mz). Budget per
+    run and per issue, no waiting in a build session, the gate before the
+    review, and one merge tool (§10, Guard). A yes from mz to more work buys
+    one more budget. Reason: every one of these rules or limits was text
+    before that night, or was missing, and two runs went past them.
 
 ## 13. Settled questions
 

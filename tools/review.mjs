@@ -13,7 +13,8 @@
 //        node tools/review.mjs --pick --author <harness>:<model> --public true|false
 //                                print the reviewer that the rules pick
 // Prints JSON: { verdict, round, reviewer, findings, body }. Exit 0 on pass,
-// 1 on fail, 2 on bad input or a reviewer that gave no verdict.
+// 1 on fail, 2 on bad input or a reviewer that gave no verdict, 3 when the
+// checks are red or pending (no review runs).
 //
 // Harness-neutral: it uses node, git and gh, and starts the reviewer with
 // the `reviewArgs` of its harness in ops/harnesses.json, in an empty
@@ -26,6 +27,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findBin, harnessNames, loadHarnesses } from './factory-cron.mjs';
 import { loadTargets, targetOf } from './blast-radius.mjs';
+import { read, verdict as verdictOf } from './pr-checks.mjs';
 
 export const MARK = '<!-- factory-review -->';
 export const VERDICTS = ['pass', 'fail'];
@@ -172,6 +174,12 @@ function main(argv) {
     return;
   }
   if (!bin.found) fail(`reviewer binary not found: ${bin.path}`);
+
+  const checks = read(repo, Number(pr));
+  if (checks.state != null && verdictOf(checks.state) !== 'green') {
+    console.error(`no review yet: the checks are ${verdictOf(checks.state)}. A review of code that does not compile is wasted.`);
+    process.exit(3);
+  }
 
   const diff = gh(['pr', 'diff', pr, '-R', repo]);
   const spec = gh(['issue', 'view', m[2], '-R', m[1], '--json', 'body', '-q', '.body']);

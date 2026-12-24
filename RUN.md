@@ -58,6 +58,10 @@ Stop, and write one line that says why, when one of these is true:
   `"public": true`. Private repos never go to a non-Anthropic harness.
   Nothing in a prompt, a schedule entry or an issue changes this.
 
+Turn the guard on: `node ~/Dev/factory/tools/run-guard.mjs start <target>`
+(standard §10, Guard). When it finds no session id, your harness has no
+guard hook: go on, and keep every limit of step 10 yourself.
+
 Note the start time. The budget (step 10) counts from it. Read the
 harness's `limits` in `ops/harnesses.json` and the target's
 `budget.tokens`: they are the guardrails of step 10.
@@ -71,8 +75,11 @@ the milestone review need `deep`. Each issue needs the tier of its
 
 - `separateSessions: true`: run each step that needs another tier in a
   separate session on that tier's model (standard §8). Give it the issue
-  body, the playbook's Worktrees and Gate sections, and standard §8. It
-  builds, runs the gate and commits. You push, open the PR and merge.
+  body, the playbook's Worktrees section, and standard §8. It builds, runs
+  the quick checks (under 4 minutes each) and commits. You run the gate,
+  push, open the PR and merge. Start its description with the issue number:
+  `#123 build the menu`, `#123 fix the review findings`, `#123 review`. Name
+  every issue when it has more than one. The guard counts per issue.
 - `separateSessions: false`: do every step yourself, one after the other.
   Finish one issue (merged or stopped) before you start the next. If your
   model is not the tier's model, do the step anyway and write the tier it
@@ -177,6 +184,23 @@ Take `candidates` from the top. For each issue, until the budget stops you
    `remote-build '<command>'` or CI, never on mz's laptop. A gate that fails
    twice: stop the issue and escalate (standard §8). Never commit around a
    red gate.
+
+   The run session runs each gate, never the build session. Commit first,
+   then run it in the background and wait for its end, with no polling:
+
+   ```sh
+   node ~/Dev/factory/tools/run-guard.mjs gate --issue <N> --dir "$W" -- <gate>
+   ```
+
+   It prints only the result and the last lines of a failure. On a failure,
+   start a fresh build session with those lines and the path of the log.
+   Never wake the old one: it pays for its whole context again. Several
+   issues on one commit stack: `--issue <N>,<M>`.
+
+   **Gate before review.** A change to app code is compiled before a
+   reviewer reads it. On a PR target CI does it, and `review.mjs` refuses a
+   PR that is not green (exit 3). On a land queue the gate does it, and the
+   guard refuses a review session without a green gate.
 6. **Commit and push.** Stage by path (`git add <paths>`), never `-a` or
    `.`. One commit per issue per repo, in the style of the repo's
    `git log`. The body names the issue, lists defaults chosen, and ends with
@@ -230,8 +254,11 @@ Take `candidates` from the top. For each issue, until the budget stops you
    - Send each verdict to the ledger (step 9):
      `ssh mz-mini /opt/homebrew/bin/node Dev/factory/tools/ledger.mjs append - < /tmp/review-<PR>.json`.
 
-   Merge: `gh pr merge <PR> -R <repo> --<mergeMethod> --delete-branch`. Never
-   `--auto` unless the playbook allows it. Merge sibling PRs in the order the
+   Merge: `node ~/Dev/factory/tools/merge.mjs <repo> <PR>`. It reads the
+   checks, the review and the risk itself and refuses when one of them says
+   no. Never call `gh pr merge`, and never write your own merge script.
+   Exit 1 is a refusal: do what it says. `--mz-yes "<words>"` is only for a
+   PR that mz approved by name. It never covers a red check. Merge sibling PRs in the order the
    playbook gives, each after the one before it is on `main`. A PR you
    cannot make green: leave it open, label the issue `agent:failed`, comment
    the PR link and the exact error.
@@ -303,6 +330,19 @@ from the start (step 2), or `budget.tokens` for the whole run. Finish, ship
 and merge what is in flight. A run started by the scheduler is also stopped
 at `budget.hours` plus one hour.
 
+The guard refuses a new issue past the budget, and names the reason. Do not
+look for a way around it: finish, and write the report.
+
+**More budget.** Words of mz such as "code away" or "do all of them" buy one
+more budget, counted from now. They never remove the limit:
+
+```sh
+node ~/Dev/factory/tools/run-guard.mjs extend --mz "<the words of mz>"
+```
+
+The tool looks for the words in a message that mz sent after the last
+budget. At the end of that budget, report and stop again.
+
 **Fan-out** (standard §10, Guardrails). Before a step starts more than 5
 separate sessions, run a pilot batch and read its result and cost.
 
@@ -313,7 +353,9 @@ fixes included. When an issue reaches either limit:
 
 1. Stop work on it at once. Push nothing half-done.
 2. Label it `agent:failed`, remove `agent:building`, and comment the limit
-   it hit, the turns and tokens used, and the state of the branch.
+   it hit, the turns and tokens used, the state of the branch, and a split
+   of the rest into smaller issues. The next triage files the split. Never
+   start the same issue again whole.
 3. Write the ledger line with outcome `failed`, `turns` and `tokens`.
 4. Go on to the next issue if the run budget allows.
 

@@ -126,6 +126,14 @@ It adopts these standards by link and adds its lanes: who decides in each repo.
   the independent reviewer. It picks another model, gives it only the diff,
   the spec and `AGENTS.md`, and posts pass or the findings on the PR. See
   [standards/factory.md](standards/factory.md) §9, Review.
+- `tools/run-guard.mjs start | status | extend | gate`: the guard of a run. It
+  holds the budget and the limits per issue, keeps build sessions from
+  waiting, and asks for a green gate before a review. A harness calls it
+  through `tools/guard-hook.sh` before each tool call. See
+  [standards/factory.md](standards/factory.md) §10, Guard.
+- `tools/merge.mjs <repo> <pr>`: the one way a run merges a PR. It refuses a
+  red check, a failed or old review, and a risk that needs mz. See
+  [standards/factory.md](standards/factory.md) §9.
 - `tools/deploy-check.mjs <repo> [--expect <sha>] [--revert --issue <tracker>#<N>] [--dry-run]`:
   after a merge and its deploy, check that each health URL in the target's
   `deployCheck` answers 200 and reports the commit. On a failure, `--revert`

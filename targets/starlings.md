@@ -179,7 +179,8 @@ cd $W && git checkout -q --detach origin/main && git reset -q --hard origin/main
 
 ## Gate
 
-`pnpm verify:changed` in the worktree, per issue. Never `pnpm verify`: the
+`pnpm verify:changed` in the worktree, per issue, through
+`run-guard.mjs gate` in the run session, before the review (RUN.md step 8.5). Never `pnpm verify`: the
 land queue runs it. Write all Swift issues first, so one `verify:changed`
 builds Xcode once. `git config build.remote true` sends `xcodebuild` to the
 mini.

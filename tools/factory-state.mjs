@@ -17,6 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { register } from './run-guard.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const HOUR = 3600 * 1000;
@@ -343,6 +344,10 @@ function main(argv) {
   if (save) writeFileSync(save, `${JSON.stringify(raw)}\n`);
   const now = opt('--now') ? new Date(opt('--now')) : new Date();
   const state = plan(target, raw, now);
+  if (argv.includes('--report-skeleton') && process.env.CLAUDE_CODE_SESSION_ID && !argv.includes('--fixture')) {
+    // Every run makes the skeleton (RUN.md step 4.7), so every run is guarded.
+    try { register(name, process.env.CLAUDE_CODE_SESSION_ID); } catch (err) { console.error(`run-guard: ${err.message}`); }
+  }
   console.log(argv.includes('--report-skeleton') ? reportSkeleton(state) : JSON.stringify(state, null, 2));
 }
 
