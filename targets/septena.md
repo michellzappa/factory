@@ -106,6 +106,11 @@ The block below is the machine-readable part of this section. `tools/factory-sta
     "delaySeconds": 30,
     "checks": [
       {
+        "repo": "septena/septena",
+        "url": "https://api.septena.app/health",
+        "commit": "commit"
+      },
+      {
         "repo": "septena/site",
         "url": "https://septena.app/health.json",
         "commit": "commit"
@@ -236,9 +241,9 @@ pushes (2026-11-27).
 - Risk (mz, 2026-12-10): a `registry/` change is `medium`; plans and prices
   in the registry, auth and sign-in, and entitlements stay `high`.
   `septena/septena` is in `mediumMerge`: a `medium` PR merges on green CI and
-  a passing review. The API has no health route that reports its commit, so
-  after a merge that deploys the Worker, check that the Deploy job passed and
-  that https://api.septena.app/health answers; revert on a failure.
+  a passing review. `https://api.septena.app/health` reports the live commit
+  (`commit`, #1843), so after a merge that deploys the Worker, check that the
+  Deploy job passed and run `deploy-check.mjs` (which reverts on a failure).
 - Site: the same, with its own `Fixes septena/site#N`.
   `https://septena.app/health.json` reports the live commit, so a `medium`
   site PR merges on green CI and a passing review, and `deploy-check.mjs`
@@ -308,10 +313,10 @@ tables stay until mz decides. See the adoption issue.
 ## Operations
 
 [The operations standard](../standards/operations.md). Backups run daily to `septena-backups` (ENAM) with a passed restore test
-(septena#1200, #1202). Not migrated: backups are not encrypted and sit in the
-same account; D1 has only Time Travel; `/health` has
-no commit; no deploy check after deploy; no operator digest, no cost watch,
-no runbook, no `dns.md`. See the adoption issue.
+(septena#1200, #1202). `https://api.septena.app/health` reports the live commit
+(septena#1843) and is wired into `deployCheck`. Not migrated: backups are not
+encrypted and sit in the same account; D1 has only Time Travel; no operator
+digest, no cost watch, no runbook, no `dns.md`. See the adoption issue.
 
 ## Privacy
 
